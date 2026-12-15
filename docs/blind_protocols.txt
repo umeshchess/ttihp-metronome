@@ -1,0 +1,7 @@
+# Committed Dec 15, 2026 (pre-RTL) — After Jan 11, 2027 RTL freeze,
+# 3 protocols from this pool will be implemented purely in assembly.
+1. PS/2 Keyboard/Mouse (bidirectional open-drain, odd parity, device-driven clock)
+2. Dallas 1-Wire (single-wire open-drain reset/presence + time-slot read/write)
+3. WS2812B NeoPixel (asymmetric 800 kHz single-wire pulse-width coding)
+4. NEC Infrared Remote (38 kHz modulated pulse-distance encoding)
+5. JTAG TAP Controller (TMS/TCK/TDI/TDO state machine + IDCODE shift)

@@ -1,0 +1,16 @@
+[options]
+mode prove
+depth 10
+
+[engines]
+smtbmc z3
+
+[script]
+read -formal -I. mtr_decode.v mtr_fifo.v mtr_lane.v
+prep -top mtr_lane
+
+[files]
+src/mtr_isa_defs.vh
+src/mtr_decode.v
+src/mtr_fifo.v
+src/mtr_lane.v

@@ -1,0 +1,130 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.67+post (git sha1 22c15a7ecd53437f18f67c72572bd693f78357ca, GNU /usr/bin/g++ 16.1.1)
+
+-- Executing script file `design_smt2.ys' --
+
+1. Executing RTLIL frontend.
+Input filename: design_prep.il
+
+2. Executing HIERARCHY pass (managing design hierarchy).
+Attribute `top' found on module `pinfab_formal'. Setting top module to pinfab_formal.
+
+2.1. Analyzing design hierarchy..
+Top module:  \pinfab_formal
+Used module:     \mtr_pinfab
+
+2.2. Analyzing design hierarchy..
+Top module:  \pinfab_formal
+Used module:     \mtr_pinfab
+Removed 0 unused modules.
+Module pinfab_formal directly or indirectly contains formal properties -> setting "keep" attribute.
+
+3. Executing FORMALFF pass.
+
+4. Executing DFFUNMAP pass (unmap clock enable and synchronous reset from FFs).
+
+5. Printing statistics.
+
+=== mtr_pinfab ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      284 wires
+      804 wire bits
+       37 public wires
+      347 public wire bits
+       25 ports
+      192 port bits
+      284 cells
+       23   $and
+        8   $anyinit
+        1   $assume
+       29   $eq
+       30   $logic_and
+        3   $logic_not
+        1   $lt
+      110   $mux
+       42   $not
+       11   $or
+       22   $pmux
+        2   $reduce_bool
+        1   $shiftx
+        1   $sub
+
+=== pinfab_formal ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      128 wires
+      295 wire bits
+       27 public wires
+      194 public wire bits
+       18 ports
+      130 port bits
+      125 cells
+        1   $anyinit
+       21   $assert
+        1   $assume
+       41   $ff
+       11   $logic_and
+       12   $logic_not
+       28   $mux
+        9   $not
+        1   $reduce_bool
+        1 submodules
+        1   mtr_pinfab
+
+=== design hierarchy ===
+
+        +----------Count including submodules.
+        | 
+      409 pinfab_formal
+      284 mtr_pinfab
+
+        +----------Count including submodules.
+        | 
+      412 wires
+     1099 wire bits
+       64 public wires
+      541 public wire bits
+       43 ports
+      322 port bits
+        - memories
+        - memory bits
+        - processes
+      409 cells
+       23   $and
+        9   $anyinit
+       21   $assert
+        2   $assume
+       29   $eq
+       41   $ff
+       41   $logic_and
+       15   $logic_not
+        1   $lt
+      138   $mux
+       51   $not
+       11   $or
+       22   $pmux
+        3   $reduce_bool
+        1   $shiftx
+        1   $sub
+        1 submodules
+        1   mtr_pinfab
+
+6. Executing SMT2 backend.
+
+6.1. Executing BMUXMAP pass.
+
+6.2. Executing DEMUXMAP pass.
+Creating SMT-LIBv2 representation of module mtr_pinfab.
+Creating SMT-LIBv2 representation of module pinfab_formal.
+
+End of script. Logfile hash: 4d01f50e93, time: 0.01s, user: 0.01s, system: 0.00s, MEM: 16.53 MB peak
+Yosys 0.67+post (git sha1 22c15a7ecd53437f18f67c72572bd693f78357ca, GNU /usr/bin/g++ 16.1.1)
+Time spent: 55% 2x write_smt2 (0 sec), 31% 2x read_rtlil (0 sec), ...

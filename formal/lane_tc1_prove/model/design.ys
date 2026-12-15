@@ -1,0 +1,8 @@
+# running in formal/lane_tc1_prove/src/
+read -formal -I. mtr_decode.v mtr_fifo.v mtr_lane.v
+prep -top mtr_lane
+
+hierarchy -smtcheck
+rename -witness
+write_jny -no-connections ../model/design.json
+write_rtlil ../model/design.il

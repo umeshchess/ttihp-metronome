@@ -1,0 +1,14 @@
+[options]
+mode prove
+depth 12
+
+[engines]
+smtbmc z3
+
+[script]
+read -formal -I. mtr_pinfab.v pinfab_formal.sv
+prep -top pinfab_formal
+
+[files]
+src/mtr_pinfab.v
+formal/pinfab_formal.sv

@@ -1,0 +1,8 @@
+# running in formal/pinfab_safety_prove/src/
+read -formal -I. mtr_pinfab.v pinfab_formal.sv
+prep -top pinfab_formal
+
+hierarchy -smtcheck
+rename -witness
+write_jny -no-connections ../model/design.json
+write_rtlil ../model/design.il

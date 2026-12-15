@@ -1,0 +1,793 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.67+post (git sha1 22c15a7ecd53437f18f67c72572bd693f78357ca, GNU /usr/bin/g++ 16.1.1)
+
+-- Executing script file `../model/design.ys' --
+
+1. Executing Verilog-2005 frontend: mtr_decode.v
+Parsing formal SystemVerilog input from `mtr_decode.v' to AST representation.
+Storing AST representation for module `$abstract\mtr_decode'.
+Successfully finished Verilog frontend.
+
+2. Executing Verilog-2005 frontend: mtr_fifo.v
+Parsing formal SystemVerilog input from `mtr_fifo.v' to AST representation.
+Storing AST representation for module `$abstract\mtr_fifo'.
+Successfully finished Verilog frontend.
+
+3. Executing Verilog-2005 frontend: mtr_lane.v
+Parsing formal SystemVerilog input from `mtr_lane.v' to AST representation.
+Storing AST representation for module `$abstract\mtr_lane'.
+Successfully finished Verilog frontend.
+
+4. Executing PREP pass.
+
+4.1. Executing HIERARCHY pass (managing design hierarchy).
+
+4.2. Executing AST frontend in derive mode using pre-parsed AST for module `\mtr_lane'.
+Generating RTLIL representation for module `\mtr_lane'.
+
+4.2.1. Analyzing design hierarchy..
+Top module:  \mtr_lane
+Parameter \WIDTH = 32
+Parameter \DEPTH = 4
+
+4.2.2. Executing AST frontend in derive mode using pre-parsed AST for module `\mtr_fifo'.
+Parameter \WIDTH = 32
+Parameter \DEPTH = 4
+Generating RTLIL representation for module `$paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo'.
+Parameter \WIDTH = 32
+Parameter \DEPTH = 4
+Found cached RTLIL representation for module `$paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo'.
+
+4.2.3. Executing AST frontend in derive mode using pre-parsed AST for module `\mtr_decode'.
+Generating RTLIL representation for module `\mtr_decode'.
+
+4.2.4. Analyzing design hierarchy..
+Top module:  \mtr_lane
+Used module:     $paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo
+Used module:     \mtr_decode
+
+4.2.5. Analyzing design hierarchy..
+Top module:  \mtr_lane
+Used module:     $paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo
+Used module:     \mtr_decode
+Removing unused module `$abstract\mtr_lane'.
+Removing unused module `$abstract\mtr_fifo'.
+Removing unused module `$abstract\mtr_decode'.
+Removed 3 unused modules.
+Module mtr_lane directly or indirectly contains formal properties -> setting "keep" attribute.
+
+4.3. Executing PROC pass (convert processes to netlists).
+
+4.3.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+4.3.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 3 switch rules as full_case in process $proc$mtr_fifo.v:31$401 in module $paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo.
+Marked 10 switch rules as full_case in process $proc$mtr_lane.v:448$212 in module mtr_lane.
+Marked 1 switch rules as full_case in process $proc$mtr_lane.v:384$144 in module mtr_lane.
+Marked 2 switch rules as full_case in process $proc$mtr_lane.v:362$132 in module mtr_lane.
+Marked 1 switch rules as full_case in process $proc$mtr_lane.v:341$120 in module mtr_lane.
+Marked 4 switch rules as full_case in process $proc$mtr_lane.v:299$87 in module mtr_lane.
+Marked 1 switch rules as full_case in process $proc$mtr_lane.v:270$74 in module mtr_lane.
+Marked 2 switch rules as full_case in process $proc$mtr_lane.v:248$52 in module mtr_lane.
+Removed 1 dead cases from process $proc$mtr_lane.v:229$33 in module mtr_lane.
+Marked 1 switch rules as full_case in process $proc$mtr_lane.v:229$33 in module mtr_lane.
+Removed a total of 1 dead cases.
+
+4.3.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 1 redundant assignment.
+Promoted 37 assignments to connections.
+
+4.3.4. Executing PROC_INIT pass (extract init attributes).
+Found init rule in `\mtr_lane.$proc$mtr_lane.v:652$391'.
+  Set init value: \f_past_valid = 1'0
+
+4.3.5. Executing PROC_ARST pass (detect async resets in processes).
+
+4.3.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~50 debug messages>
+
+4.3.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `$paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo.$proc$mtr_fifo.v:31$401'.
+     1/9: $2$memwr$\mem$mtr_fifo.v:38$392_EN[31:0]$412
+     2/9: $2$memwr$\mem$mtr_fifo.v:38$392_DATA[31:0]$411
+     3/9: $2$memwr$\mem$mtr_fifo.v:38$392_ADDR[1:0]$410
+     4/9: $0\cnt[2:0]
+     5/9: $1$memwr$\mem$mtr_fifo.v:38$392_EN[31:0]$409
+     6/9: $1$memwr$\mem$mtr_fifo.v:38$392_DATA[31:0]$408
+     7/9: $1$memwr$\mem$mtr_fifo.v:38$392_ADDR[1:0]$407
+     8/9: $0\rd_ptr[1:0]
+     9/9: $0\wr_ptr[1:0]
+Creating decoders for process `\mtr_lane.$proc$mtr_lane.v:652$391'.
+Creating decoders for process `\mtr_lane.$proc$mtr_lane.v:440$381'.
+Creating decoders for process `\mtr_lane.$proc$mtr_lane.v:439$371'.
+Creating decoders for process `\mtr_lane.$proc$mtr_lane.v:436$361'.
+Creating decoders for process `\mtr_lane.$proc$mtr_lane.v:655$295'.
+     1/11: $assert$mtr_lane.v:688$342_EN
+     2/11: $assert$mtr_lane.v:687$340_EN
+     3/11: $assert$mtr_lane.v:685$336_EN
+     4/11: $assert$mtr_lane.v:680$334_EN
+     5/11: $assert$mtr_lane.v:679$332_EN
+     6/11: $assert$mtr_lane.v:674$330_EN
+     7/11: $assert$mtr_lane.v:673$328_EN
+     8/11: $assert$mtr_lane.v:672$326_EN
+     9/11: $assert$mtr_lane.v:666$324_EN
+    10/11: $assert$mtr_lane.v:663$317_EN
+    11/11: $assert$mtr_lane.v:658$310_EN
+Creating decoders for process `\mtr_lane.$proc$mtr_lane.v:653$294'.
+Creating decoders for process `\mtr_lane.$proc$mtr_lane.v:448$212'.
+     1/26: $0\ret_sp[2:0]
+     2/26: $0\ret_stk3[8:0]
+     3/26: $0\ret_stk2[8:0]
+     4/26: $0\ret_stk1[8:0]
+     5/26: $0\ret_stk0[8:0]
+     6/26: $0\stk_udf[0:0]
+     7/26: $0\stk_ovf[0:0]
+     8/26: $0\flag_tmo[0:0]
+     9/26: $0\alu_c[0:0]
+    10/26: $0\alu_z[0:0]
+    11/26: $0\reg_flags[7:0]
+    12/26: $0\reg_timer[15:0]
+    13/26: $0\isr_cnt[5:0]
+    14/26: $0\osr_cnt[5:0]
+    15/26: $0\reg_isr[31:0]
+    16/26: $0\reg_osr[31:0]
+    17/26: $0\reg_y[31:0]
+    18/26: $0\reg_x[31:0]
+    19/26: $0\first_cyc[0:0]
+    20/26: $0\saved_next_pc[8:0]
+    21/26: $0\rep_cnt[4:0]
+    22/26: $0\primed[0:0]
+    23/26: $0\dbg_pc[8:0]
+    24/26: $0\lane_oe[13:0]
+    25/26: $0\lane_out[13:0]
+    26/26: $0\halted_by_sys[0:0]
+Creating decoders for process `\mtr_lane.$proc$mtr_lane.v:384$144'.
+     1/1: $1\alu_res[32:0]
+Creating decoders for process `\mtr_lane.$proc$mtr_lane.v:362$132'.
+     1/36: $1\bitrev32$func$mtr_lane.v:375$2.$result[31:0]$137 [31]
+     2/36: $1\bitrev32$func$mtr_lane.v:375$2.$result[31:0]$137 [29]
+     3/36: $1\bitrev32$func$mtr_lane.v:375$2.$result[31:0]$137 [28]
+     4/36: $1\bitrev32$func$mtr_lane.v:375$2.$result[31:0]$137 [27]
+     5/36: $1\bitrev32$func$mtr_lane.v:375$2.$result[31:0]$137 [26]
+     6/36: $1\bitrev32$func$mtr_lane.v:375$2.$result[31:0]$137 [25]
+     7/36: $1\bitrev32$func$mtr_lane.v:375$2.$result[31:0]$137 [24]
+     8/36: $1\bitrev32$func$mtr_lane.v:375$2.$result[31:0]$137 [23]
+     9/36: $1\bitrev32$func$mtr_lane.v:375$2.$result[31:0]$137 [22]
+    10/36: $1\bitrev32$func$mtr_lane.v:375$2.$result[31:0]$137 [21]
+    11/36: $1\bitrev32$func$mtr_lane.v:375$2.$result[31:0]$137 [20]
+    12/36: $1\bitrev32$func$mtr_lane.v:375$2.$result[31:0]$137 [19]
+    13/36: $1\bitrev32$func$mtr_lane.v:375$2.$result[31:0]$137 [18]
+    14/36: $1\bitrev32$func$mtr_lane.v:375$2.$result[31:0]$137 [17]
+    15/36: $1\bitrev32$func$mtr_lane.v:375$2.$result[31:0]$137 [16]
+    16/36: $1\bitrev32$func$mtr_lane.v:375$2.$result[31:0]$137 [15]
+    17/36: $1\bitrev32$func$mtr_lane.v:375$2.$result[31:0]$137 [14]
+    18/36: $1\bitrev32$func$mtr_lane.v:375$2.$result[31:0]$137 [13]
+    19/36: $1\bitrev32$func$mtr_lane.v:375$2.$result[31:0]$137 [12]
+    20/36: $1\bitrev32$func$mtr_lane.v:375$2.$result[31:0]$137 [11]
+    21/36: $1\bitrev32$func$mtr_lane.v:375$2.$result[31:0]$137 [10]
+    22/36: $1\bitrev32$func$mtr_lane.v:375$2.$result[31:0]$137 [9]
+    23/36: $1\bitrev32$func$mtr_lane.v:375$2.$result[31:0]$137 [8]
+    24/36: $1\bitrev32$func$mtr_lane.v:375$2.$result[31:0]$137 [7]
+    25/36: $1\bitrev32$func$mtr_lane.v:375$2.$result[31:0]$137 [6]
+    26/36: $1\bitrev32$func$mtr_lane.v:375$2.$result[31:0]$137 [5]
+    27/36: $1\bitrev32$func$mtr_lane.v:375$2.$result[31:0]$137 [4]
+    28/36: $1\bitrev32$func$mtr_lane.v:375$2.$result[31:0]$137 [3]
+    29/36: $1\bitrev32$func$mtr_lane.v:375$2.$result[31:0]$137 [2]
+    30/36: $1\bitrev32$func$mtr_lane.v:375$2.$result[31:0]$137 [1]
+    31/36: $1\bitrev32$func$mtr_lane.v:375$2.$result[31:0]$137 [0]
+    32/36: $1\bitrev32$func$mtr_lane.v:375$2.$result[31:0]$137 [30]
+    33/36: $1\bitrev32$func$mtr_lane.v:375$2.k[31:0]$139
+    34/36: $1\bitrev32$func$mtr_lane.v:375$2.v[31:0]$138
+    35/36: $1\mov_val[31:0]
+    36/36: $1\mov_raw[31:0]
+Creating decoders for process `\mtr_lane.$proc$mtr_lane.v:341$120'.
+     1/1: $1\in_raw[31:0]
+Creating decoders for process `\mtr_lane.$proc$mtr_lane.v:299$87'.
+     1/4: $4\next_pc_comb[8:0]
+     2/4: $3\next_pc_comb[8:0]
+     3/4: $2\next_pc_comb[8:0]
+     4/4: $1\next_pc_comb[8:0]
+Creating decoders for process `\mtr_lane.$proc$mtr_lane.v:270$74'.
+     1/1: $1\jmp_taken[0:0]
+Creating decoders for process `\mtr_lane.$proc$mtr_lane.v:248$52'.
+     1/2: $2\instr_stall[0:0]
+     2/2: $1\instr_stall[0:0]
+Creating decoders for process `\mtr_lane.$proc$mtr_lane.v:229$33'.
+     1/1: $1\wait_cond_met[0:0]
+
+4.3.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+No latch inferred for signal `\mtr_lane.\pin_mask14$func$mtr_lane.v:440$5.$result' from process `\mtr_lane.$proc$mtr_lane.v:440$381'.
+No latch inferred for signal `\mtr_lane.\pin_mask14$func$mtr_lane.v:439$4.$result' from process `\mtr_lane.$proc$mtr_lane.v:439$371'.
+No latch inferred for signal `\mtr_lane.\pin_mask14$func$mtr_lane.v:436$3.$result' from process `\mtr_lane.$proc$mtr_lane.v:436$361'.
+No latch inferred for signal `\mtr_lane.\alu_res' from process `\mtr_lane.$proc$mtr_lane.v:384$144'.
+No latch inferred for signal `\mtr_lane.\mov_raw' from process `\mtr_lane.$proc$mtr_lane.v:362$132'.
+No latch inferred for signal `\mtr_lane.\mov_val' from process `\mtr_lane.$proc$mtr_lane.v:362$132'.
+No latch inferred for signal `\mtr_lane.\in_raw' from process `\mtr_lane.$proc$mtr_lane.v:341$120'.
+No latch inferred for signal `\mtr_lane.\next_pc_comb' from process `\mtr_lane.$proc$mtr_lane.v:299$87'.
+No latch inferred for signal `\mtr_lane.\jmp_taken' from process `\mtr_lane.$proc$mtr_lane.v:270$74'.
+No latch inferred for signal `\mtr_lane.\instr_stall' from process `\mtr_lane.$proc$mtr_lane.v:248$52'.
+No latch inferred for signal `\mtr_lane.\wait_cond_met' from process `\mtr_lane.$proc$mtr_lane.v:229$33'.
+
+4.3.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `$paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo.\wr_ptr' using process `$paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo.$proc$mtr_fifo.v:31$401'.
+  created $dff cell `$procdff$1519' with positive edge clock.
+Creating register for signal `$paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo.\rd_ptr' using process `$paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo.$proc$mtr_fifo.v:31$401'.
+  created $dff cell `$procdff$1520' with positive edge clock.
+Creating register for signal `$paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo.\cnt' using process `$paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo.$proc$mtr_fifo.v:31$401'.
+  created $dff cell `$procdff$1521' with positive edge clock.
+Creating register for signal `$paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo.$memwr$\mem$mtr_fifo.v:38$392_ADDR' using process `$paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo.$proc$mtr_fifo.v:31$401'.
+  created $dff cell `$procdff$1522' with positive edge clock.
+Creating register for signal `$paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo.$memwr$\mem$mtr_fifo.v:38$392_DATA' using process `$paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo.$proc$mtr_fifo.v:31$401'.
+  created $dff cell `$procdff$1523' with positive edge clock.
+Creating register for signal `$paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo.$memwr$\mem$mtr_fifo.v:38$392_EN' using process `$paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo.$proc$mtr_fifo.v:31$401'.
+  created $dff cell `$procdff$1524' with positive edge clock.
+Creating register for signal `\mtr_lane.$past$mtr_lane.v:671$6$0' using process `\mtr_lane.$proc$mtr_lane.v:655$295'.
+  created $dff cell `$procdff$1525' with positive edge clock.
+Creating register for signal `\mtr_lane.$past$mtr_lane.v:674$7$0' using process `\mtr_lane.$proc$mtr_lane.v:655$295'.
+  created $dff cell `$procdff$1526' with positive edge clock.
+Creating register for signal `\mtr_lane.$past$mtr_lane.v:678$8$0' using process `\mtr_lane.$proc$mtr_lane.v:655$295'.
+  created $dff cell `$procdff$1527' with positive edge clock.
+Creating register for signal `\mtr_lane.$past$mtr_lane.v:679$9$0' using process `\mtr_lane.$proc$mtr_lane.v:655$295'.
+  created $dff cell `$procdff$1528' with positive edge clock.
+Creating register for signal `\mtr_lane.$past$mtr_lane.v:680$10$0' using process `\mtr_lane.$proc$mtr_lane.v:655$295'.
+  created $dff cell `$procdff$1529' with positive edge clock.
+Creating register for signal `\mtr_lane.$past$mtr_lane.v:684$11$0' using process `\mtr_lane.$proc$mtr_lane.v:655$295'.
+  created $dff cell `$procdff$1530' with positive edge clock.
+Creating register for signal `\mtr_lane.$past$mtr_lane.v:685$12$0' using process `\mtr_lane.$proc$mtr_lane.v:655$295'.
+  created $dff cell `$procdff$1531' with positive edge clock.
+Creating register for signal `\mtr_lane.$past$mtr_lane.v:686$13$0' using process `\mtr_lane.$proc$mtr_lane.v:655$295'.
+  created $dff cell `$procdff$1532' with positive edge clock.
+Creating register for signal `\mtr_lane.$past$mtr_lane.v:687$14$0' using process `\mtr_lane.$proc$mtr_lane.v:655$295'.
+  created $dff cell `$procdff$1533' with positive edge clock.
+Creating register for signal `\mtr_lane.\f_past_valid' using process `\mtr_lane.$proc$mtr_lane.v:653$294'.
+  created $dff cell `$procdff$1534' with positive edge clock.
+Creating register for signal `\mtr_lane.\halted_by_sys' using process `\mtr_lane.$proc$mtr_lane.v:448$212'.
+  created $dff cell `$procdff$1535' with positive edge clock.
+Creating register for signal `\mtr_lane.\lane_out' using process `\mtr_lane.$proc$mtr_lane.v:448$212'.
+  created $dff cell `$procdff$1536' with positive edge clock.
+Creating register for signal `\mtr_lane.\lane_oe' using process `\mtr_lane.$proc$mtr_lane.v:448$212'.
+  created $dff cell `$procdff$1537' with positive edge clock.
+Creating register for signal `\mtr_lane.\dbg_pc' using process `\mtr_lane.$proc$mtr_lane.v:448$212'.
+  created $dff cell `$procdff$1538' with positive edge clock.
+Creating register for signal `\mtr_lane.\primed' using process `\mtr_lane.$proc$mtr_lane.v:448$212'.
+  created $dff cell `$procdff$1539' with positive edge clock.
+Creating register for signal `\mtr_lane.\rep_cnt' using process `\mtr_lane.$proc$mtr_lane.v:448$212'.
+  created $dff cell `$procdff$1540' with positive edge clock.
+Creating register for signal `\mtr_lane.\saved_next_pc' using process `\mtr_lane.$proc$mtr_lane.v:448$212'.
+  created $dff cell `$procdff$1541' with positive edge clock.
+Creating register for signal `\mtr_lane.\first_cyc' using process `\mtr_lane.$proc$mtr_lane.v:448$212'.
+  created $dff cell `$procdff$1542' with positive edge clock.
+Creating register for signal `\mtr_lane.\reg_x' using process `\mtr_lane.$proc$mtr_lane.v:448$212'.
+  created $dff cell `$procdff$1543' with positive edge clock.
+Creating register for signal `\mtr_lane.\reg_y' using process `\mtr_lane.$proc$mtr_lane.v:448$212'.
+  created $dff cell `$procdff$1544' with positive edge clock.
+Creating register for signal `\mtr_lane.\reg_osr' using process `\mtr_lane.$proc$mtr_lane.v:448$212'.
+  created $dff cell `$procdff$1545' with positive edge clock.
+Creating register for signal `\mtr_lane.\reg_isr' using process `\mtr_lane.$proc$mtr_lane.v:448$212'.
+  created $dff cell `$procdff$1546' with positive edge clock.
+Creating register for signal `\mtr_lane.\osr_cnt' using process `\mtr_lane.$proc$mtr_lane.v:448$212'.
+  created $dff cell `$procdff$1547' with positive edge clock.
+Creating register for signal `\mtr_lane.\isr_cnt' using process `\mtr_lane.$proc$mtr_lane.v:448$212'.
+  created $dff cell `$procdff$1548' with positive edge clock.
+Creating register for signal `\mtr_lane.\reg_timer' using process `\mtr_lane.$proc$mtr_lane.v:448$212'.
+  created $dff cell `$procdff$1549' with positive edge clock.
+Creating register for signal `\mtr_lane.\reg_flags' using process `\mtr_lane.$proc$mtr_lane.v:448$212'.
+  created $dff cell `$procdff$1550' with positive edge clock.
+Creating register for signal `\mtr_lane.\alu_z' using process `\mtr_lane.$proc$mtr_lane.v:448$212'.
+  created $dff cell `$procdff$1551' with positive edge clock.
+Creating register for signal `\mtr_lane.\alu_c' using process `\mtr_lane.$proc$mtr_lane.v:448$212'.
+  created $dff cell `$procdff$1552' with positive edge clock.
+Creating register for signal `\mtr_lane.\flag_tmo' using process `\mtr_lane.$proc$mtr_lane.v:448$212'.
+  created $dff cell `$procdff$1553' with positive edge clock.
+Creating register for signal `\mtr_lane.\stk_ovf' using process `\mtr_lane.$proc$mtr_lane.v:448$212'.
+  created $dff cell `$procdff$1554' with positive edge clock.
+Creating register for signal `\mtr_lane.\stk_udf' using process `\mtr_lane.$proc$mtr_lane.v:448$212'.
+  created $dff cell `$procdff$1555' with positive edge clock.
+Creating register for signal `\mtr_lane.\ret_stk0' using process `\mtr_lane.$proc$mtr_lane.v:448$212'.
+  created $dff cell `$procdff$1556' with positive edge clock.
+Creating register for signal `\mtr_lane.\ret_stk1' using process `\mtr_lane.$proc$mtr_lane.v:448$212'.
+  created $dff cell `$procdff$1557' with positive edge clock.
+Creating register for signal `\mtr_lane.\ret_stk2' using process `\mtr_lane.$proc$mtr_lane.v:448$212'.
+  created $dff cell `$procdff$1558' with positive edge clock.
+Creating register for signal `\mtr_lane.\ret_stk3' using process `\mtr_lane.$proc$mtr_lane.v:448$212'.
+  created $dff cell `$procdff$1559' with positive edge clock.
+Creating register for signal `\mtr_lane.\ret_sp' using process `\mtr_lane.$proc$mtr_lane.v:448$212'.
+  created $dff cell `$procdff$1560' with positive edge clock.
+
+4.3.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+4.3.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 4 empty switches in `$paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo.$proc$mtr_fifo.v:31$401'.
+Removing empty process `$paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo.$proc$mtr_fifo.v:31$401'.
+Removing empty process `mtr_lane.$proc$mtr_lane.v:652$391'.
+Removing empty process `mtr_lane.$proc$mtr_lane.v:440$381'.
+Removing empty process `mtr_lane.$proc$mtr_lane.v:439$371'.
+Removing empty process `mtr_lane.$proc$mtr_lane.v:436$361'.
+Found and cleaned up 8 empty switches in `\mtr_lane.$proc$mtr_lane.v:655$295'.
+Removing empty process `mtr_lane.$proc$mtr_lane.v:655$295'.
+Removing empty process `mtr_lane.$proc$mtr_lane.v:653$294'.
+Found and cleaned up 26 empty switches in `\mtr_lane.$proc$mtr_lane.v:448$212'.
+Removing empty process `mtr_lane.$proc$mtr_lane.v:448$212'.
+Found and cleaned up 1 empty switch in `\mtr_lane.$proc$mtr_lane.v:384$144'.
+Removing empty process `mtr_lane.$proc$mtr_lane.v:384$144'.
+Found and cleaned up 2 empty switches in `\mtr_lane.$proc$mtr_lane.v:362$132'.
+Removing empty process `mtr_lane.$proc$mtr_lane.v:362$132'.
+Found and cleaned up 1 empty switch in `\mtr_lane.$proc$mtr_lane.v:341$120'.
+Removing empty process `mtr_lane.$proc$mtr_lane.v:341$120'.
+Found and cleaned up 4 empty switches in `\mtr_lane.$proc$mtr_lane.v:299$87'.
+Removing empty process `mtr_lane.$proc$mtr_lane.v:299$87'.
+Found and cleaned up 1 empty switch in `\mtr_lane.$proc$mtr_lane.v:270$74'.
+Removing empty process `mtr_lane.$proc$mtr_lane.v:270$74'.
+Found and cleaned up 2 empty switches in `\mtr_lane.$proc$mtr_lane.v:248$52'.
+Removing empty process `mtr_lane.$proc$mtr_lane.v:248$52'.
+Found and cleaned up 1 empty switch in `\mtr_lane.$proc$mtr_lane.v:229$33'.
+Removing empty process `mtr_lane.$proc$mtr_lane.v:229$33'.
+Cleaned up 50 empty switches.
+
+4.3.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module mtr_decode.
+Optimizing module $paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo.
+<suppressed ~1 debug messages>
+Optimizing module mtr_lane.
+<suppressed ~99 debug messages>
+
+4.4. Executing FUTURE pass.
+
+4.5. Executing OPT_EXPR pass (perform const folding).
+Optimizing module mtr_decode.
+Optimizing module $paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo.
+Optimizing module mtr_lane.
+
+4.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \mtr_decode..
+Finding unused cells or wires in module $paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo..
+Finding unused cells or wires in module \mtr_lane..
+Removed 74 unused cells and 465 unused wires.
+<suppressed ~77 debug messages>
+
+4.7. Executing CHECK pass (checking for obvious problems).
+Checking module mtr_decode...
+Checking module $paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo...
+Checking module mtr_lane...
+Found and reported 0 problems.
+
+4.8. Executing OPT pass (performing simple optimizations).
+
+4.8.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module mtr_decode.
+Optimizing module $paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo.
+Optimizing module mtr_lane.
+
+4.8.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\mtr_decode'.
+Computing hashes of 17 cells of `\mtr_decode'.
+Finding duplicate cells in `\mtr_decode'.
+Finding identical cells in module `$paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo'.
+Computing hashes of 35 cells of `$paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo'.
+Finding duplicate cells in `$paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo'.
+Finding identical cells in module `\mtr_lane'.
+Computing hashes of 776 cells of `\mtr_lane'.
+Finding duplicate cells in `\mtr_lane'.
+Computing hashes of 634 cells of `\mtr_lane'.
+Finding duplicate cells in `\mtr_lane'.
+Computing hashes of 620 cells of `\mtr_lane'.
+Finding duplicate cells in `\mtr_lane'.
+Computing hashes of 614 cells of `\mtr_lane'.
+Finding duplicate cells in `\mtr_lane'.
+Computing hashes of 612 cells of `\mtr_lane'.
+Finding duplicate cells in `\mtr_lane'.
+<suppressed ~492 debug messages>
+Removed a total of 164 cells.
+
+4.8.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \mtr_decode..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module $paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+    dead port 1/2 on $mux $procmux$450.
+    dead port 1/2 on $mux $procmux$444.
+    dead port 1/2 on $mux $procmux$438.
+Running muxtree optimizer on module \mtr_lane..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+      Replacing known input bits on port B of cell $procmux$1171: \primed -> 1'1
+  Analyzing evaluation results.
+    dead port 1/2 on $mux $procmux$1455.
+    dead port 1/2 on $mux $procmux$1452.
+    dead port 2/2 on $mux $procmux$1449.
+    dead port 2/2 on $mux $procmux$1505.
+    dead port 1/2 on $mux $procmux$1464.
+    dead port 1/2 on $mux $procmux$1461.
+    dead port 1/2 on $mux $procmux$1470.
+Removed 10 multiplexer ports.
+<suppressed ~398 debug messages>
+
+4.8.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \mtr_decode.
+  Optimizing cells in module $paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo.
+    Consolidated identical input bits for $mux cell $procmux$435:
+      Old ports: A=0, B=32'11111111111111111111111111111111, Y=$procmux$435_Y
+      New ports: A=1'0, B=1'1, Y=$procmux$435_Y [0]
+      New connections: $procmux$435_Y [31:1] = { $procmux$435_Y [0] $procmux$435_Y [0] $procmux$435_Y [0] $procmux$435_Y [0] $procmux$435_Y [0] $procmux$435_Y [0] $procmux$435_Y [0] $procmux$435_Y [0] $procmux$435_Y [0] $procmux$435_Y [0] $procmux$435_Y [0] $procmux$435_Y [0] $procmux$435_Y [0] $procmux$435_Y [0] $procmux$435_Y [0] $procmux$435_Y [0] $procmux$435_Y [0] $procmux$435_Y [0] $procmux$435_Y [0] $procmux$435_Y [0] $procmux$435_Y [0] $procmux$435_Y [0] $procmux$435_Y [0] $procmux$435_Y [0] $procmux$435_Y [0] $procmux$435_Y [0] $procmux$435_Y [0] $procmux$435_Y [0] $procmux$435_Y [0] $procmux$435_Y [0] $procmux$435_Y [0] }
+  Optimizing cells in module $paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo.
+    Consolidated identical input bits for $mux cell $procmux$460:
+      Old ports: A=$2$memwr$\mem$mtr_fifo.v:38$392_EN[31:0]$412, B=0, Y=$0$memwr$\mem$mtr_fifo.v:38$392_EN[31:0]$404
+      New ports: A=$procmux$435_Y [0], B=1'0, Y=$0$memwr$\mem$mtr_fifo.v:38$392_EN[31:0]$404 [0]
+      New connections: $0$memwr$\mem$mtr_fifo.v:38$392_EN[31:0]$404 [31:1] = { $0$memwr$\mem$mtr_fifo.v:38$392_EN[31:0]$404 [0] $0$memwr$\mem$mtr_fifo.v:38$392_EN[31:0]$404 [0] $0$memwr$\mem$mtr_fifo.v:38$392_EN[31:0]$404 [0] $0$memwr$\mem$mtr_fifo.v:38$392_EN[31:0]$404 [0] $0$memwr$\mem$mtr_fifo.v:38$392_EN[31:0]$404 [0] $0$memwr$\mem$mtr_fifo.v:38$392_EN[31:0]$404 [0] $0$memwr$\mem$mtr_fifo.v:38$392_EN[31:0]$404 [0] $0$memwr$\mem$mtr_fifo.v:38$392_EN[31:0]$404 [0] $0$memwr$\mem$mtr_fifo.v:38$392_EN[31:0]$404 [0] $0$memwr$\mem$mtr_fifo.v:38$392_EN[31:0]$404 [0] $0$memwr$\mem$mtr_fifo.v:38$392_EN[31:0]$404 [0] $0$memwr$\mem$mtr_fifo.v:38$392_EN[31:0]$404 [0] $0$memwr$\mem$mtr_fifo.v:38$392_EN[31:0]$404 [0] $0$memwr$\mem$mtr_fifo.v:38$392_EN[31:0]$404 [0] $0$memwr$\mem$mtr_fifo.v:38$392_EN[31:0]$404 [0] $0$memwr$\mem$mtr_fifo.v:38$392_EN[31:0]$404 [0] $0$memwr$\mem$mtr_fifo.v:38$392_EN[31:0]$404 [0] $0$memwr$\mem$mtr_fifo.v:38$392_EN[31:0]$404 [0] $0$memwr$\mem$mtr_fifo.v:38$392_EN[31:0]$404 [0] $0$memwr$\mem$mtr_fifo.v:38$392_EN[31:0]$404 [0] $0$memwr$\mem$mtr_fifo.v:38$392_EN[31:0]$404 [0] $0$memwr$\mem$mtr_fifo.v:38$392_EN[31:0]$404 [0] $0$memwr$\mem$mtr_fifo.v:38$392_EN[31:0]$404 [0] $0$memwr$\mem$mtr_fifo.v:38$392_EN[31:0]$404 [0] $0$memwr$\mem$mtr_fifo.v:38$392_EN[31:0]$404 [0] $0$memwr$\mem$mtr_fifo.v:38$392_EN[31:0]$404 [0] $0$memwr$\mem$mtr_fifo.v:38$392_EN[31:0]$404 [0] $0$memwr$\mem$mtr_fifo.v:38$392_EN[31:0]$404 [0] $0$memwr$\mem$mtr_fifo.v:38$392_EN[31:0]$404 [0] $0$memwr$\mem$mtr_fifo.v:38$392_EN[31:0]$404 [0] $0$memwr$\mem$mtr_fifo.v:38$392_EN[31:0]$404 [0] }
+  Optimizing cells in module $paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo.
+  Optimizing cells in module \mtr_lane.
+    New ctrl vector for $pmux cell $procmux$552: $auto$opt_reduce.cc:137:opt_pmux$1563
+    New ctrl vector for $pmux cell $procmux$1311: { $auto$opt_reduce.cc:137:opt_pmux$1565 $procmux$1313_CMP $procmux$1314_CMP $procmux$1315_CMP $procmux$1316_CMP $procmux$1317_CMP $procmux$1319_CMP }
+  Optimizing cells in module \mtr_lane.
+Performed a total of 5 changes.
+
+4.8.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\mtr_decode'.
+Computing hashes of 17 cells of `\mtr_decode'.
+Finding duplicate cells in `\mtr_decode'.
+Finding identical cells in module `$paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo'.
+Computing hashes of 32 cells of `$paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo'.
+Finding duplicate cells in `$paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo'.
+Finding identical cells in module `\mtr_lane'.
+Computing hashes of 606 cells of `\mtr_lane'.
+Finding duplicate cells in `\mtr_lane'.
+Computing hashes of 599 cells of `\mtr_lane'.
+Finding duplicate cells in `\mtr_lane'.
+Computing hashes of 594 cells of `\mtr_lane'.
+Finding duplicate cells in `\mtr_lane'.
+Computing hashes of 593 cells of `\mtr_lane'.
+Finding duplicate cells in `\mtr_lane'.
+<suppressed ~39 debug messages>
+Removed a total of 13 cells.
+
+4.8.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \mtr_decode..
+Finding unused cells or wires in module $paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo..
+Finding unused cells or wires in module \mtr_lane..
+Removed 0 unused cells and 188 unused wires.
+<suppressed ~2 debug messages>
+
+4.8.7. Executing OPT_EXPR pass (perform const folding).
+Optimizing module mtr_decode.
+Optimizing module $paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo.
+Optimizing module mtr_lane.
+
+4.8.8. Rerunning OPT passes. (Maybe there is more to do..)
+
+4.8.9. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \mtr_decode..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module $paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \mtr_lane..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~363 debug messages>
+
+4.8.10. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \mtr_decode.
+  Optimizing cells in module $paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo.
+  Optimizing cells in module \mtr_lane.
+Performed a total of 0 changes.
+
+4.8.11. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\mtr_decode'.
+Computing hashes of 17 cells of `\mtr_decode'.
+Finding duplicate cells in `\mtr_decode'.
+Finding identical cells in module `$paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo'.
+Computing hashes of 32 cells of `$paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo'.
+Finding duplicate cells in `$paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo'.
+Finding identical cells in module `\mtr_lane'.
+Computing hashes of 593 cells of `\mtr_lane'.
+Finding duplicate cells in `\mtr_lane'.
+Removed a total of 0 cells.
+
+4.8.12. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \mtr_decode..
+Finding unused cells or wires in module $paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo..
+Finding unused cells or wires in module \mtr_lane..
+
+4.8.13. Executing OPT_EXPR pass (perform const folding).
+Optimizing module mtr_decode.
+Optimizing module $paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo.
+Optimizing module mtr_lane.
+
+4.8.14. Finished fast OPT passes. (There is nothing left to do.)
+
+4.9. Executing WREDUCE pass (reducing word size of cells).
+Removed top 1 bits (of 4) from port B of cell mtr_decode.$eq$mtr_decode.v:53$417 ($eq).
+Removed top 2 bits (of 3) from port B of cell mtr_decode.$eq$mtr_decode.v:53$418 ($eq).
+Removed top 1 bits (of 3) from port B of cell mtr_decode.$eq$mtr_decode.v:54$423 ($eq).
+Removed top 1 bits (of 3) from port B of cell mtr_decode.$eq$mtr_decode.v:54$424 ($eq).
+Removed top 3 bits (of 4) from port B of cell mtr_decode.$eq$mtr_decode.v:55$427 ($eq).
+Removed top 1 bits (of 2) from port B of cell $paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo.$add$mtr_fifo.v:39$413 ($add).
+Removed top 1 bits (of 2) from port B of cell $paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo.$add$mtr_fifo.v:42$414 ($add).
+Removed top 2 bits (of 3) from port B of cell $paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo.$add$mtr_fifo.v:45$415 ($add).
+Removed top 2 bits (of 3) from port B of cell $paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo.$sub$mtr_fifo.v:46$416 ($sub).
+Removed top 1 bits (of 2) from port B of cell $paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo.$procmux$454_CMP0 ($eq).
+Removed top 8 bits (of 9) from port B of cell mtr_lane.$add$mtr_lane.v:297$86 ($add).
+Removed top 1 bits (of 2) from port B of cell mtr_lane.$sub$mtr_lane.v:306$94 ($sub).
+Removed top 31 bits (of 32) from port A of cell mtr_lane.$shl$mtr_lane.v:330$106 ($shl).
+Removed top 31 bits (of 32) from port B of cell mtr_lane.$sub$mtr_lane.v:330$107 ($sub).
+Removed top 19 bits (of 32) from port A of cell mtr_lane.$shr$mtr_lane.v:368$136 ($shr).
+Removed top 1 bits (of 33) from port A of cell mtr_lane.$add$mtr_lane.v:387$145 ($add).
+Removed top 1 bits (of 33) from port B of cell mtr_lane.$add$mtr_lane.v:387$145 ($add).
+Removed top 1 bits (of 33) from port A of cell mtr_lane.$sub$mtr_lane.v:394$152 ($sub).
+Removed top 1 bits (of 33) from port B of cell mtr_lane.$sub$mtr_lane.v:394$152 ($sub).
+Removed top 10 bits (of 14) from port A of cell mtr_lane.$shl$mtr_lane.v:437$209 ($shl).
+Removed top 1 bits (of 7) from port A of cell mtr_lane.$add$mtr_lane.v:445$210 ($add).
+Removed top 1 bits (of 7) from port B of cell mtr_lane.$add$mtr_lane.v:445$210 ($add).
+Removed top 1 bits (of 7) from port A of cell mtr_lane.$add$mtr_lane.v:446$211 ($add).
+Removed top 1 bits (of 7) from port B of cell mtr_lane.$add$mtr_lane.v:446$211 ($add).
+Removed top 15 bits (of 16) from port B of cell mtr_lane.$sub$mtr_lane.v:494$215 ($sub).
+Removed top 4 bits (of 5) from port B of cell mtr_lane.$sub$mtr_lane.v:500$217 ($sub).
+Removed top 31 bits (of 32) from port B of cell mtr_lane.$sub$mtr_lane.v:527$227 ($sub).
+Removed top 31 bits (of 32) from port B of cell mtr_lane.$sub$mtr_lane.v:529$231 ($sub).
+Removed top 1 bits (of 7) from port B of cell mtr_lane.$gt$mtr_lane.v:551$247 ($gt).
+Removed top 1 bits (of 7) from port B of cell mtr_lane.$gt$mtr_lane.v:564$264 ($gt).
+Removed top 1 bits (of 4) from port B of cell mtr_lane.$ne$mtr_lane.v:582$277 ($ne).
+Removed top 5 bits (of 6) from port B of cell mtr_lane.$add$mtr_lane.v:602$282 ($add).
+Removed top 5 bits (of 6) from port B of cell mtr_lane.$add$mtr_lane.v:609$287 ($add).
+Removed top 2 bits (of 3) from port B of cell mtr_lane.$add$mtr_lane.v:621$290 ($add).
+Removed top 2 bits (of 3) from port B of cell mtr_lane.$sub$mtr_lane.v:629$292 ($sub).
+Removed top 4 bits (of 5) from port B of cell mtr_lane.$eq$mtr_lane.v:665$322 ($eq).
+Removed top 4 bits (of 5) from port B of cell mtr_lane.$sub$mtr_lane.v:685$337 ($sub).
+Removed top 4 bits (of 5) from port B of cell mtr_lane.$eq$mtr_lane.v:686$339 ($eq).
+Removed top 1 bits (of 4) from port A of cell mtr_lane.$ge$mtr_lane.v:214$366 ($ge).
+Removed top 13 bits (of 14) from port A of cell mtr_lane.$shl$mtr_lane.v:214$367 ($shl).
+Removed top 1 bits (of 4) from port B of cell mtr_lane.$shl$mtr_lane.v:214$367 ($shl).
+Removed top 13 bits (of 14) from port B of cell mtr_lane.$sub$mtr_lane.v:214$368 ($sub).
+Removed top 13 bits (of 14) from port A of cell mtr_lane.$shl$mtr_lane.v:214$377 ($shl).
+Removed top 13 bits (of 14) from port B of cell mtr_lane.$sub$mtr_lane.v:214$378 ($sub).
+Removed top 13 bits (of 14) from port A of cell mtr_lane.$shl$mtr_lane.v:214$387 ($shl).
+Removed top 13 bits (of 14) from port B of cell mtr_lane.$sub$mtr_lane.v:214$388 ($sub).
+Removed top 1 bits (of 2) from port B of cell mtr_lane.$procmux$610_CMP0 ($eq).
+Removed top 1 bits (of 4) from port B of cell mtr_lane.$procmux$944_CMP0 ($eq).
+Removed top 1 bits (of 3) from port B of cell mtr_lane.$procmux$1032_CMP0 ($eq).
+Removed top 1 bits (of 4) from port B of cell mtr_lane.$procmux$1066_CMP0 ($eq).
+Removed top 1 bits (of 4) from port B of cell mtr_lane.$procmux$1255_CMP0 ($eq).
+Removed top 2 bits (of 4) from port B of cell mtr_lane.$procmux$1262_CMP0 ($eq).
+Removed top 2 bits (of 4) from port B of cell mtr_lane.$procmux$1271_CMP0 ($eq).
+Removed top 1 bits (of 4) from port B of cell mtr_lane.$procmux$1312_CMP0 ($eq).
+Removed top 1 bits (of 4) from port B of cell mtr_lane.$procmux$1313_CMP0 ($eq).
+Removed top 1 bits (of 4) from port B of cell mtr_lane.$procmux$1314_CMP0 ($eq).
+Removed top 1 bits (of 4) from port B of cell mtr_lane.$procmux$1315_CMP0 ($eq).
+Removed top 2 bits (of 4) from port B of cell mtr_lane.$procmux$1316_CMP0 ($eq).
+Removed top 2 bits (of 4) from port B of cell mtr_lane.$procmux$1317_CMP0 ($eq).
+Removed top 3 bits (of 4) from port B of cell mtr_lane.$procmux$1318_CMP0 ($eq).
+Removed top 1 bits (of 3) from port B of cell mtr_lane.$procmux$1424_CMP0 ($eq).
+Removed top 2 bits (of 3) from port B of cell mtr_lane.$procmux$1425_CMP0 ($eq).
+Removed top 1 bits (of 3) from port B of cell mtr_lane.$procmux$1431_CMP0 ($eq).
+Removed top 1 bits (of 3) from port B of cell mtr_lane.$procmux$1432_CMP0 ($eq).
+Removed top 2 bits (of 3) from port B of cell mtr_lane.$procmux$1433_CMP0 ($eq).
+Removed top 1 bits (of 3) from port B of cell mtr_lane.$procmux$1440_CMP0 ($eq).
+Removed top 2 bits (of 3) from port B of cell mtr_lane.$procmux$1441_CMP0 ($eq).
+Removed top 1 bits (of 2) from port B of cell mtr_lane.$procmux$1447_CMP0 ($eq).
+Removed top 1 bits (of 5) from port B of cell mtr_lane.$procmux$1481_CMP0 ($eq).
+Removed top 1 bits (of 5) from port B of cell mtr_lane.$procmux$1482_CMP0 ($eq).
+Removed top 1 bits (of 5) from port B of cell mtr_lane.$procmux$1483_CMP0 ($eq).
+Removed top 1 bits (of 5) from port B of cell mtr_lane.$procmux$1484_CMP0 ($eq).
+Removed top 1 bits (of 5) from port B of cell mtr_lane.$procmux$1485_CMP0 ($eq).
+Removed top 1 bits (of 5) from port B of cell mtr_lane.$procmux$1486_CMP0 ($eq).
+Removed top 1 bits (of 5) from port B of cell mtr_lane.$procmux$1487_CMP0 ($eq).
+Removed top 1 bits (of 5) from port B of cell mtr_lane.$procmux$1488_CMP0 ($eq).
+Removed top 2 bits (of 5) from port B of cell mtr_lane.$procmux$1489_CMP0 ($eq).
+Removed top 2 bits (of 5) from port B of cell mtr_lane.$procmux$1490_CMP0 ($eq).
+Removed top 2 bits (of 5) from port B of cell mtr_lane.$procmux$1491_CMP0 ($eq).
+Removed top 2 bits (of 5) from port B of cell mtr_lane.$procmux$1492_CMP0 ($eq).
+Removed top 3 bits (of 5) from port B of cell mtr_lane.$procmux$1493_CMP0 ($eq).
+Removed top 3 bits (of 5) from port B of cell mtr_lane.$procmux$1494_CMP0 ($eq).
+Removed top 4 bits (of 5) from port B of cell mtr_lane.$procmux$1495_CMP0 ($eq).
+Removed top 1 bits (of 4) from port B of cell mtr_lane.$procmux$1503_CMP0 ($eq).
+Removed top 3 bits (of 4) from port B of cell mtr_lane.$procmux$1504_CMP0 ($eq).
+Removed top 1 bits (of 3) from port B of cell mtr_lane.$procmux$1515_CMP0 ($eq).
+Removed top 1 bits (of 3) from port B of cell mtr_lane.$procmux$1516_CMP0 ($eq).
+Removed top 2 bits (of 3) from port B of cell mtr_lane.$procmux$1517_CMP0 ($eq).
+Removed top 20 bits (of 32) from wire mtr_lane.status_word.
+
+4.10. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \mtr_decode..
+Finding unused cells or wires in module $paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo..
+Finding unused cells or wires in module \mtr_lane..
+Removed 0 unused cells and 1 unused wires.
+<suppressed ~1 debug messages>
+
+4.11. Executing MEMORY_COLLECT pass (generating $mem cells).
+
+4.12. Executing OPT pass (performing simple optimizations).
+
+4.12.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module mtr_decode.
+Optimizing module $paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo.
+Optimizing module mtr_lane.
+
+4.12.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\mtr_decode'.
+Computing hashes of 17 cells of `\mtr_decode'.
+Finding duplicate cells in `\mtr_decode'.
+Finding identical cells in module `$paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo'.
+Computing hashes of 31 cells of `$paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo'.
+Finding duplicate cells in `$paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo'.
+Finding identical cells in module `\mtr_lane'.
+Computing hashes of 593 cells of `\mtr_lane'.
+Finding duplicate cells in `\mtr_lane'.
+Removed a total of 0 cells.
+
+4.12.3. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \mtr_decode..
+Finding unused cells or wires in module $paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo..
+Finding unused cells or wires in module \mtr_lane..
+
+4.12.4. Finished fast OPT passes.
+
+4.13. Executing SORT pass.
+
+4.14. Printing statistics.
+
+=== $paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       38 wires
+      246 wire bits
+       15 public wires
+       83 public wire bits
+       10 ports
+       74 port bits
+       31 cells
+        3   $add
+        3   $dff
+        3   $eq
+        2   $logic_and
+        4   $logic_not
+        2   $logic_or
+        1   $mem_v2
+       11   $mux
+        1   $pmux
+        1   $sub
+
+=== mtr_decode ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       37 wires
+      157 wire bits
+       23 public wires
+      143 public wire bits
+       21 ports
+      141 port bits
+       17 cells
+        9   $eq
+        2   $logic_and
+        6   $logic_or
+
+=== mtr_lane ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      673 wires
+     6006 wire bits
+      166 public wires
+     1541 public wire bits
+       71 ports
+      442 port bits
+      590 cells
+        7   $add
+       12   $and
+       11   $check
+       36   $dff
+       78   $eq
+        5   $ge
+        2   $gt
+       49   $logic_and
+       28   $logic_not
+        8   $logic_or
+        3   $lt
+      265   $mux
+        1   $ne
+        6   $not
+       10   $or
+       18   $pmux
+        7   $reduce_bool
+        2   $reduce_or
+        8   $shiftx
+       15   $shl
+        5   $shr
+       13   $sub
+        1   $xor
+        3 submodules
+        2   $paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo
+        1   mtr_decode
+
+=== design hierarchy ===
+
+        +----------Count including submodules.
+        | 
+      669 mtr_lane
+       31 $paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo
+       17 mtr_decode
+
+        +----------Count including submodules.
+        | 
+      786 wires
+     6655 wire bits
+      219 public wires
+     1850 public wire bits
+      112 ports
+      731 port bits
+        - memories
+        - memory bits
+        - processes
+      669 cells
+       13   $add
+       12   $and
+       11   $check
+       42   $dff
+       93   $eq
+        5   $ge
+        2   $gt
+       55   $logic_and
+       36   $logic_not
+       18   $logic_or
+        3   $lt
+        2   $mem_v2
+      287   $mux
+        1   $ne
+        6   $not
+       10   $or
+       20   $pmux
+        7   $reduce_bool
+        2   $reduce_or
+        8   $shiftx
+       15   $shl
+        5   $shr
+       15   $sub
+        1   $xor
+        3 submodules
+        2   $paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo
+        1   mtr_decode
+
+4.15. Executing CHECK pass (checking for obvious problems).
+Checking module $paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo...
+Checking module mtr_decode...
+Checking module mtr_lane...
+Found and reported 0 problems.
+
+5. Executing HIERARCHY pass (managing design hierarchy).
+Attribute `top' found on module `mtr_lane'. Setting top module to mtr_lane.
+
+5.1. Analyzing design hierarchy..
+Top module:  \mtr_lane
+Used module:     \mtr_decode
+Used module:     $paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo
+
+5.2. Analyzing design hierarchy..
+Top module:  \mtr_lane
+Used module:     \mtr_decode
+Used module:     $paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo
+Removed 0 unused modules.
+Module mtr_lane directly or indirectly contains formal properties -> setting "keep" attribute.
+
+6. Executing jny backend.
+
+7. Executing RTLIL backend.
+Output filename: ../model/design.il
+
+End of script. Logfile hash: 5d9dee74e2, time: 0.19s, user: 0.19s, system: 0.01s, MEM: 20.61 MB peak
+Yosys 0.67+post (git sha1 22c15a7ecd53437f18f67c72572bd693f78357ca, GNU /usr/bin/g++ 16.1.1)
+Time spent: 26% 5x opt_clean (0 sec), 14% 2x hierarchy (0 sec), ...

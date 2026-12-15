@@ -1,0 +1,33 @@
+; METRONOME-FI Smoke Firmware: 1 Mbps UART TX (60 cycles/bit @ 60 MHz, 0.00% error)
+; Sends Byte 0 clean (0xA5), then Byte 1 (0x5A) with an inline bit-flip on bit 3 -> 0x52
+
+init:
+    SET PINDIRS, 1                ; P0 output enable
+    SET PINS, 1                   ; UART idle HIGH
+
+; --- Byte 0 (Clean) ---
+    FIFO PULL_BLK
+    SET PINS, 0         rep 29    ; Start bit first 30 cyc
+    SET X, 7            rep 29    ; Start bit last 30 cyc (60 total) + 8 bits
+b0_loop:
+    OUT PINS, 1         rep 29
+    JMP X_DEC_NZ, b0_loop rep 29
+    SET PINS, 1         rep 29    ; Stop bit
+    NOP                 rep 29
+
+; --- Byte 1 (Inline Silicon Fault Injection on Bit 3) ---
+    FIFO PULL_BLK
+    SET PINS, 0         rep 29
+    SET X, 2            rep 29    ; Bits 0..2 clean (3 bits)
+b1_pre:
+    OUT PINS, 1         rep 29
+    JMP X_DEC_NZ, b1_pre rep 29
+    OUT PINS, 1         rep 0     ; Bit 3 starts (1 cyc)
+    SYS FAULT           rep 28    ; Fire 58-cycle bit-flip strictly inside bit 3!
+    SET X, 3            rep 29    ; Bit 3 last 30 cyc + prepare bits 4..7
+b1_post:
+    OUT PINS, 1         rep 29
+    JMP X_DEC_NZ, b1_post rep 29
+    SET PINS, 1         rep 29    ; Stop bit
+    NOP                 rep 29
+    SYS HALT

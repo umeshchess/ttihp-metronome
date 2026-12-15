@@ -1,0 +1,98 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.67+post (git sha1 22c15a7ecd53437f18f67c72572bd693f78357ca, GNU /usr/bin/g++ 16.1.1)
+
+-- Executing script file `design_prep.ys' --
+
+1. Executing RTLIL frontend.
+Input filename: design.il
+
+2. Executing SCC pass (detecting logic loops).
+Found 0 SCCs in module $paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo.
+Found 0 SCCs in module mtr_decode.
+Found 0 SCCs in module mtr_lane.
+Found 0 SCCs.
+
+3. Executing SIMPLEMAP pass (map simple cells to gate primitives).
+
+4. Executing MEMORY_NORDFF pass (extracting $dff cells from memories).
+
+5. Executing ASYNC2SYNC pass.
+
+6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module $paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo..
+Finding unused cells or wires in module \mtr_decode..
+Finding unused cells or wires in module \mtr_lane..
+Removed 33 unused cells and 33 unused wires.
+<suppressed ~34 debug messages>
+
+7. Executing FORMALFF pass.
+Setting unused undefined initial value of mtr_lane.$procdff$1525 ($dff) from 1'x to 1'0
+Setting unused undefined initial value of mtr_lane.$procdff$1527 ($dff) from 1'x to 1'0
+Setting unused undefined initial value of mtr_lane.$procdff$1530 ($dff) from 1'x to 1'0
+
+8. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module $paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo..
+Finding unused cells or wires in module \mtr_decode..
+Finding unused cells or wires in module \mtr_lane..
+Removed 2 unused cells and 2 unused wires.
+<suppressed ~4 debug messages>
+
+9. Executing CHECK pass (checking for obvious problems).
+Checking module $paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo...
+Checking module mtr_decode...
+Checking module mtr_lane...
+Found and reported 0 problems.
+
+10. Executing SETUNDEF pass (replace undef values with defined constants).
+
+11. Executing OPT pass (performing simple optimizations).
+
+11.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module $paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo.
+Optimizing module mtr_decode.
+Optimizing module mtr_lane.
+
+11.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `$paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo'.
+Computing hashes of 35 cells of `$paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo'.
+Finding duplicate cells in `$paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo'.
+Finding identical cells in module `\mtr_decode'.
+Computing hashes of 17 cells of `\mtr_decode'.
+Finding duplicate cells in `\mtr_decode'.
+Finding identical cells in module `\mtr_lane'.
+Computing hashes of 624 cells of `\mtr_lane'.
+Finding duplicate cells in `\mtr_lane'.
+Computing hashes of 619 cells of `\mtr_lane'.
+Finding duplicate cells in `\mtr_lane'.
+<suppressed ~15 debug messages>
+Removed a total of 5 cells.
+
+11.3. Executing OPT_DFF pass (perform DFF optimizations).
+
+11.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module $paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo..
+Finding unused cells or wires in module \mtr_decode..
+Finding unused cells or wires in module \mtr_lane..
+Removed 8 unused cells and 21 unused wires.
+<suppressed ~17 debug messages>
+
+11.5. Finished fast OPT passes.
+
+12. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module $paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo..
+Finding unused cells or wires in module \mtr_decode..
+Finding unused cells or wires in module \mtr_lane..
+Removed 0 unused cells and 11 unused wires.
+<suppressed ~2 debug messages>
+
+13. Executing RTLIL backend.
+Output filename: ../model/design_prep.il
+
+End of script. Logfile hash: a65dc9e440, time: 0.09s, user: 0.09s, system: 0.01s, MEM: 18.96 MB peak
+Yosys 0.67+post (git sha1 22c15a7ecd53437f18f67c72572bd693f78357ca, GNU /usr/bin/g++ 16.1.1)
+Time spent: 46% 4x opt_clean (0 sec), 12% 1x check (0 sec), ...

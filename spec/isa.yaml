@@ -1,0 +1,129 @@
+# spec/isa.yaml — METRONOME-FI v1 ISA (Single Source of Truth)
+# 32-bit fixed-width instruction word, 1 issue/cycle, zero pipeline hazards.
+# Word layout: [31:28] OP | [27:23] REP | [22:19] SS | [18:0] ARG
+
+isa_version: "1.0"
+word_width: 32
+imem_depth: 512
+num_lanes: 2
+
+fields:
+  op:  [31, 28]
+  rep: [27, 23]   # Extra hold cycles after completion (0..31)
+  ss:  [22, 19]   # Side-set (4-bit direct, or SS[3]=en + SS[2:0]=val if SS_OPT=1)
+  arg: [18, 0]
+
+opcodes:
+  JMP:
+    code: 0x0
+    blocking: false
+    args: { cond: [18, 14], sel: [13, 9], tgt: [8, 0] }
+    conds:
+      ALWAYS:   0
+      X_DEC_NZ: 1   # if (X != 0) branch, then X--
+      Y_DEC_NZ: 2   # if (Y != 0) branch, then Y--
+      X_ZERO:   3
+      Y_ZERO:   4
+      PIN_HI:   5
+      PIN_LO:   6
+      FLAG_HI:  7
+      FLAG_LO:  8
+      OSR_E:    9
+      ISR_F:    10
+      TX_E:     11
+      RX_F:     12
+      TMR_EXP:  13
+      ALU_Z:    14
+      ALU_C:    15
+      TMO:      16
+      CRC_OK:   17
+      RXERR:    18
+      EOP:      19
+
+  WAIT:
+    code: 0x1
+    blocking: true
+    args: { pol: [18, 18], src: [17, 15], idx: [14, 10], tmo: [9, 9] }
+    srcs: { PIN_LVL: 0, PIN_RISE: 1, PIN_FALL: 2, PIN_EDGE: 3, FLAG: 4, XLANE_IRQ: 5, TIMER: 6, BTU_TICK: 7 }
+
+  SET:
+    code: 0x2
+    blocking: false
+    args: { dst: [18, 16], imm: [15, 0] }
+    dsts: { PINS: 0, PINDIRS: 1, X: 2, Y: 3, FLAGS: 4, TIMER: 5, OSR: 6 }
+
+  OUT:
+    code: 0x3
+    blocking: false
+    args: { dst: [18, 16], cnt: [15, 11] } # cnt=0 means 32 bits
+    dsts: { PINS: 0, X: 1, Y: 2, "NULL": 3, PINDIRS: 4, ISR: 5 }
+
+  IN:
+    code: 0x4
+    blocking: false
+    args: { src: [18, 16], cnt: [15, 11] }
+    srcs: { PINS: 0, X: 1, Y: 2, "NULL": 3, OSR: 4, CRC: 5, RXSTAT: 6 }
+
+  MOV:
+    code: 0x5
+    blocking: false
+    args: { dst: [18, 16], mop: [15, 13], src: [12, 10] }
+    mops: { NONE: 0, INV: 1, BITREV: 2 }
+    regs: { X: 0, Y: 1, OSR: 2, ISR: 3, PINS: 4, TIMER: 5, STATUS: 6 }
+
+  ALU:
+    code: 0x6
+    blocking: false
+    args: { aop: [18, 15], dst: [14, 14], bsel: [13, 13], b: [12, 0] }
+    aops: { ADD: 0, SUB: 1, AND: 2, OR: 3, XOR: 4, SHL: 5, SHR: 6, CMP: 7 }
+
+  FIFO:
+    code: 0x7
+    blocking: true # Blocking only when kind has BLK bit set
+    args: { kind: [18, 16] }
+    kinds: { PUSH_NB: 0, PUSH_BLK: 1, PUSH_IF_FULL: 2, PULL_NB: 4, PULL_BLK: 5, PULL_IF_EMPTY: 6 }
+
+  CRC:
+    code: 0x8
+    blocking: false
+    args: { sub: [18, 16], arg: [14, 10] }
+    subs: { INIT: 0, FEED_BIT: 1, FEED_BYTE: 2, TO_ISR: 3, CHECK: 4 }
+
+  TXB:
+    code: 0x9
+    blocking: true
+    args: { src: [18, 16], mods: [15, 12] } # mods: [0]=crc, [1]=stuff, [2]=code
+    srcs: { OSR: 0, ZERO: 1, ONE: 2, CRC_BIT: 3, SYM_J: 4, SYM_K: 5, SYM_SE0: 6, IDLE: 7 }
+
+  RXB:
+    code: 0xA
+    blocking: true
+    args: { dst: [18, 16], mods: [15, 12] } # mods: [0]=crc, [1]=unstuff
+    dsts: { ISR: 0, "NULL": 1 }
+
+  CALL:
+    code: 0xB
+    blocking: false
+    args: { tgt: [8, 0] }
+
+  RET:
+    code: 0xC
+    blocking: false
+    args: {}
+
+  XLANE:
+    code: 0xD
+    blocking: true # Blocking on IRQ_WAIT / SYNC
+    args: { kind: [18, 16], idx: [15, 13] }
+    kinds: { IRQ_SET: 0, IRQ_CLR: 1, IRQ_WAIT: 2, SYNC: 3 }
+
+  SYS:
+    code: 0xE
+    blocking: false
+    args: { sub: [18, 16], act: [15, 12] }
+    subs: { HALT: 0, SNAPSHOT: 1, TRACE_MARK: 2, BTU_CTL: 3, FAULT: 4 }
+
+  NOP:
+    code: 0xF
+    blocking: false
+    args: {}

@@ -2,7 +2,7 @@ SIM ?= icarus
 FST ?= -fst
 TOPLEVEL_LANG ?= verilog
 SRC_DIR = $(PWD)/../src
-PROJECT_SOURCES = project.v mtr_host_spi.v mtr_pinfab.v mtr_lane.v mtr_decode.v mtr_fifo.v sram_bb.v
+PROJECT_SOURCES = project.v mtr_host_spi.v mtr_pinfab.v mtr_lane.v mtr_decode.v mtr_fifo.v mtr_crc.v mtr_btu.v mtr_tape.v sram_bb.v
 
 SRAM_MODEL = $(PWD)/sram_model/rm_ihpsg13_1p_512x32_sim.v
 VERILOG_SOURCES += $(SRAM_MODEL)

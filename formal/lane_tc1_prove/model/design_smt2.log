@@ -173,6 +173,6 @@ Creating SMT-LIBv2 representation of module mtr_decode.
 Creating SMT-LIBv2 representation of module $paramod$095b84765515c3f3395f1acd550fe9c4f2ca9dc4\mtr_fifo.
 Creating SMT-LIBv2 representation of module mtr_lane.
 
-End of script. Logfile hash: b82cbbcdab, time: 0.02s, user: 0.02s, system: 0.01s, MEM: 16.55 MB peak
+End of script. Logfile hash: b82cbbcdab, time: 0.01s, user: 0.01s, system: 0.00s, MEM: 16.55 MB peak
 Yosys 0.67+post (git sha1 22c15a7ecd53437f18f67c72572bd693f78357ca, GNU /usr/bin/g++ 16.1.1)
-Time spent: 79% 2x write_smt2 (0 sec), 13% 2x read_rtlil (0 sec), ...
+Time spent: 74% 2x write_smt2 (0 sec), 19% 2x read_rtlil (0 sec), ...

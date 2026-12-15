@@ -1,0 +1,68 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.67+post (git sha1 22c15a7ecd53437f18f67c72572bd693f78357ca, GNU /usr/bin/g++ 16.1.1)
+
+-- Executing script file `design_smt2.ys' --
+
+1. Executing RTLIL frontend.
+Input filename: design_prep.il
+
+2. Executing HIERARCHY pass (managing design hierarchy).
+Attribute `top' found on module `mtr_fifo'. Setting top module to mtr_fifo.
+
+2.1. Analyzing design hierarchy..
+Top module:  \mtr_fifo
+
+2.2. Analyzing design hierarchy..
+Top module:  \mtr_fifo
+Removed 0 unused modules.
+Module mtr_fifo directly or indirectly contains formal properties -> setting "keep" attribute.
+
+3. Executing FORMALFF pass.
+
+4. Executing DFFUNMAP pass (unmap clock enable and synchronous reset from FFs).
+
+5. Printing statistics.
+
+=== mtr_fifo ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       87 wires
+      362 wire bits
+       23 public wires
+      158 public wire bits
+       10 ports
+       74 port bits
+       89 cells
+        3   $add
+        5   $anyinit
+        4   $anyseq
+        7   $assert
+        2   $assume
+        6   $eq
+       13   $ff
+        1   $le
+       13   $logic_and
+        9   $logic_not
+        2   $logic_or
+        1   $mem_v2
+       19   $mux
+        1   $not
+        1   $pmux
+        2   $sub
+
+6. Executing SMT2 backend.
+
+6.1. Executing BMUXMAP pass.
+
+6.2. Executing DEMUXMAP pass.
+Creating SMT-LIBv2 representation of module mtr_fifo.
+
+End of script. Logfile hash: 9e067f8e6a, time: 0.00s, user: 0.01s, system: 0.00s, MEM: 16.07 MB peak
+Yosys 0.67+post (git sha1 22c15a7ecd53437f18f67c72572bd693f78357ca, GNU /usr/bin/g++ 16.1.1)
+Time spent: 61% 2x write_smt2 (0 sec), 22% 2x read_rtlil (0 sec), ...

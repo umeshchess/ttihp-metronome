@@ -1,53 +1,53 @@
-SBY 18:44:56 [formal/lane_tc1_prove] Removing directory '/home/umesh/ttihp-metronome/formal/lane_tc1_prove'.
-SBY 18:44:56 [formal/lane_tc1_prove] Copy '/home/umesh/ttihp-metronome/src/mtr_isa_defs.vh' to '/home/umesh/ttihp-metronome/formal/lane_tc1_prove/src/mtr_isa_defs.vh'.
-SBY 18:44:56 [formal/lane_tc1_prove] Copy '/home/umesh/ttihp-metronome/src/mtr_decode.v' to '/home/umesh/ttihp-metronome/formal/lane_tc1_prove/src/mtr_decode.v'.
-SBY 18:44:56 [formal/lane_tc1_prove] Copy '/home/umesh/ttihp-metronome/src/mtr_fifo.v' to '/home/umesh/ttihp-metronome/formal/lane_tc1_prove/src/mtr_fifo.v'.
-SBY 18:44:56 [formal/lane_tc1_prove] Copy '/home/umesh/ttihp-metronome/src/mtr_lane.v' to '/home/umesh/ttihp-metronome/formal/lane_tc1_prove/src/mtr_lane.v'.
-SBY 18:44:56 [formal/lane_tc1_prove] engine_0: smtbmc z3
-SBY 18:44:56 [formal/lane_tc1_prove] base: starting process "cd formal/lane_tc1_prove/src; yosys -ql ../model/design.log ../model/design.ys"
-SBY 18:44:56 [formal/lane_tc1_prove] base: finished (returncode=0)
-SBY 18:44:56 [formal/lane_tc1_prove] prep: starting process "cd formal/lane_tc1_prove/model; yosys -ql design_prep.log design_prep.ys"
-SBY 18:44:56 [formal/lane_tc1_prove] prep: finished (returncode=0)
-SBY 18:44:56 [formal/lane_tc1_prove] smt2: starting process "cd formal/lane_tc1_prove/model; yosys -ql design_smt2.log design_smt2.ys"
-SBY 18:44:56 [formal/lane_tc1_prove] smt2: finished (returncode=0)
-SBY 18:44:56 [formal/lane_tc1_prove] engine_0.basecase: starting process "cd formal/lane_tc1_prove; yosys-smtbmc -s z3 --presat --noprogress -t 10  --append 0 --dump-vcd engine_0/trace.vcd --dump-yw engine_0/trace.yw --dump-vlogtb engine_0/trace_tb.v --dump-smtc engine_0/trace.smtc model/design_smt2.smt2"
-SBY 18:44:56 [formal/lane_tc1_prove] engine_0.induction: starting process "cd formal/lane_tc1_prove; yosys-smtbmc -s z3 --presat -i --noprogress -t 10  --append 0 --dump-vcd engine_0/trace_induct.vcd --dump-yw engine_0/trace_induct.yw --dump-vlogtb engine_0/trace_induct_tb.v --dump-smtc engine_0/trace_induct.smtc model/design_smt2.smt2"
-SBY 18:44:56 [formal/lane_tc1_prove] engine_0.induction: ##   0:00:00  Solver: z3
-SBY 18:44:56 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:00  Solver: z3
-SBY 18:44:56 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:00  Checking assumptions in step 0..
-SBY 18:44:56 [formal/lane_tc1_prove] engine_0.induction: ##   0:00:00  Trying induction in step 10..
-SBY 18:44:56 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:00  Checking assertions in step 0..
-SBY 18:44:56 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:00  Checking assumptions in step 1..
-SBY 18:44:56 [formal/lane_tc1_prove] engine_0.induction: ##   0:00:00  Trying induction in step 9..
-SBY 18:44:56 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:00  Checking assertions in step 1..
-SBY 18:44:56 [formal/lane_tc1_prove] engine_0.induction: ##   0:00:00  Trying induction in step 8..
-SBY 18:44:56 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:00  Checking assumptions in step 2..
-SBY 18:44:56 [formal/lane_tc1_prove] engine_0.induction: ##   0:00:00  Temporal induction successful.
-SBY 18:44:56 [formal/lane_tc1_prove] engine_0.induction: ##   0:00:00  Status: passed
-SBY 18:44:56 [formal/lane_tc1_prove] engine_0.induction: finished (returncode=0)
-SBY 18:44:56 [formal/lane_tc1_prove] engine_0.induction: Status returned by engine for induction: pass
-SBY 18:44:57 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:00  Checking assertions in step 2..
-SBY 18:44:57 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:00  Checking assumptions in step 3..
-SBY 18:44:58 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:01  Checking assertions in step 3..
-SBY 18:44:58 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:01  Checking assumptions in step 4..
-SBY 18:45:00 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:03  Checking assertions in step 4..
-SBY 18:45:00 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:03  Checking assumptions in step 5..
-SBY 18:45:00 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:04  Checking assertions in step 5..
-SBY 18:45:00 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:04  Checking assumptions in step 6..
-SBY 18:45:02 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:05  Checking assertions in step 6..
-SBY 18:45:02 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:05  Checking assumptions in step 7..
-SBY 18:45:04 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:07  Checking assertions in step 7..
-SBY 18:45:04 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:07  Checking assumptions in step 8..
-SBY 18:45:04 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:08  Checking assertions in step 8..
-SBY 18:45:04 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:08  Checking assumptions in step 9..
-SBY 18:45:06 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:10  Checking assertions in step 9..
-SBY 18:45:06 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:10  Status: passed
-SBY 18:45:06 [formal/lane_tc1_prove] engine_0.basecase: finished (returncode=0)
-SBY 18:45:06 [formal/lane_tc1_prove] engine_0.basecase: Status returned by engine for basecase: pass
-SBY 18:45:06 [formal/lane_tc1_prove] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:10 (10)
-SBY 18:45:06 [formal/lane_tc1_prove] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:10 (10)
-SBY 18:45:06 [formal/lane_tc1_prove] summary: engine_0 (smtbmc z3) returned pass for basecase
-SBY 18:45:06 [formal/lane_tc1_prove] summary: engine_0 (smtbmc z3) returned pass for induction
-SBY 18:45:06 [formal/lane_tc1_prove] summary: engine_0 did not produce any traces
-SBY 18:45:06 [formal/lane_tc1_prove] summary: successful proof by k-induction.
-SBY 18:45:06 [formal/lane_tc1_prove] DONE (PASS, rc=0)
+SBY 19:20:35 [formal/lane_tc1_prove] Removing directory '/home/umesh/ttihp-metronome/formal/lane_tc1_prove'.
+SBY 19:20:35 [formal/lane_tc1_prove] Copy '/home/umesh/ttihp-metronome/src/mtr_isa_defs.vh' to '/home/umesh/ttihp-metronome/formal/lane_tc1_prove/src/mtr_isa_defs.vh'.
+SBY 19:20:35 [formal/lane_tc1_prove] Copy '/home/umesh/ttihp-metronome/src/mtr_decode.v' to '/home/umesh/ttihp-metronome/formal/lane_tc1_prove/src/mtr_decode.v'.
+SBY 19:20:35 [formal/lane_tc1_prove] Copy '/home/umesh/ttihp-metronome/src/mtr_fifo.v' to '/home/umesh/ttihp-metronome/formal/lane_tc1_prove/src/mtr_fifo.v'.
+SBY 19:20:35 [formal/lane_tc1_prove] Copy '/home/umesh/ttihp-metronome/src/mtr_lane.v' to '/home/umesh/ttihp-metronome/formal/lane_tc1_prove/src/mtr_lane.v'.
+SBY 19:20:35 [formal/lane_tc1_prove] engine_0: smtbmc z3
+SBY 19:20:35 [formal/lane_tc1_prove] base: starting process "cd formal/lane_tc1_prove/src; yosys -ql ../model/design.log ../model/design.ys"
+SBY 19:20:35 [formal/lane_tc1_prove] base: finished (returncode=0)
+SBY 19:20:35 [formal/lane_tc1_prove] prep: starting process "cd formal/lane_tc1_prove/model; yosys -ql design_prep.log design_prep.ys"
+SBY 19:20:35 [formal/lane_tc1_prove] prep: finished (returncode=0)
+SBY 19:20:35 [formal/lane_tc1_prove] smt2: starting process "cd formal/lane_tc1_prove/model; yosys -ql design_smt2.log design_smt2.ys"
+SBY 19:20:35 [formal/lane_tc1_prove] smt2: finished (returncode=0)
+SBY 19:20:35 [formal/lane_tc1_prove] engine_0.basecase: starting process "cd formal/lane_tc1_prove; yosys-smtbmc -s z3 --presat --noprogress -t 10  --append 0 --dump-vcd engine_0/trace.vcd --dump-yw engine_0/trace.yw --dump-vlogtb engine_0/trace_tb.v --dump-smtc engine_0/trace.smtc model/design_smt2.smt2"
+SBY 19:20:35 [formal/lane_tc1_prove] engine_0.induction: starting process "cd formal/lane_tc1_prove; yosys-smtbmc -s z3 --presat -i --noprogress -t 10  --append 0 --dump-vcd engine_0/trace_induct.vcd --dump-yw engine_0/trace_induct.yw --dump-vlogtb engine_0/trace_induct_tb.v --dump-smtc engine_0/trace_induct.smtc model/design_smt2.smt2"
+SBY 19:20:35 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:00  Solver: z3
+SBY 19:20:35 [formal/lane_tc1_prove] engine_0.induction: ##   0:00:00  Solver: z3
+SBY 19:20:35 [formal/lane_tc1_prove] engine_0.induction: ##   0:00:00  Trying induction in step 10..
+SBY 19:20:35 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:00  Checking assumptions in step 0..
+SBY 19:20:35 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:00  Checking assertions in step 0..
+SBY 19:20:35 [formal/lane_tc1_prove] engine_0.induction: ##   0:00:00  Trying induction in step 9..
+SBY 19:20:35 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:00  Checking assumptions in step 1..
+SBY 19:20:35 [formal/lane_tc1_prove] engine_0.induction: ##   0:00:00  Trying induction in step 8..
+SBY 19:20:35 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:00  Checking assertions in step 1..
+SBY 19:20:35 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:00  Checking assumptions in step 2..
+SBY 19:20:35 [formal/lane_tc1_prove] engine_0.induction: ##   0:00:00  Temporal induction successful.
+SBY 19:20:35 [formal/lane_tc1_prove] engine_0.induction: ##   0:00:00  Status: passed
+SBY 19:20:35 [formal/lane_tc1_prove] engine_0.induction: finished (returncode=0)
+SBY 19:20:35 [formal/lane_tc1_prove] engine_0.induction: Status returned by engine for induction: pass
+SBY 19:20:36 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:00  Checking assertions in step 2..
+SBY 19:20:36 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:00  Checking assumptions in step 3..
+SBY 19:20:36 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:00  Checking assertions in step 3..
+SBY 19:20:36 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:00  Checking assumptions in step 4..
+SBY 19:20:37 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:01  Checking assertions in step 4..
+SBY 19:20:37 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:01  Checking assumptions in step 5..
+SBY 19:20:38 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:02  Checking assertions in step 5..
+SBY 19:20:38 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:02  Checking assumptions in step 6..
+SBY 19:20:41 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:05  Checking assertions in step 6..
+SBY 19:20:41 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:05  Checking assumptions in step 7..
+SBY 19:20:43 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:07  Checking assertions in step 7..
+SBY 19:20:43 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:07  Checking assumptions in step 8..
+SBY 19:20:44 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:08  Checking assertions in step 8..
+SBY 19:20:44 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:08  Checking assumptions in step 9..
+SBY 19:20:46 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:10  Checking assertions in step 9..
+SBY 19:20:46 [formal/lane_tc1_prove] engine_0.basecase: ##   0:00:10  Status: passed
+SBY 19:20:46 [formal/lane_tc1_prove] engine_0.basecase: finished (returncode=0)
+SBY 19:20:46 [formal/lane_tc1_prove] engine_0.basecase: Status returned by engine for basecase: pass
+SBY 19:20:46 [formal/lane_tc1_prove] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:10 (10)
+SBY 19:20:46 [formal/lane_tc1_prove] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:10 (10)
+SBY 19:20:46 [formal/lane_tc1_prove] summary: engine_0 (smtbmc z3) returned pass for basecase
+SBY 19:20:46 [formal/lane_tc1_prove] summary: engine_0 (smtbmc z3) returned pass for induction
+SBY 19:20:46 [formal/lane_tc1_prove] summary: engine_0 did not produce any traces
+SBY 19:20:46 [formal/lane_tc1_prove] summary: successful proof by k-induction.
+SBY 19:20:46 [formal/lane_tc1_prove] DONE (PASS, rc=0)

@@ -1,0 +1,23 @@
+; METRONOME-FI: Low-Speed USB 1.5 Mbps Packet RX (zero mid-packet host polling!)
+    SYS BTU_CTL, 0                      ; Reset & arm DPLL on P0/P1 (D+/D-)
+    CRC INIT                            ; Init hardware CRC-16 (residue 0xB001)
+    SET X, 7                            ; Receive 8-bit SYNC
+rx_sync:
+    RXB ISR, 0
+    JMP X_DEC_NZ, rx_sync
+    FIFO PUSH_BLK                       ; FIFO[0]: SYNC in [31:24]
+    SET X, 31                           ; Receive 32-bit payload (4 bytes)
+rx_pay:
+    RXB ISR, 3                          ; Hardware unstuffing + CRC-16 check!
+    JMP X_DEC_NZ, rx_pay
+    FIFO PUSH_BLK                       ; FIFO[1]: 32-bit payload {B3,B2,B1,B0}
+    SET X, 15                           ; Receive 16-bit CRC
+rx_crc:
+    RXB ISR, 3
+    JMP X_DEC_NZ, rx_crc
+    FIFO PUSH_BLK                       ; FIFO[2]: 16-bit CRC in [31:16]
+wait_eop:
+    JMP EOP, done                       ; Wait for SE0 End-of-Packet flag
+    JMP wait_eop
+done:
+    SYS HALT

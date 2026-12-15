@@ -47,7 +47,7 @@ async def spi_read32(dut, addr):
 
 @cocotb.test()
 async def test_metronome_gl_smoke(dut):
-    cocotb.start_soon(Clock(dut.clk, 16667, unit="ps").start())
+    cocotb.start_soon(Clock(dut.clk, 16666, unit="ps").start())
     dut.ena.value = 1
     dut.ui_in.value = 0x01
     dut.uio_in.value = 0x00

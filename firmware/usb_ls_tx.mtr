@@ -1,0 +1,26 @@
+; METRONOME-FI: Low-Speed USB 1.5 Mbps Packet TX (40.00 cyc/bit @ 60 MHz, 32b FIFO packed)
+    SYS BTU_CTL, 0                      ; Reset BTU (J idle state)
+    SYS BTU_CTL, 1                      ; Enable differential D+/D- drive on P0/P1
+    CRC INIT                            ; Init hardware CRC-16 (0xFFFF)
+    NOP                 rep 31          ; Hold clean J-idle
+    NOP                 rep 31
+    SYS TRACE_MARK, 1                   ; Fire TAPE 60 MHz Logic Analyzer trigger!
+    SET OSR, 0x80                       ; USB SYNC byte (LSB-first)
+    SET X, 7
+sync_lp:
+    TXB OSR, 4                          ; NRZI coded, no stuffing, no CRC
+    JMP X_DEC_NZ, sync_lp
+    FIFO PULL_BLK                       ; Pull 4 payload bytes in ONE 32-bit word!
+    SET X, 31                           ; 32 payload bits (LSB-first)
+pay_bit:
+    TXB OSR, 7                          ; NRZI + 6-ones bit-stuffing + CRC-16 feed!
+    JMP X_DEC_NZ, pay_bit
+    SET X, 15                           ; 16 hardware CRC-16 bits
+crc_lp:
+    TXB CRC_BIT, 6                      ; NRZI + bit-stuffing (no self-CRC feed)
+    JMP X_DEC_NZ, crc_lp
+    TXB SYM_SE0, 0                      ; EOP: 2 bit-times SE0
+    TXB SYM_SE0, 0
+    TXB SYM_J, 0                        ; Return to J idle
+    TXB SYM_J, 0
+    SYS HALT

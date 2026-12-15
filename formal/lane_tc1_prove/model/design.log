@@ -788,6 +788,6 @@ Module mtr_lane directly or indirectly contains formal properties -> setting "ke
 7. Executing RTLIL backend.
 Output filename: ../model/design.il
 
-End of script. Logfile hash: 5d9dee74e2, time: 0.19s, user: 0.19s, system: 0.01s, MEM: 20.61 MB peak
+End of script. Logfile hash: 5d9dee74e2, time: 0.10s, user: 0.10s, system: 0.01s, MEM: 20.54 MB peak
 Yosys 0.67+post (git sha1 22c15a7ecd53437f18f67c72572bd693f78357ca, GNU /usr/bin/g++ 16.1.1)
 Time spent: 26% 5x opt_clean (0 sec), 14% 2x hierarchy (0 sec), ...

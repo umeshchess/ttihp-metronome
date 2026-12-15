@@ -1,0 +1,16 @@
+; METRONOME-FI: 5.00 MHz Full-Duplex SPI Mode 0 Controller (12 cyc/bit @ 60 MHz)
+init:
+    SET PINDIRS, 7      side 0          ; Enable OE on P0(MOSI), P1(SCLK), P2(CS_N)
+    SET PINS, 4         side 0 rep 3    ; Idle: CS_N=1, SCLK=0, MOSI=0
+xfer:
+    FIFO PULL_BLK       side 0          ; Pull TX byte (MSB-aligned in [31:24])
+    SET PINS, 0         side 0 rep 3    ; Assert CS_N=0 (slave presents MISO bit 7)
+    SET X, 7            side 0          ; 8 bits
+bit_lp:
+    OUT PINS, 1         side 0 rep 5    ; Drive MOSI, SCLK=0 (6 cyc = 100 ns)
+    NOP                 side 1 rep 3    ; SCLK=1 (4 cyc; pad+2FF sync settle)
+    IN  PINS, 1         side 1          ; Sample MISO into ISR[0] (1 cyc)
+    JMP X_DEC_NZ, bit_lp side 1         ; Loop (1 cyc -> SCLK high = 6 cyc = 100 ns)
+    FIFO PUSH_BLK       side 0 rep 3    ; SCLK=0, push RX byte to host FIFO
+    SET PINS, 4         side 0 rep 3    ; Deassert CS_N=1
+    SYS HALT            side 0

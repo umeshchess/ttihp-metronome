@@ -48,5 +48,36 @@ module mtr_fifo #(
             endcase
         end
     end
+
+`ifdef FORMAL
+    reg f_past_valid = 1'b0;
+    always @(posedge clk) f_past_valid <= 1'b1;
+    always @(*) if (!f_past_valid) assume (!rst_n);
+
+    wire [1:0] ptr_diff = wr_ptr - rd_ptr;
+
+    always @(posedge clk) begin
+        if (f_past_valid) begin
+            // Invariant 1: count never exceeds DEPTH
+            assert (cnt <= DEPTH[2:0]);
+            // Invariant 2: flags strictly match count
+            assert (full  == (cnt == DEPTH[2:0]));
+            assert (empty == (cnt == 3'd0));
+            // Invariant 3: pointer difference always equals cnt mod 4
+            assert (ptr_diff == cnt[1:0]);
+            // Invariant 4: reset/clear zeros all pointers & count next cycle
+            if ($past(!rst_n || clear)) begin
+                assert (cnt == 3'd0 && wr_ptr == 2'd0 && rd_ptr == 2'd0);
+            end
+            // Invariant 5: full without read never overflows; empty without write never underflows
+            if ($past(rst_n && !clear && full && wr_en && !rd_en)) begin
+                assert (cnt == DEPTH[2:0] && wr_ptr == $past(wr_ptr));
+            end
+            if ($past(rst_n && !clear && empty && rd_en && !wr_en)) begin
+                assert (cnt == 3'd0 && rd_ptr == $past(rd_ptr));
+            end
+        end
+    end
+`endif
 endmodule
 `default_nettype wire

@@ -1,0 +1,16 @@
+[tasks]
+prove
+
+[options]
+mode prove
+depth 12
+
+[engines]
+smtbmc z3
+
+[script]
+read -formal mtr_fifo.v
+prep -top mtr_fifo
+
+[files]
+src/mtr_fifo.v

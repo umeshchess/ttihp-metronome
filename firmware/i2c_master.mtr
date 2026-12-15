@@ -1,0 +1,20 @@
+; METRONOME-FI: Open-Drain I2C Controller with Hardware Clock Stretching
+init:
+    SET PINS, 3         side 1          ; Release SDA=1, SCL=1 BEFORE enabling OD
+    SET PINDIRS, 3      side 1 rep 9    ; Enable OD drivers on P0(SDA), P1(SCL)
+    FIFO PULL_BLK       side 1          ; Pull TX byte (MSB-aligned in [31:24])
+    SET PINS, 2         side 1 rep 19   ; START: SDA=0 while SCL=1
+    SET X, 7            side 0 rep 19   ; Pull SCL=0, prepare 8 bits
+i2c_bit:
+    OUT PINS, 1         side 0 rep 19   ; Drive SDA (0=pull low, 1=Hi-Z), SCL=0
+    WAIT 1, PIN_LVL, 1  side 1 rep 19   ; Release SCL=1 & STALL on target clock stretch!
+    JMP X_DEC_NZ, i2c_bit side 0 rep 9  ; Pull SCL=0 and loop
+i2c_ack:
+    SET PINS, 1         side 0 rep 19   ; SCL=0, release SDA so target drives ACK
+    WAIT 1, PIN_LVL, 1  side 1 rep 19   ; Release SCL=1 & honor clock stretch!
+    IN  PINS, 1         side 1 rep 9    ; Sample ACK(0)/NACK(1) into ISR[0]
+    FIFO PUSH_BLK       side 0 rep 9    ; Pull SCL=0, push ACK status to RX FIFO
+    SET PINS, 0         side 0 rep 19   ; Pull SDA=0 while SCL=0 (prep STOP)
+    WAIT 1, PIN_LVL, 1  side 1 rep 19   ; Release SCL=1 while SDA=0
+    SET PINS, 3         side 1 rep 19   ; STOP: Release SDA=1 while SCL=1
+    SYS HALT            side 1

@@ -16,6 +16,9 @@ project:
     - "mtr_lane.v"
     - "mtr_decode.v"
     - "mtr_fifo.v"
+    - "mtr_crc.v"
+    - "mtr_btu.v"
+    - "mtr_tape.v"
     - "sram_bb.v"
 
 pinout:

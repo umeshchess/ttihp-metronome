@@ -1,0 +1,16 @@
+[tasks]
+prove
+
+[options]
+mode prove
+depth 12
+
+[engines]
+smtbmc z3
+
+[script]
+read -formal mtr_tape.v
+prep -top mtr_tape
+
+[files]
+src/mtr_tape.v

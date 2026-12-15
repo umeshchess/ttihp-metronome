@@ -324,23 +324,26 @@ module mtr_lane (
                                                           dbg_pc;
 
     // -------------------------------------------------------------------------
-    // 6. Datapath: Shift (OUT/IN), MOV, ALU
+    // 6. Datapath: Shared 1L+1R Barrel Shifters (OUT/IN/ALU), MOV, ALU
     // -------------------------------------------------------------------------
     wire [5:0]  eff_cnt  = (bit_cnt == 5'd0) ? 6'd32 : {1'b0, bit_cnt};
-    wire [31:0] cnt_mask = (eff_cnt == 6'd32) ? 32'hFFFF_FFFF : ((32'd1 << eff_cnt[4:0]) - 32'd1);
+    wire [4:0]  comp_cnt = 5'd0 - eff_cnt[4:0]; // (32 - eff_cnt) mod 32
 
-    wire [31:0] out_val  = cfg_out_right ? (reg_osr & cnt_mask) :
-                           ((eff_cnt == 6'd32) ? reg_osr : (reg_osr >> (6'd32 - eff_cnt)));
-    wire [31:0] osr_shf  = (eff_cnt == 6'd32) ? 32'd0 :
-                           (cfg_out_right ? (reg_osr >> eff_cnt[4:0]) : (reg_osr << eff_cnt[4:0]));
+    reg  [31:0] cnt_mask;
+    integer     mk;
+    always @(*) begin
+        for (mk = 0; mk < 32; mk = mk + 1)
+            cnt_mask[mk] = (mk < eff_cnt);
+    end
 
-    wire [31:0] status_word = {16'd0, 4'd0, stk_udf, stk_ovf, flag_tmo, alu_c, alu_z,
-                               rx_fifo_full, tx_fifo_empty, isr_full, osr_empty, btu_eop, btu_rxerr, crc_ok};
+    wire [12:0] pin_sync_shf = pin_sync >> cfg_in_base;
+    wire [31:0] status_word  = {16'd0, 4'd0, stk_udf, stk_ovf, flag_tmo, alu_c, alu_z,
+                                rx_fifo_full, tx_fifo_empty, isr_full, osr_empty, btu_eop, btu_rxerr, crc_ok};
 
     reg [31:0] in_raw;
     always @(*) begin
         case (sub3)
-            3'd`IN_SRC_PINS:   in_raw = (pin_sync_32 >> cfg_in_base);
+            3'd`IN_SRC_PINS:   in_raw = {19'd0, pin_sync_shf};
             3'd`IN_SRC_X:      in_raw = reg_x;
             3'd`IN_SRC_Y:      in_raw = reg_y;
             3'd`IN_SRC_NULL:   in_raw = 32'd0;
@@ -351,9 +354,30 @@ module mtr_lane (
         endcase
     end
     wire [31:0] in_bits = in_raw & cnt_mask;
+
+    // ALU operands (needed by shared shifters)
+    wire [31:0] alu_op_a = alu_dst ? reg_y : reg_x;
+    wire [31:0] alu_op_b = alu_bsel ? (alu_dst ? reg_x : reg_y) : {19'd0, alu_b};
+
+    // Single shared 32-bit Right Shifter & single shared 32-bit Left Shifter per lane
+    wire [31:0] shf_r_in  = (op == `OP_OUT) ? reg_osr :
+                            (op == `OP_IN)  ? reg_isr : alu_op_a;
+    wire [4:0]  shf_r_amt = (op == `OP_OUT) ? (cfg_out_right ? eff_cnt[4:0] : comp_cnt) :
+                            (op == `OP_IN)  ? eff_cnt[4:0] : alu_op_b[4:0];
+    wire [31:0] shf_r_res = shf_r_in >> shf_r_amt;
+
+    wire [31:0] shf_l_in  = (op == `OP_OUT) ? reg_osr :
+                            (op == `OP_IN)  ? (cfg_in_right ? in_bits : reg_isr) : alu_op_a;
+    wire [4:0]  shf_l_amt = (op == `OP_OUT) ? eff_cnt[4:0] :
+                            (op == `OP_IN)  ? (cfg_in_right ? comp_cnt : eff_cnt[4:0]) : alu_op_b[4:0];
+    wire [31:0] shf_l_res = shf_l_in << shf_l_amt;
+
+    wire [31:0] out_val = cfg_out_right ? (reg_osr & cnt_mask) :
+                          ((eff_cnt == 6'd32) ? reg_osr : shf_r_res);
+    wire [31:0] osr_shf = (eff_cnt == 6'd32) ? 32'd0 :
+                          (cfg_out_right ? shf_r_res : shf_l_res);
     wire [31:0] isr_shf = (eff_cnt == 6'd32) ? in_bits :
-                          (cfg_in_right ? ((reg_isr >> eff_cnt[4:0]) | (in_bits << (6'd32 - eff_cnt)))
-                                        : ((reg_isr << eff_cnt[4:0]) | in_bits));
+                          (cfg_in_right ? (shf_r_res | shf_l_res) : (shf_l_res | in_bits));
 
     // MOV source & modifier
     wire [2:0] mov_mop = sram_dout[15:13];
@@ -365,7 +389,7 @@ module mtr_lane (
             3'd`MOV_REG_Y:      mov_raw = reg_y;
             3'd`MOV_REG_OSR:    mov_raw = reg_osr;
             3'd`MOV_REG_ISR:    mov_raw = reg_isr;
-            3'd`MOV_REG_PINS:   mov_raw = (pin_sync_32 >> cfg_in_base);
+            3'd`MOV_REG_PINS:   mov_raw = {19'd0, pin_sync_shf};
             3'd`MOV_REG_TIMER:  mov_raw = {16'd0, reg_timer};
             3'd`MOV_REG_STATUS: mov_raw = status_word;
             default:            mov_raw = 32'd0;
@@ -377,21 +401,21 @@ module mtr_lane (
         endcase
     end
 
-    // ALU
-    wire [31:0] alu_op_a = alu_dst ? reg_y : reg_x;
-    wire [31:0] alu_op_b = alu_bsel ? (alu_dst ? reg_x : reg_y) : {19'd0, alu_b};
+    // ALU (reuses shared shifters + single shared add/sub)
+    wire        alu_is_sub = (alu_op == 4'd`ALU_AOP_SUB) || (alu_op == 4'd`ALU_AOP_CMP);
+    wire [32:0] alu_addsub = {1'b0, alu_op_a} + {1'b0, (alu_is_sub ? ~alu_op_b : alu_op_b)} + {32'd0, alu_is_sub};
     reg  [32:0] alu_res;
     always @(*) begin
         alu_res = 33'd0;
         case (alu_op)
-            4'd`ALU_AOP_ADD: alu_res = {1'b0, alu_op_a} + {1'b0, alu_op_b};
-            4'd`ALU_AOP_SUB: alu_res = {1'b0, alu_op_a} - {1'b0, alu_op_b};
+            4'd`ALU_AOP_ADD: alu_res = alu_addsub;
+            4'd`ALU_AOP_SUB: alu_res = {~alu_addsub[32], alu_addsub[31:0]};
             4'd`ALU_AOP_AND: alu_res = {1'b0, alu_op_a & alu_op_b};
             4'd`ALU_AOP_OR:  alu_res = {1'b0, alu_op_a | alu_op_b};
             4'd`ALU_AOP_XOR: alu_res = {1'b0, alu_op_a ^ alu_op_b};
-            4'd`ALU_AOP_SHL: alu_res = {1'b0, alu_op_a << alu_op_b[4:0]};
-            4'd`ALU_AOP_SHR: alu_res = {1'b0, alu_op_a >> alu_op_b[4:0]};
-            4'd`ALU_AOP_CMP: alu_res = {1'b0, alu_op_a} - {1'b0, alu_op_b};
+            4'd`ALU_AOP_SHL: alu_res = {1'b0, shf_l_res};
+            4'd`ALU_AOP_SHR: alu_res = {1'b0, shf_r_res};
+            4'd`ALU_AOP_CMP: alu_res = {~alu_addsub[32], alu_addsub[31:0]};
             default:         alu_res = 33'd0;
         endcase
     end

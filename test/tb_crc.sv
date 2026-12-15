@@ -17,9 +17,18 @@ module tb_crc;
     mtr_crc dut (.*);
 
     task automatic do_cmd(input logic [2:0] sub, input logic [31:0] data = 32'd0);
-        cmd_en = 1'b1; cmd_sub = sub; feed_data = data;
-        @(posedge clk); #1;
-        cmd_en = 1'b0;
+        if (sub == `CRC_SUB_FEED_BYTE) begin
+            for (int bit_i = 0; bit_i < 8; bit_i++) begin
+                cmd_en = 1'b1; cmd_sub = `CRC_SUB_FEED_BIT;
+                feed_data = {31'd0, cfg_ref ? data[bit_i] : data[7 - bit_i]};
+                @(posedge clk); #1;
+            end
+            cmd_en = 1'b0;
+        end else begin
+            cmd_en = 1'b1; cmd_sub = sub; feed_data = data;
+            @(posedge clk); #1;
+            cmd_en = 1'b0;
+        end
     endtask
 
     initial begin

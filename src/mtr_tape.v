@@ -100,5 +100,29 @@ module mtr_tape (
             end
         end
     end
+
+`ifdef FORMAL
+    reg f_past_valid = 1'b0;
+    always @(posedge clk) f_past_valid <= 1'b1;
+    always @(*) if (!f_past_valid) assume (!rst_n);
+
+    always @(posedge clk) begin
+        // P1: Never write to SRAM when disarmed or after capture completes (TC5 host-read safety)
+        if (!cfg_arm || done) begin
+            assert (!tape_active);
+            assert (!sram_we);
+        end
+        if (f_past_valid) begin
+            // P2: Reset or clear cleanly zeroes pointers & flags
+            if ($past(!rst_n || cfg_clear)) begin
+                assert (wr_ptr == 9'd0 && trig_ptr == 9'd0 && !triggered && !done && !wrapped);
+            end
+            // P3: Once done, wr_ptr stays frozen until clear/reset
+            if ($past(rst_n && !cfg_clear && done)) begin
+                assert (done && wr_ptr == $past(wr_ptr));
+            end
+        end
+    end
+`endif
 endmodule
 `default_nettype wire

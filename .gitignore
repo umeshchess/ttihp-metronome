@@ -11,3 +11,11 @@ test/sim_build
 test/__pycache__/
 test/results.xml
 test/gate_level_netlist.v
+
+# SymbiYosys & Yosys scratch artifacts
+abc.history
+formal/*_prove/
+formal/pinfab_safety/
+formal/lane_tc1/
+formal/fifo_integrity/
+formal/tape_safety/

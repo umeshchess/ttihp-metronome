@@ -1,8 +1,0 @@
-# running in formal/fifo_integrity_prove/src/
-read -formal mtr_fifo.v
-prep -top mtr_fifo
-
-hierarchy -smtcheck
-rename -witness
-write_jny -no-connections ../model/design.json
-write_rtlil ../model/design.il

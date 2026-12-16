@@ -1,35 +1,64 @@
 {
-  "PL_TARGET_DENSITY_PCT": 55,
-  "EXTRA_EXCLUDED_CELLS": ["sg13cmos5l_IOPad*"],
+  "PL_TARGET_DENSITY_PCT": 50,
+  "EXTRA_EXCLUDED_CELLS": [
+    "sg13cmos5l_IOPad*"
+  ],
   "CLOCK_PERIOD": 16.67,
-  "PL_RESIZER_HOLD_SLACK_MARGIN": 0.1,
-  "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.05,
+  "PL_RESIZER_HOLD_SLACK_MARGIN": 0.02,
+  "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.02,
   "RUN_LINTER": 1,
   "LINTER_INCLUDE_PDK_MODELS": 1,
   "CLOCK_PORT": "clk",
-
   "meta": {
     "flow": "Classic",
-    "substituting_steps": { "+OpenROAD.GeneratePDN": "Project.ExtendPowerStripes" }
+    "substituting_steps": {
+      "+OpenROAD.GeneratePDN": "Project.ExtendPowerStripes"
+    }
   },
-
   "MACROS": {
     "RM_IHPSG13_1P_512x32_c2_bm_bist": {
       "instances": {
-        "u_sram_l0":   { "location": [48.32,   3.78], "orientation": "FS" },
-        "u_sram_l1":   { "location": [587.84,  3.78], "orientation": "FS" },
-        "u_sram_tape": { "location": [1127.36, 3.78], "orientation": "FS" }
+        "u_sram_l0": {
+          "location": [
+            48.32,
+            3.78
+          ],
+          "orientation": "FS"
+        },
+        "u_sram_l1": {
+          "location": [
+            587.84,
+            3.78
+          ],
+          "orientation": "FS"
+        },
+        "u_sram_tape": {
+          "location": [
+            1127.36,
+            3.78
+          ],
+          "orientation": "FS"
+        }
       },
-      "gds": ["pdk_dir::libs.ref/sg13cmos5l_sram/gds/RM_IHPSG13_1P_512x32_c2_bm_bist.gds"],
-      "lef": ["pdk_dir::libs.ref/sg13cmos5l_sram/lef/RM_IHPSG13_1P_512x32_c2_bm_bist.lef"],
+      "gds": [
+        "pdk_dir::libs.ref/sg13cmos5l_sram/gds/RM_IHPSG13_1P_512x32_c2_bm_bist.gds"
+      ],
+      "lef": [
+        "pdk_dir::libs.ref/sg13cmos5l_sram/lef/RM_IHPSG13_1P_512x32_c2_bm_bist.lef"
+      ],
       "lib": {
-        "*_typ_*": ["pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_512x32_c2_bm_bist_typ_1p20V_25C.lib"],
-        "*_fast_*": ["pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_512x32_c2_bm_bist_fast_1p32V_m55C.lib"],
-        "*_slow_*": ["pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_512x32_c2_bm_bist_slow_1p08V_125C.lib"]
+        "*_typ_*": [
+          "pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_512x32_c2_bm_bist_typ_1p20V_25C.lib"
+        ],
+        "*_fast_*": [
+          "pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_512x32_c2_bm_bist_fast_1p32V_m55C.lib"
+        ],
+        "*_slow_*": [
+          "pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_512x32_c2_bm_bist_slow_1p08V_125C.lib"
+        ]
       }
     }
   },
-
   "PDN_MACRO_CONNECTIONS": [
     "u_sram_l0 VPWR VGND VDD! VSS!",
     "u_sram_l0 VPWR VGND VDDARRAY! VSS!",
@@ -38,13 +67,11 @@
     "u_sram_tape VPWR VGND VDD! VSS!",
     "u_sram_tape VPWR VGND VDDARRAY! VSS!"
   ],
-
   "PDN_CFG": "dir::pdn_cfg.tcl",
   "EXTEND_STRIPES_SRAM_ARRAY_EVERY_OTHER": false,
   "ERROR_ON_PDN_VIOLATIONS": 0,
   "RUN_MAGIC_DRC": 0,
   "ERROR_ON_ILLEGAL_OVERLAPS": 0,
-
   "RUN_KLAYOUT_XOR": 0,
   "RUN_KLAYOUT_DRC": 0,
   "DESIGN_REPAIR_BUFFER_OUTPUT_PORTS": 0,
@@ -63,5 +90,9 @@
   "RUN_CTS": 1,
   "FP_PDN_MULTILAYER": 0,
   "MAGIC_DEF_LABELS": 0,
-  "MAGIC_WRITE_LEF_PINONLY": 1
+  "MAGIC_WRITE_LEF_PINONLY": 1,
+  "SYNTH_STRATEGY": "AREA 2",
+  "MAX_FANOUT_CONSTRAINT": 16,
+  "GPL_CELL_PADDING": 2,
+  "DPL_CELL_PADDING": 2
 }

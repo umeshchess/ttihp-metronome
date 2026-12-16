@@ -59,7 +59,7 @@ module mtr_lane (
     output wire        xlane_sync_req,
     output wire [2:0]  xlane_sync_idx,
 
-    // Stream Codec (CRC + BTU) hook ports (wired in Week 2)
+    // Stream Codec (CRC + BTU) hook ports
     output wire        crc_cmd_en,
     output wire [2:0]  crc_cmd_sub,
     output wire [31:0] crc_feed_data,
@@ -196,7 +196,7 @@ module mtr_lane (
     wire hold_phase  = active_tick && primed && (rep_cnt != 5'd0);
 
     // -------------------------------------------------------------------------
-    // 3. Helper functions (bit-reverse & shift-mask)
+    // 3. Helper functions (zero-gate bit-reverse & shifterless pin mask)
     // -------------------------------------------------------------------------
     function [31:0] bitrev32;
         input [31:0] v;
@@ -210,31 +210,43 @@ module mtr_lane (
     function [13:0] pin_mask14;
         input [3:0] base;
         input [3:0] cnt;
+        reg   [4:0] end_b;
+        reg   [4:0] idx;
+        integer     k;
         begin
-            pin_mask14 = ((cnt >= 4'd14) ? 14'h3FFF : ((14'd1 << cnt) - 14'd1)) << base;
+            end_b = {1'b0, base} + {1'b0, cnt};
+            for (k = 0; k < 14; k = k + 1) begin
+                idx = k[4:0];
+                pin_mask14[k] = (idx >= {1'b0, base}) && (idx < end_b);
+            end
         end
     endfunction
 
-    // Safe padded pin/flag selection (zero out-of-bounds warnings)
-    wire [31:0] pin_sync_32 = {19'd0, pin_sync};
-    wire [31:0] pin_rise_32 = {19'd0, pin_rise};
-    wire [31:0] pin_fall_32 = {19'd0, pin_fall};
-    wire [31:0] flags_32    = {24'd0, reg_flags};
-    wire [31:0] xirq_32     = {24'd0, xlane_irq_in};
+    // -------------------------------------------------------------------------
+    // 4. Blocking / Wait Condition Evaluation (TC2 — shared narrow muxes)
+    // -------------------------------------------------------------------------
+    reg [12:0] wait_pin_vec;
+    always @(*) begin
+        case (wait_src[1:0])
+            2'd0:    wait_pin_vec = pin_sync;
+            2'd1:    wait_pin_vec = pin_rise;
+            2'd2:    wait_pin_vec = pin_fall;
+            default: wait_pin_vec = pin_rise | pin_fall;
+        endcase
+    end
+    wire       wait_pin_bit  = (wait_idx < 5'd13) ? wait_pin_vec[wait_idx[3:0]] : 1'b0;
+    wire [7:0] wait_byte_vec = (wait_src == 3'd`WAIT_SRC_FLAG) ? reg_flags : xlane_irq_in;
+    wire       wait_byte_bit = (wait_idx[4:3] == 2'd0) ? wait_byte_vec[wait_idx[2:0]] : 1'b0;
 
-    // -------------------------------------------------------------------------
-    // 4. Blocking / Wait Condition Evaluation (TC2)
-    // -------------------------------------------------------------------------
     reg wait_cond_met;
     always @(*) begin
-        wait_cond_met = 1'b1;
         case (wait_src)
-            3'd`WAIT_SRC_PIN_LVL:   wait_cond_met = (pin_sync_32[wait_idx] == wait_pol);
-            3'd`WAIT_SRC_PIN_RISE:  wait_cond_met = pin_rise_32[wait_idx];
-            3'd`WAIT_SRC_PIN_FALL:  wait_cond_met = pin_fall_32[wait_idx];
-            3'd`WAIT_SRC_PIN_EDGE:  wait_cond_met = pin_rise_32[wait_idx] | pin_fall_32[wait_idx];
-            3'd`WAIT_SRC_FLAG:      wait_cond_met = (flags_32[wait_idx] == wait_pol);
-            3'd`WAIT_SRC_XLANE_IRQ: wait_cond_met = (xirq_32[wait_idx] == wait_pol);
+            3'd`WAIT_SRC_PIN_LVL:   wait_cond_met = (wait_pin_bit == wait_pol);
+            3'd`WAIT_SRC_PIN_RISE,
+            3'd`WAIT_SRC_PIN_FALL,
+            3'd`WAIT_SRC_PIN_EDGE:  wait_cond_met = wait_pin_bit;
+            3'd`WAIT_SRC_FLAG,
+            3'd`WAIT_SRC_XLANE_IRQ: wait_cond_met = (wait_byte_bit == wait_pol);
             3'd`WAIT_SRC_TIMER:     wait_cond_met = (reg_timer == 16'd0);
             3'd`WAIT_SRC_BTU_TICK:  wait_cond_met = btu_tick;
             default:                wait_cond_met = 1'b1;
@@ -261,24 +273,29 @@ module mtr_lane (
         end
     end
 
-    wire       instr_retire = exec_phase && !instr_stall;
+    wire instr_retire = exec_phase && !instr_stall;
 
     // -------------------------------------------------------------------------
     // 5. Branch / Next-PC Calculation (Fast flat path for 60 MHz STA)
     // -------------------------------------------------------------------------
+    wire jmp_pin_bit  = (jmp_sel < 5'd13) ? pin_sync[jmp_sel[3:0]] : 1'b0;
+    wire jmp_flag_bit = (jmp_sel[4:3] == 2'd0) ? reg_flags[jmp_sel[2:0]] : 1'b0;
+    wire reg_x_zero   = (reg_x == 32'd0);
+    wire reg_y_zero   = (reg_y == 32'd0);
+
     reg jmp_taken;
     always @(*) begin
         jmp_taken = 1'b0;
         case (jmp_cond)
             5'd`JMP_COND_ALWAYS:   jmp_taken = 1'b1;
-            5'd`JMP_COND_X_DEC_NZ: jmp_taken = (reg_x != 32'd0);
-            5'd`JMP_COND_Y_DEC_NZ: jmp_taken = (reg_y != 32'd0);
-            5'd`JMP_COND_X_ZERO:   jmp_taken = (reg_x == 32'd0);
-            5'd`JMP_COND_Y_ZERO:   jmp_taken = (reg_y == 32'd0);
-            5'd`JMP_COND_PIN_HI:   jmp_taken =  pin_sync_32[jmp_sel];
-            5'd`JMP_COND_PIN_LO:   jmp_taken = ~pin_sync_32[jmp_sel];
-            5'd`JMP_COND_FLAG_HI:  jmp_taken =  flags_32[jmp_sel];
-            5'd`JMP_COND_FLAG_LO:  jmp_taken = ~flags_32[jmp_sel];
+            5'd`JMP_COND_X_DEC_NZ: jmp_taken = ~reg_x_zero;
+            5'd`JMP_COND_Y_DEC_NZ: jmp_taken = ~reg_y_zero;
+            5'd`JMP_COND_X_ZERO:   jmp_taken =  reg_x_zero;
+            5'd`JMP_COND_Y_ZERO:   jmp_taken =  reg_y_zero;
+            5'd`JMP_COND_PIN_HI:   jmp_taken =  jmp_pin_bit;
+            5'd`JMP_COND_PIN_LO:   jmp_taken = ~jmp_pin_bit;
+            5'd`JMP_COND_FLAG_HI:  jmp_taken =  jmp_flag_bit;
+            5'd`JMP_COND_FLAG_LO:  jmp_taken = ~jmp_flag_bit;
             5'd`JMP_COND_OSR_E:    jmp_taken = osr_empty;
             5'd`JMP_COND_ISR_F:    jmp_taken = isr_full;
             5'd`JMP_COND_TX_E:     jmp_taken = tx_fifo_empty;
@@ -312,11 +329,6 @@ module mtr_lane (
         end
     end
 
-    // SRAM address mux:
-    // - On prime: fetch dbg_pc
-    // - On exec retire with rep==0: fetch next_pc_comb immediately (zero bubbles!)
-    // - On final REP hold cycle (rep_cnt==1): fetch saved_next_pc
-    // - While stalling or mid-REP: keep dbg_pc so sram_dout stays valid
     assign sram_en = active_tick;
     assign sram_addr = !primed                          ? dbg_pc :
                        (hold_phase && rep_cnt == 5'd1)  ? saved_next_pc :
@@ -324,21 +336,32 @@ module mtr_lane (
                                                           dbg_pc;
 
     // -------------------------------------------------------------------------
-    // 6. Datapath: Shared 1L+1R Barrel Shifters (OUT/IN/ALU), MOV, ALU
+    // 6. Datapath: Single Shared 32-bit Rotator + Single Shared Add/Sub
     // -------------------------------------------------------------------------
     wire [5:0]  eff_cnt  = (bit_cnt == 5'd0) ? 6'd32 : {1'b0, bit_cnt};
-    wire [4:0]  comp_cnt = 5'd0 - eff_cnt[4:0]; // (32 - eff_cnt) mod 32
+    wire [12:0] pin_sync_shf = pin_sync >> cfg_in_base;
+    wire [31:0] status_word  = {16'd0, 4'd0, stk_udf, stk_ovf, flag_tmo, alu_c, alu_z,
+                                rx_fifo_full, tx_fifo_empty, isr_full, osr_empty, btu_eop, btu_rxerr, crc_ok};
 
+    // Shared ALU + JMP X--/Y-- operands
+    wire        jmp_dec_x  = (op == `OP_JMP) && (jmp_cond == 5'd`JMP_COND_X_DEC_NZ);
+    wire        jmp_dec_y  = (op == `OP_JMP) && (jmp_cond == 5'd`JMP_COND_Y_DEC_NZ);
+    wire        use_reg_y  = (op == `OP_JMP) ? jmp_dec_y : alu_dst;
+    wire [31:0] alu_op_a   = use_reg_y ? reg_y : reg_x;
+    wire [31:0] alu_op_b   = (op == `OP_JMP) ? 32'd1 :
+                             alu_bsel ? (alu_dst ? reg_x : reg_y) : {19'd0, alu_b};
+    wire        alu_is_sub = (op == `OP_JMP) || (alu_op == 4'd`ALU_AOP_SUB) || (alu_op == 4'd`ALU_AOP_CMP);
+    wire [32:0] alu_addsub = {1'b0, alu_op_a} + {1'b0, (alu_is_sub ? ~alu_op_b : alu_op_b)} + {32'd0, alu_is_sub};
+
+    // Unified bit-count mask for OUT / IN / ALU shift
+    wire [5:0]  mask_len = (op == `OP_ALU) ? {1'b0, alu_op_b[4:0]} : eff_cnt;
     reg  [31:0] cnt_mask;
     integer     mk;
     always @(*) begin
         for (mk = 0; mk < 32; mk = mk + 1)
-            cnt_mask[mk] = (mk < eff_cnt);
+            cnt_mask[mk] = (mk[5:0] < mask_len);
     end
-
-    wire [12:0] pin_sync_shf = pin_sync >> cfg_in_base;
-    wire [31:0] status_word  = {16'd0, 4'd0, stk_udf, stk_ovf, flag_tmo, alu_c, alu_z,
-                                rx_fifo_full, tx_fifo_empty, isr_full, osr_empty, btu_eop, btu_rxerr, crc_ok};
+    wire [31:0] cnt_mask_hi = bitrev32(cnt_mask);
 
     reg [31:0] in_raw;
     always @(*) begin
@@ -355,29 +378,26 @@ module mtr_lane (
     end
     wire [31:0] in_bits = in_raw & cnt_mask;
 
-    // ALU operands (needed by shared shifters)
-    wire [31:0] alu_op_a = alu_dst ? reg_y : reg_x;
-    wire [31:0] alu_op_b = alu_bsel ? (alu_dst ? reg_x : reg_y) : {19'd0, alu_b};
+    // Single shared 32-bit Barrel Right Rotator (left via zero-gate bitrev32)
+    wire        rot_is_left = (op == `OP_OUT) ? !cfg_out_right :
+                              (op == `OP_IN)  ? !cfg_in_right  :
+                                                (alu_op == 4'd`ALU_AOP_SHL);
+    wire [31:0] rot_in_raw  = (op == `OP_OUT) ? reg_osr :
+                              (op == `OP_IN)  ? (cfg_in_right ? ((reg_isr & ~cnt_mask) | in_bits) : reg_isr) :
+                                                alu_op_a;
+    wire [4:0]  shf_amt     = (op == `OP_ALU) ? alu_op_b[4:0] : eff_cnt[4:0];
 
-    // Single shared 32-bit Right Shifter & single shared 32-bit Left Shifter per lane
-    wire [31:0] shf_r_in  = (op == `OP_OUT) ? reg_osr :
-                            (op == `OP_IN)  ? reg_isr : alu_op_a;
-    wire [4:0]  shf_r_amt = (op == `OP_OUT) ? (cfg_out_right ? eff_cnt[4:0] : comp_cnt) :
-                            (op == `OP_IN)  ? eff_cnt[4:0] : alu_op_b[4:0];
-    wire [31:0] shf_r_res = shf_r_in >> shf_r_amt;
+    wire [31:0] rot_pre = rot_is_left ? bitrev32(rot_in_raw) : rot_in_raw;
+    wire [31:0] rot_r0  = shf_amt[0] ? {rot_pre[0],    rot_pre[31:1]} : rot_pre;
+    wire [31:0] rot_r1  = shf_amt[1] ? {rot_r0[1:0],   rot_r0[31:2]}  : rot_r0;
+    wire [31:0] rot_r2  = shf_amt[2] ? {rot_r1[3:0],   rot_r1[31:4]}  : rot_r1;
+    wire [31:0] rot_r3  = shf_amt[3] ? {rot_r2[7:0],   rot_r2[31:8]}  : rot_r2;
+    wire [31:0] rot_r4  = shf_amt[4] ? {rot_r3[15:0],  rot_r3[31:16]} : rot_r3;
+    wire [31:0] rot_out = rot_is_left ? bitrev32(rot_r4) : rot_r4;
 
-    wire [31:0] shf_l_in  = (op == `OP_OUT) ? reg_osr :
-                            (op == `OP_IN)  ? (cfg_in_right ? in_bits : reg_isr) : alu_op_a;
-    wire [4:0]  shf_l_amt = (op == `OP_OUT) ? eff_cnt[4:0] :
-                            (op == `OP_IN)  ? (cfg_in_right ? comp_cnt : eff_cnt[4:0]) : alu_op_b[4:0];
-    wire [31:0] shf_l_res = shf_l_in << shf_l_amt;
-
-    wire [31:0] out_val = cfg_out_right ? (reg_osr & cnt_mask) :
-                          ((eff_cnt == 6'd32) ? reg_osr : shf_r_res);
-    wire [31:0] osr_shf = (eff_cnt == 6'd32) ? 32'd0 :
-                          (cfg_out_right ? shf_r_res : shf_l_res);
-    wire [31:0] isr_shf = (eff_cnt == 6'd32) ? in_bits :
-                          (cfg_in_right ? (shf_r_res | shf_l_res) : (shf_l_res | in_bits));
+    wire [31:0] out_val = (cfg_out_right ? reg_osr : rot_out) & cnt_mask;
+    wire [31:0] osr_shf = rot_out & ~(cfg_out_right ? cnt_mask_hi : cnt_mask);
+    wire [31:0] isr_shf = cfg_in_right ? rot_out : ((rot_out & ~cnt_mask) | in_bits);
 
     // MOV source & modifier
     wire [2:0] mov_mop = sram_dout[15:13];
@@ -401,10 +421,8 @@ module mtr_lane (
         endcase
     end
 
-    // ALU (reuses shared shifters + single shared add/sub)
-    wire        alu_is_sub = (alu_op == 4'd`ALU_AOP_SUB) || (alu_op == 4'd`ALU_AOP_CMP);
-    wire [32:0] alu_addsub = {1'b0, alu_op_a} + {1'b0, (alu_is_sub ? ~alu_op_b : alu_op_b)} + {32'd0, alu_is_sub};
-    reg  [32:0] alu_res;
+    // ALU result mux
+    reg [32:0] alu_res;
     always @(*) begin
         alu_res = 33'd0;
         case (alu_op)
@@ -413,8 +431,8 @@ module mtr_lane (
             4'd`ALU_AOP_AND: alu_res = {1'b0, alu_op_a & alu_op_b};
             4'd`ALU_AOP_OR:  alu_res = {1'b0, alu_op_a | alu_op_b};
             4'd`ALU_AOP_XOR: alu_res = {1'b0, alu_op_a ^ alu_op_b};
-            4'd`ALU_AOP_SHL: alu_res = {1'b0, shf_l_res};
-            4'd`ALU_AOP_SHR: alu_res = {1'b0, shf_r_res};
+            4'd`ALU_AOP_SHL: alu_res = {1'b0, rot_out & ~cnt_mask};
+            4'd`ALU_AOP_SHR: alu_res = {1'b0, rot_out & ~cnt_mask_hi};
             4'd`ALU_AOP_CMP: alu_res = {~alu_addsub[32], alu_addsub[31:0]};
             default:         alu_res = 33'd0;
         endcase
@@ -454,14 +472,19 @@ module mtr_lane (
     assign trace_mark     = instr_retire && (op == `OP_SYS) && (sub3 == 3'd`SYS_SUB_TRACE_MARK);
     assign trace_mark_val = mods;
 
-    // Side-set mask & value
+    // Side-set + single shared 14-bit pin write mask/shifter (SET / OUT / MOV)
     wire        ss_do   = exec_phase && first_cyc && (cfg_ss_cnt != 3'd0) && (!cfg_ss_opt || ss[3]);
     wire [3:0]  ss_bits = cfg_ss_opt ? {1'b0, ss[2:0]} : ss;
     wire [13:0] ss_mask = pin_mask14(cfg_ss_base, {1'b0, cfg_ss_cnt});
-    wire [13:0] ss_shf  = ({10'd0, ss_bits} << cfg_ss_base);
+    wire [13:0] ss_shf  = ({10'd0, ss_bits} << cfg_ss_base) & ss_mask;
+    wire [13:0] lane_out_post_ss = ss_do ? ((lane_out & ~ss_mask) | ss_shf) : lane_out;
 
-    wire [13:0] set_mask = pin_mask14(cfg_set_base, cfg_set_cnt);
-    wire [13:0] out_mask = pin_mask14(cfg_out_base, cfg_out_cnt);
+    wire [3:0]  wr_base = (op == `OP_SET) ? cfg_set_base : cfg_out_base;
+    wire [3:0]  wr_cnt  = (op == `OP_SET) ? cfg_set_cnt  : cfg_out_cnt;
+    wire [13:0] wr_raw  = (op == `OP_SET) ? imm16[13:0]  :
+                          (op == `OP_OUT) ? out_val[13:0] : mov_val[13:0];
+    wire [13:0] wr_mask = pin_mask14(wr_base, wr_cnt);
+    wire [13:0] wr_shf  = (wr_raw << wr_base) & wr_mask;
 
     // -------------------------------------------------------------------------
     // 7. Sequential State Update
@@ -513,7 +536,6 @@ module mtr_lane (
             stk_ovf       <= 1'b0;
             stk_udf       <= 1'b0;
         end else if (active_tick) begin
-            // Countdown timer ticks every active lane cycle unless overwritten by SET/MOV
             if (reg_timer != 16'd0)
                 reg_timer <= reg_timer - 16'd1;
 
@@ -527,15 +549,13 @@ module mtr_lane (
                     first_cyc <= 1'b1;
                 end
             end else begin
-                // Side-set applies on first cycle of instruction (even if stalling)
                 if (ss_do) begin
-                    lane_out <= (lane_out & ~ss_mask) | (ss_shf & ss_mask);
+                    lane_out <= lane_out_post_ss;
                 end
 
                 if (instr_stall) begin
                     first_cyc <= 1'b0;
                 end else begin
-                    // Instruction retires! Advance PC or enter REP hold
                     if (rep != 5'd0) begin
                         rep_cnt       <= rep;
                         saved_next_pc <= next_pc_comb;
@@ -547,10 +567,10 @@ module mtr_lane (
 
                     case (op)
                         `OP_JMP: begin
-                            if (jmp_cond == 5'd`JMP_COND_X_DEC_NZ && reg_x != 32'd0)
-                                reg_x <= reg_x - 32'd1;
-                            if (jmp_cond == 5'd`JMP_COND_Y_DEC_NZ && reg_y != 32'd0)
-                                reg_y <= reg_y - 32'd1;
+                            if (jmp_dec_x && !reg_x_zero)
+                                reg_x <= alu_addsub[31:0];
+                            if (jmp_dec_y && !reg_y_zero)
+                                reg_y <= alu_addsub[31:0];
                         end
 
                         `OP_WAIT: begin
@@ -559,8 +579,8 @@ module mtr_lane (
 
                         `OP_SET: begin
                             case (sub3)
-                                3'd`SET_DST_PINS:    lane_out  <= ((ss_do ? ((lane_out & ~ss_mask) | (ss_shf & ss_mask)) : lane_out) & ~set_mask) | ((imm16[13:0] << cfg_set_base) & set_mask);
-                                3'd`SET_DST_PINDIRS: lane_oe   <= (lane_oe & ~set_mask) | ((imm16[13:0] << cfg_set_base) & set_mask);
+                                3'd`SET_DST_PINS:    lane_out  <= (lane_out_post_ss & ~wr_mask) | wr_shf;
+                                3'd`SET_DST_PINDIRS: lane_oe   <= (lane_oe & ~wr_mask) | wr_shf;
                                 3'd`SET_DST_X:       reg_x     <= {16'd0, imm16};
                                 3'd`SET_DST_Y:       reg_y     <= {16'd0, imm16};
                                 3'd`SET_DST_FLAGS:   reg_flags <= imm16[7:0];
@@ -574,10 +594,10 @@ module mtr_lane (
                             reg_osr <= osr_shf;
                             osr_cnt <= (osr_cnt_add > 7'd32) ? 6'd32 : osr_cnt_add[5:0];
                             case (sub3)
-                                3'd`OUT_DST_PINS:    lane_out <= ((ss_do ? ((lane_out & ~ss_mask) | (ss_shf & ss_mask)) : lane_out) & ~out_mask) | ((out_val[13:0] << cfg_out_base) & out_mask);
+                                3'd`OUT_DST_PINS:    lane_out <= (lane_out_post_ss & ~wr_mask) | wr_shf;
                                 3'd`OUT_DST_X:       reg_x    <= out_val;
                                 3'd`OUT_DST_Y:       reg_y    <= out_val;
-                                3'd`OUT_DST_PINDIRS: lane_oe  <= (lane_oe & ~out_mask) | ((out_val[13:0] << cfg_out_base) & out_mask);
+                                3'd`OUT_DST_PINDIRS: lane_oe  <= (lane_oe & ~wr_mask) | wr_shf;
                                 3'd`OUT_DST_ISR:     begin reg_isr <= out_val; isr_cnt <= eff_cnt; end
                                 default: ;
                             endcase
@@ -594,7 +614,7 @@ module mtr_lane (
                                 3'd`MOV_REG_Y:     reg_y     <= mov_val;
                                 3'd`MOV_REG_OSR:   begin reg_osr <= mov_val; osr_cnt <= 6'd0; end
                                 3'd`MOV_REG_ISR:   begin reg_isr <= mov_val; isr_cnt <= 6'd0; end
-                                3'd`MOV_REG_PINS:  lane_out  <= ((ss_do ? ((lane_out & ~ss_mask) | (ss_shf & ss_mask)) : lane_out) & ~out_mask) | ((mov_val[13:0] << cfg_out_base) & out_mask);
+                                3'd`MOV_REG_PINS:  lane_out  <= (lane_out_post_ss & ~wr_mask) | wr_shf;
                                 3'd`MOV_REG_TIMER: reg_timer <= mov_val[15:0];
                                 default: ;
                             endcase

@@ -1,0 +1,13 @@
+; METRONOME-FI: 1.00 Mbps 8N1 UART RX (60 cyc/bit @ 60 MHz, P0 input, LSB-first)
+    SET PINDIRS, 0              ; P0 input
+    WAIT 0, PIN_FALL, 0         ; Start bit falling edge
+    NOP                 rep 27  ; Wait ~0.5 bit to center of start bit
+    SET X, 7                    ; 8 data bits
+rx_lp:
+    NOP                 rep 29  ; 30 cyc
+    NOP                 rep 27  ; +28 cyc = 58 cyc
+    IN PINS, 1                  ; +1 cyc (sample center of bit)
+    JMP X_DEC_NZ, rx_lp         ; +1 cyc = 60 cyc/bit exact!
+    NOP                 rep 29  ; Wait into stop bit
+    FIFO PUSH_BLK               ; Push received byte in ISR[31:24]
+    SYS HALT

@@ -20,3 +20,4 @@ formal/lane_tc1/
 formal/fifo_integrity/
 formal/tape_safety/
 __pycache__/
+tt/

@@ -1,0 +1,19 @@
+[tasks]
+bmc
+prove
+
+[options]
+bmc: mode bmc
+bmc: depth 20
+prove: mode prove
+prove: depth 6
+
+[engines]
+smtbmc z3
+
+[script]
+read_verilog -formal mtr_tape.v
+prep -top mtr_tape
+
+[files]
+src/mtr_tape.v

@@ -3,7 +3,7 @@
     CRC INIT                            ; Init hardware CRC-16 (residue 0xB001)
     SET X, 7                            ; Receive 8-bit SYNC
 rx_sync:
-    RXB ISR, 0
+    RXB ISR, 2
     JMP X_DEC_NZ, rx_sync
     FIFO PUSH_BLK                       ; FIFO[0]: SYNC in [31:24]
     SET X, 31                           ; Receive 32-bit payload (4 bytes)

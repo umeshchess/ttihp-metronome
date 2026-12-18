@@ -1,0 +1,30 @@
+; METRONOME-FI: CAN 2.0A 1.00 Mbps Frame TX (60 cyc/bit, BTU CAN bit-stuffing + CRC-15)
+; Standard 11-bit ID + RTR + IDE + r0 + 4-bit DLC (19 bits) + 16-bit data (2 bytes) = 35 bits
+    SYS BTU_CTL, 0              ; Reset BTU (idle = recessive 1)
+    SYS BTU_CTL, 1              ; Drive P0 (CAN_TX)
+    CRC INIT                    ; Init CAN CRC-15 (poly=0x4599, init=0x0000)
+    NOP                 rep 15  ; Let RX lane arm
+    ; Pull header word (bits [31:13] = 19-bit SOF+ID+CTRL)
+    FIFO PULL_BLK
+    SET X, 18                   ; 19 header bits (MSB-first)
+hdr_lp:
+    TXB OSR, 3                  ; Hardware CAN bit-stuffing + CRC-15 feed!
+    JMP X_DEC_NZ, hdr_lp
+    ; Pull 16-bit payload (bits [31:16])
+    FIFO PULL_BLK
+    SET X, 15                   ; 16 data bits
+dat_lp:
+    TXB OSR, 3                  ; Hardware CAN bit-stuffing + CRC-15 feed!
+    JMP X_DEC_NZ, dat_lp
+    ; Shift out 15-bit hardware CAN CRC-15 (stuffed, no self-CRC feed)
+    SET X, 14
+crc_lp:
+    TXB CRC_BIT, 2              ; Stuffed, no CRC feed
+    JMP X_DEC_NZ, crc_lp
+    ; CRC delimiter (1), ACK slot (1), ACK delim (1), 7-bit EOF (1111111) = 10 recessive bits
+    SET X, 9
+eof_lp:
+    TXB ONE, 0                  ; Unstuffed recessive 1
+    JMP X_DEC_NZ, eof_lp
+    TXB IDLE, 0
+    SYS HALT

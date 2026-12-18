@@ -8,7 +8,7 @@
     SET OSR, 0x80                       ; USB SYNC byte (LSB-first)
     SET X, 7
 sync_lp:
-    TXB OSR, 4                          ; NRZI coded, no stuffing, no CRC
+    TXB OSR, 6                          ; NRZI coded, no stuffing, no CRC
     JMP X_DEC_NZ, sync_lp
     FIFO PULL_BLK                       ; Pull 4 payload bytes in ONE 32-bit word!
     SET X, 31                           ; 32 payload bits (LSB-first)

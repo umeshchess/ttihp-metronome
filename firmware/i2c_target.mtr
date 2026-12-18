@@ -1,0 +1,23 @@
+; METRONOME-FI: Open-Drain I2C Target (P0=SDA, P1=SCL, OD enabled on P0/P1)
+; Detects START, receives 8-bit addr+RW, drives ACK=0 on 9th clock, detects STOP
+    SET PINDIRS, 0              ; Release SDA & SCL
+wait_start:
+    WAIT 0, PIN_FALL, 0         ; Wait for SDA falling edge
+    JMP PIN_LO, 1, wait_start   ; START requires SCL == 1
+    SET X, 7                    ; 8 data bits (MSB-first)
+rx_lp:
+    WAIT 1, PIN_RISE, 1         ; Sample SDA on SCL rise
+    IN PINS, 1
+    WAIT 0, PIN_FALL, 1         ; Wait SCL fall
+    JMP X_DEC_NZ, rx_lp
+    ; Drive ACK (SDA=0) during 9th clock
+    SET PINS, 0
+    SET PINDIRS, 1              ; Pull SDA LOW
+    WAIT 1, PIN_RISE, 1         ; Master samples ACK
+    WAIT 0, PIN_FALL, 1         ; 9th SCL fall -> release SDA
+    SET PINDIRS, 0
+wait_stop:
+    WAIT 1, PIN_RISE, 0         ; Wait for SDA rising edge
+    JMP PIN_LO, 1, wait_stop    ; STOP requires SCL == 1
+    FIFO PUSH_BLK               ; Push received byte
+    SYS HALT

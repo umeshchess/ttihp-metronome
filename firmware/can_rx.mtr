@@ -1,0 +1,21 @@
+; METRONOME-FI: CAN 2.0A 1.00 Mbps Frame RX (BTU CAN unstuffing + CRC-15 check)
+    NOP                 rep 7   ; Let TX pad settle to recessive 1
+    SYS BTU_CTL, 0              ; Arm CAN RX DPLL on P0
+    CRC INIT                    ; Init CAN CRC-15 (residue = 0x0000)
+    SET X, 18                   ; 19 header bits (SOF+ID+CTRL)
+rx_hdr:
+    RXB ISR, 3                  ; Unstuff + CRC-15
+    JMP X_DEC_NZ, rx_hdr
+    FIFO PUSH_BLK               ; FIFO[0]: 19-bit header in [18:0]
+    SET X, 15                   ; 16 data bits
+rx_dat:
+    RXB ISR, 3                  ; Unstuff + CRC-15
+    JMP X_DEC_NZ, rx_dat
+    FIFO PUSH_BLK               ; FIFO[1]: 16-bit payload in [15:0]
+    SET X, 14                   ; 15-bit CRC-15
+rx_crc:
+    RXB ISR, 3                  ; Unstuff + CRC-15 residue check
+    JMP X_DEC_NZ, rx_crc
+    FIFO PUSH_BLK               ; FIFO[2]: 15-bit CRC in [14:0]
+    RXB ISR, 0                  ; Consume unstuffed CRC delimiter (clears rx_unstuff_en, keeps btu_rxerr)
+    SYS HALT

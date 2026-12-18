@@ -1,0 +1,16 @@
+; METRONOME-FI: 5.00 MHz Full-Duplex SPI Mode 2 (CPOL=1, CPHA=0)
+init:
+    SET PINS, 6         side 1          ; Preload idle: CS_N=1, SCLK=1
+    SET PINDIRS, 7      side 1 rep 3    ; Glitch-free OE on P0(MOSI), P1(SCLK), P2(CS_N)
+xfer:
+    FIFO PULL_BLK       side 1          ; Pull TX byte
+    SET PINS, 2         side 1 rep 3    ; Assert CS_N=0, SCLK=1
+    SET X, 7            side 1          ; 8 bits
+bit_lp:
+    OUT PINS, 1         side 1 rep 5    ; Drive MOSI while SCLK=1 (6 cyc)
+    NOP                 side 0 rep 3    ; Leading falling edge: SCLK=0 (4 cyc settle)
+    IN  PINS, 1         side 0          ; Sample MISO (1 cyc)
+    JMP X_DEC_NZ, bit_lp side 0         ; Loop (1 cyc -> SCLK low = 6 cyc)
+    FIFO PUSH_BLK       side 1 rep 3    ; Return SCLK=1, push RX byte
+    SET PINS, 6         side 1 rep 3    ; Deassert CS_N=1, SCLK=1
+    SYS HALT            side 1

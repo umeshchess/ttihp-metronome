@@ -1,0 +1,38 @@
+; METRONOME-FI: ARM SWD Master (P0=SWDIO bidir, P1=SWCLK side-set, LSB-first)
+; Executes 8-bit Read Request (e.g. DPIDR 0xA5) -> 1-bit TRN -> 3-bit ACK -> 32-bit RDATA + Parity
+    SET PINS, 1         side 0  ; SWDIO=1, SWCLK=0
+    SET PINDIRS, 3      side 0  ; Drive SWDIO & SWCLK
+    ; 1. Transmit 8-bit SWD Request (LSB-first)
+    FIFO PULL_BLK       side 0
+    SET X, 7            side 0
+req_lp:
+    OUT PINS, 1         side 0  rep 3   ; Drive SWDIO, SWCLK=0
+    NOP                 side 1  rep 3   ; Target samples on SWCLK rise
+    JMP X_DEC_NZ, req_lp side 0
+    ; 2. 1-cycle Turnaround (Master releases SWDIO to Hi-Z)
+    SET PINDIRS, 2      side 0  rep 3   ; SWDIO=input, SWCLK=output
+    NOP                 side 1  rep 3
+    ; 3. Read 3-bit ACK (LSB-first, expected 3'b001 = OK)
+    SET X, 2            side 0
+ack_lp:
+    NOP                 side 0  rep 3
+    IN PINS, 1          side 1  rep 3   ; Sample ACK bit on SWCLK rise
+    JMP X_DEC_NZ, ack_lp side 0
+    FIFO PUSH_BLK       side 0          ; FIFO[0]: ACK in [31:29]
+    ; 4. Read 32-bit RDATA (LSB-first)
+    SET X, 31           side 0
+dat_lp:
+    NOP                 side 0  rep 3
+    IN PINS, 1          side 1  rep 3
+    JMP X_DEC_NZ, dat_lp side 0
+    FIFO PUSH_BLK       side 0          ; FIFO[1]: 32-bit RDATA
+    ; 5. Read 1-bit Odd Parity
+    NOP                 side 0  rep 3
+    IN PINS, 1          side 1  rep 3
+    FIFO PUSH_BLK       side 0          ; FIFO[2]: Parity in [31]
+    ; 6. Turnaround + idle
+    NOP                 side 0  rep 3
+    NOP                 side 1  rep 3
+    SET PINDIRS, 3      side 0
+    SET PINS, 0         side 0
+    SYS HALT            side 0

@@ -1,0 +1,17 @@
+; METRONOME-FI: SPI Mode 0 Slave (Target Role)
+; Pin map (Lane 1): in_base=0 (P0=MOSI, P1=SCLK, P2=CS_N), out_base=3 (P3=MISO)
+    SET PINDIRS, 0              ; MISO Hi-Z while CS_N high
+    FIFO PULL_BLK               ; Pull MISO byte into OSR[31:24]
+    WAIT 0, PIN_LVL, 2          ; Wait for CS_N LOW
+    SET PINDIRS, 1              ; Drive MISO output
+    SET X, 7                    ; 8 bits (MSB-first)
+bit_lp:
+    OUT PINS, 1                 ; Present MISO bit before SCLK rise
+    WAIT 1, PIN_RISE, 1         ; Wait SCLK rising edge
+    IN PINS, 1                  ; Sample MOSI on P0
+    WAIT 0, PIN_FALL, 1         ; Wait SCLK falling edge
+    JMP X_DEC_NZ, bit_lp
+    WAIT 1, PIN_LVL, 2          ; Wait for CS_N HIGH
+    SET PINDIRS, 0              ; Release MISO back to Hi-Z
+    FIFO PUSH_BLK               ; Push received MOSI byte
+    SYS HALT

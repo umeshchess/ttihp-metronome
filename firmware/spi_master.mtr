@@ -1,7 +1,7 @@
 ; METRONOME-FI: 5.00 MHz Full-Duplex SPI Mode 0 Controller (12 cyc/bit @ 60 MHz)
 init:
-    SET PINDIRS, 7      side 0          ; Enable OE on P0(MOSI), P1(SCLK), P2(CS_N)
-    SET PINS, 4         side 0 rep 3    ; Idle: CS_N=1, SCLK=0, MOSI=0
+    SET PINS, 4         side 0          ; Preload idle: CS_N=1, SCLK=0, MOSI=0
+    SET PINDIRS, 7      side 0 rep 3    ; Glitch-free OE on P0(MOSI), P1(SCLK), P2(CS_N)
 xfer:
     FIFO PULL_BLK       side 0          ; Pull TX byte (MSB-aligned in [31:24])
     SET PINS, 0         side 0 rep 3    ; Assert CS_N=0 (slave presents MISO bit 7)

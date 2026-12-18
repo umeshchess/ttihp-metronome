@@ -225,7 +225,7 @@ module tb_blind_protocols;
                 for (int b = 0; b < 8; b++) begin
                     while (tif.uio_in[0] == 1'b1) @(posedge clk);
                     if (!tx_resp[b]) begin
-                        repeat (400) @(posedge clk); // after master releases (~6 us)
+                        repeat (240) @(posedge clk); // after master releases (~6 us)
                         tif.ext_drv_en[0] = 1'b1; tif.ext_drv_val[0] = 1'b0;
                         repeat (1600) @(posedge clk); // hold through 15 us sample
                         tif.ext_drv_en[0] = 1'b0;

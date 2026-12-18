@@ -5,11 +5,12 @@
 **Deterministic 2-Lane Microcoded Protocol Emulator, Inline Silicon Fault Injector & 60 MHz Logic Analyzer ASIC**  
 *Target: Tiny Tapeout IHP 130 nm CMOS5L (`ihp-sg13cmos5l`, 8×4 tiles) · Top Module: `tt_um_umeshchess_metronome`*
 
-- [Tiny Tapeout Datasheet (`docs/info.md`)](docs/info.md)
-- [ISA Single Source of Truth (`spec/isa.yaml`)](spec/isa.yaml)
-- [Pre-RTL Blind Protocol Pool (`docs/blind_protocols.txt`)](docs/blind_protocols.txt)
-- [Whole-RTL Yosys Mutation Report (`docs/yosys_mutation_200.json`)](docs/yosys_mutation_200.json)
-- [Day-1 RP2350 MicroPython Host Driver (`host/metronome_rp2350.py`)](host/metronome_rp2350.py)
+- [Architecture & 60 MHz Physical Design (`docs/ARCHITECTURE.md`)](docs/ARCHITECTURE.md)
+- [Verification, Formal Proofs & Mutation Audit (`docs/VERIFICATION.md`)](docs/VERIFICATION.md)
+- [Programming Guide: New Protocol in 15 Lines (`docs/PROGRAMMING_GUIDE.md`)](docs/PROGRAMMING_GUIDE.md)
+- [Tiny Tapeout Datasheet (`docs/info.md`)](docs/info.md) · [ISA Spec (`spec/isa.yaml`)](spec/isa.yaml) · [Blind Pool (`docs/blind_protocols.txt`)](docs/blind_protocols.txt) · [RP2350 Driver (`host/metronome_rp2350.py`)](host/metronome_rp2350.py)
+
+![METRONOME-FI Top-Level Architecture](docs/img/architecture.svg)
 
 ---
 
@@ -25,6 +26,8 @@
 ---
 
 ## Signed-Off Physical Design (`ihp-sg13cmos5l`, 60.0 MHz)
+
+![METRONOME-FI GDS Layout](docs/img/gds_layout.png)
 
 Measured from LibreLane signoff run `final_signoff_60mhz_v9` (`v1.0-silicon-signed-off`):
 
@@ -68,6 +71,8 @@ Five blind protocols were pre-committed in [`docs/blind_protocols.txt`](docs/bli
 ---
 
 ## Verification Matrix (Claims vs. Evidence)
+
+![Real TAPE 60 MHz Logic Analyzer Waveforms](docs/img/waveforms_tape.svg)
 
 | Layer | Suite / Command | Result | What It Proves |
 |---|---|---|---|

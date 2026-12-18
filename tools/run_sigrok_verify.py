@@ -47,7 +47,36 @@ CHECKS = [
      ["IDCODE", "OK", "0x2ba01477"], ["FAULT"]),
 ]
 
+def ensure_tape_dumps():
+    root = Path(__file__).resolve().parent.parent
+    DUMPS.mkdir(parents=True, exist_ok=True)
+    needed = [DUMPS / hx for _, hx, *_ in CHECKS]
+    if all(p.exists() and p.stat().st_size > 0 for p in needed):
+        return
+    bin_path = Path("/tmp/obj_sigrok/Vtb_sigrok_tape")
+    srcs = [
+        root / "test/sram_model/rm_ihpsg13_1p_512x32_sim.v",
+        root / "src/sram_bb.v", root / "src/project.v", root / "src/mtr_host_spi.v",
+        root / "src/mtr_pinfab.v", root / "src/mtr_lane.v", root / "src/mtr_decode.v",
+        root / "src/mtr_fifo.v", root / "src/mtr_crc.v", root / "src/mtr_btu.v",
+        root / "src/mtr_tape.v", root / "test/tb_sigrok_tape.sv",
+    ]
+    print("[sigrok] Building & running test/tb_sigrok_tape.sv to capture TAPE SRAM dumps...")
+    subprocess.check_call(
+        [
+            "verilator", "-j", "0", "--binary", "--timing", "--timescale", "1ns/1ps",
+            "--x-initial", "unique", "--assert", "-DSIM", f"-I{root / 'src'}",
+            "-Wno-UNUSEDSIGNAL", "-Wno-UNUSEDPARAM", "-Wno-WIDTHEXPAND", "-Wno-WIDTHTRUNC",
+            "--top-module", "tb_sigrok_tape",
+            *[str(s) for s in srcs],
+            "-Mdir", "/tmp/obj_sigrok",
+        ],
+        stdout=subprocess.DEVNULL,
+    )
+    subprocess.check_call([str(bin_path)], cwd=root)
+
 def main():
+    ensure_tape_dumps()
     failed = 0
     for name, hx, proto, ann, expected, forbidden in CHECKS:
         vcd = DUMPS / hx.replace(".hex", ".vcd")

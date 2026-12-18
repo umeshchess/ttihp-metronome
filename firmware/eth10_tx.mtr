@@ -1,0 +1,18 @@
+; METRONOME-FI: 10BASE-T Ethernet 10.00 Mbps TX (6 cyc/bit Manchester + IEEE CRC-32)
+    SYS BTU_CTL, 0              ; Reset BTU
+    SYS BTU_CTL, 1              ; Enable Manchester TX output on P0
+    CRC INIT                    ; Init IEEE 802.3 CRC-32 (0xFFFFFFFF)
+    NOP                 rep 15  ; Wait for RX lane to arm
+    FIFO PULL_BLK               ; Pull 4 payload bytes (LSB-first)
+    SET X, 31                   ; 32 payload bits
+pay_lp:
+    TXB OSR, 5                  ; Manchester coded + hardware CRC-32 feed
+    JMP X_DEC_NZ, pay_lp
+    SET X, 31                   ; 32 hardware CRC-32 FCS bits
+crc_lp:
+    TXB CRC_BIT, 4              ; Manchester coded (no self-CRC feed)
+    JMP X_DEC_NZ, crc_lp
+    TXB IDLE, 0                 ; Wait for final bit slot & return to idle
+    NOP                 rep 15
+    SYS BTU_CTL, 2              ; Release BTU pad override for clean hot-swap
+    SYS HALT

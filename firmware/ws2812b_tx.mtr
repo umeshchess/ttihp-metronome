@@ -1,0 +1,30 @@
+; METRONOME-FI Blind Protocol #3: WS2812B NeoPixel (800 kHz, 75 cyc/bit @ 60 MHz)
+; Streams any number of 24-bit GRB pixels from TX FIFO ([31:8]), then 55 us latch.
+init:
+    SET PINDIRS, 1              ; P0 output enable
+    SET PINS, 0         rep 15  ; Idle LOW
+px_loop:
+    FIFO PULL_BLK               ; Pull 24-bit GRB word (MSB-aligned in [31:8])
+    SET Y, 23                   ; 24 bits per pixel
+bit_loop:
+    OUT X, 1                    ; Shift MSB into X (1 cyc)
+    JMP X_ZERO, bit_0           ; Branch if 0 (1 cyc)
+bit_1:
+    SET PINS, 1         rep 23  ; 24 cyc HIGH
+    NOP                 rep 23  ; +24 cyc HIGH = 48 cyc (800.0 ns T1H)
+    SET PINS, 0         rep 23  ; 24 cyc LOW
+    JMP Y_DEC_NZ, bit_loop      ; +1+2 cyc LOW = 27 cyc (450.0 ns T1L)
+    JMP next_px
+bit_0:
+    SET PINS, 1         rep 23  ; 24 cyc HIGH (400.0 ns T0H)
+    SET PINS, 0         rep 24  ; 25 cyc LOW
+    NOP                 rep 22  ; +23 cyc LOW
+    JMP Y_DEC_NZ, bit_loop      ; +1+2 cyc LOW = 51 cyc (850.0 ns T0L)
+next_px:
+    JMP TX_E, do_reset          ; Latch when TX FIFO drains
+    JMP px_loop
+do_reset:
+    SET PINS, 0
+    SET TIMER, 3300             ; 55.0 us reset latch (> 50 us spec)
+    WAIT 1, TIMER, 0
+    SYS HALT

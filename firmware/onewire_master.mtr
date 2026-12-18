@@ -1,0 +1,58 @@
+; METRONOME-FI Blind Protocol #2: Dallas 1-Wire Master (Standard Speed)
+; Reset (480 us) + Presence Detect (@70 us) + Write Byte (LSB) + Read Byte (LSB)
+init:
+    SET PINS, 1                 ; Release DQ (Hi-Z) BEFORE enabling OD
+    SET PINDIRS, 1      rep 9   ; Enable OD driver on P0(DQ)
+
+    ; --- 1. Reset pulse (480 us LOW) + Presence detect (@ 70 us) ---
+    SET PINS, 0                 ; Pull DQ LOW
+    SET TIMER, 28798            ; 480.0 us @ 60 MHz (28,800 cyc)
+    WAIT 1, TIMER, 0
+    SET PINS, 1                 ; Release DQ HIGH
+    SET TIMER, 4198             ; Wait 70.0 us (4,200 cyc)
+    WAIT 1, TIMER, 0
+    IN  PINS, 1                 ; Sample presence pulse (0 = present)
+    FIFO PUSH_BLK               ; Push presence bit in RX_FIFO[31]
+    SET TIMER, 24598            ; Wait remaining 410.0 us recovery
+    WAIT 1, TIMER, 0
+
+    ; --- 2. Write 1 byte (LSB-first) ---
+    FIFO PULL_BLK
+    SET Y, 7
+wr_bit:
+    OUT X, 1
+    JMP X_ZERO, wr_0
+wr_1:
+    SET PINS, 0                 ; Write-1: LOW 6 us (360 cyc)
+    SET TIMER, 358
+    WAIT 1, TIMER, 0
+    SET PINS, 1                 ; Release HIGH 64 us (3,840 cyc)
+    SET TIMER, 3838
+    WAIT 1, TIMER, 0
+    JMP Y_DEC_NZ, wr_bit
+    JMP do_read
+wr_0:
+    SET PINS, 0                 ; Write-0: LOW 60 us (3,600 cyc)
+    SET TIMER, 3598
+    WAIT 1, TIMER, 0
+    SET PINS, 1                 ; Release HIGH 10 us (600 cyc)
+    SET TIMER, 598
+    WAIT 1, TIMER, 0
+    JMP Y_DEC_NZ, wr_bit
+
+    ; --- 3. Read 1 byte (LSB-first) ---
+do_read:
+    SET Y, 7
+rd_bit:
+    SET PINS, 0                 ; Read slot: LOW 6 us (360 cyc)
+    SET TIMER, 358
+    WAIT 1, TIMER, 0
+    SET PINS, 1                 ; Release DQ so slave drives bit
+    SET TIMER, 538              ; Wait 9 us (sample @ 15 us from fall)
+    WAIT 1, TIMER, 0
+    IN  PINS, 1                 ; Sample DQ into ISR (LSB-first)
+    SET TIMER, 3298             ; Wait 55 us slot recovery
+    WAIT 1, TIMER, 0
+    JMP Y_DEC_NZ, rd_bit
+    FIFO PUSH_BLK               ; Push received byte in RX_FIFO[31:24]
+    SYS HALT

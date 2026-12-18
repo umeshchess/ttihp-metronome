@@ -1,0 +1,72 @@
+; METRONOME-FI Blind Protocol #5: IEEE 1149.1 JTAG TAP Controller
+; TLR(5x1) -> RTI(0) -> Shift-DR(32b IDCODE) -> Update-DR -> RTI -> Shift-IR(4b) -> RTI
+init:
+    SET PINDIRS, 7      side 0  ; P0=TDI, P1=TMS, P2=TCK outputs; P3=TDO input
+    SET PINS, 2         side 0  ; Idle: TMS=1, TCK=0
+
+    ; --- Test-Logic-Reset (5 clocks TMS=1) -> Run-Test/Idle (TMS=0) ---
+    SET X, 4            side 0
+tlr_lp:
+    CALL tms_hi         side 0
+    JMP X_DEC_NZ, tlr_lp side 0
+    CALL tms_lo         side 0  ; -> Run-Test/Idle
+
+    ; --- Select-DR(1) -> Capture-DR(0) -> Shift-DR(0) ---
+    CALL tms_hi         side 0
+    CALL tms_lo         side 0
+    CALL tms_lo         side 0
+
+    ; --- Shift-DR: 32 bits LSB-first (captures IDCODE, shifts out TDI word) ---
+    FIFO PULL_BLK       side 0
+    SET X, 30           side 0  ; First 31 bits with TMS=0
+dr_lp:
+    OUT PINS, 1         side 0 rep 4  ; Drive TDI, TCK=0 (TMS stays 0)
+    NOP                 side 1 rep 3  ; TCK=1 (TAP latches TDI/TMS)
+    IN  PINS, 1         side 1        ; Sample TDO into ISR
+    JMP X_DEC_NZ, dr_lp side 1
+    SET PINS, 2         side 0        ; Final bit: set TMS=1 (Shift-DR -> Exit1-DR)
+    OUT PINS, 1         side 0 rep 4  ; Drive bit 31 on TDI while keeping TMS=1
+    NOP                 side 1 rep 3  ; TCK=1 (-> Exit1-DR)
+    IN  PINS, 1         side 1        ; Sample bit 31 of IDCODE
+    FIFO PUSH_BLK       side 0        ; Push 32-bit IDCODE to RX FIFO
+
+    ; --- Exit1-DR -> Update-DR(1) -> Run-Test/Idle(0) ---
+    CALL tms_hi         side 0
+    CALL tms_lo         side 0
+
+    ; --- Select-DR(1) -> Select-IR(1) -> Capture-IR(0) -> Shift-IR(0) ---
+    CALL tms_hi         side 0
+    CALL tms_hi         side 0
+    CALL tms_lo         side 0
+    CALL tms_lo         side 0
+
+    ; --- Shift-IR: 4-bit instruction LSB-first ---
+    FIFO PULL_BLK       side 0
+    SET X, 2            side 0  ; First 3 bits with TMS=0
+ir_lp:
+    OUT PINS, 1         side 0 rep 4
+    NOP                 side 1 rep 3
+    IN  PINS, 1         side 1
+    JMP X_DEC_NZ, ir_lp side 1
+    SET PINS, 2         side 0        ; Final bit: TMS=1 (Shift-IR -> Exit1-IR)
+    OUT PINS, 1         side 0 rep 4
+    NOP                 side 1 rep 3
+    IN  PINS, 1         side 1
+    FIFO PUSH_BLK       side 0        ; Push 4-bit captured IR status in [31:28]
+
+    ; --- Exit1-IR -> Update-IR(1) -> Run-Test/Idle(0) ---
+    CALL tms_hi         side 0
+    CALL tms_lo         side 0
+    SYS HALT            side 0
+
+tms_hi:
+    SET PINS, 2         side 0 rep 4  ; TMS=1, TCK=0
+    NOP                 side 1 rep 4  ; TCK=1
+    NOP                 side 0        ; TCK=0
+    RET                 side 0
+
+tms_lo:
+    SET PINS, 0         side 0 rep 4  ; TMS=0, TCK=0
+    NOP                 side 1 rep 4  ; TCK=1
+    NOP                 side 0        ; TCK=0
+    RET                 side 0

@@ -19,3 +19,4 @@ formal/pinfab_safety/
 formal/lane_tc1/
 formal/fifo_integrity/
 formal/tape_safety/
+__pycache__/

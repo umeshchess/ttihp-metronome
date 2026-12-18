@@ -1,0 +1,52 @@
+; METRONOME-FI Blind Protocol #4: NEC Infrared Remote (38.02 kHz, 1/3 duty)
+; TX FIFO word: 32-bit NEC frame LSB-first ({ ~cmd, cmd, ~addr, addr })
+init:
+    SET PINDIRS, 1
+    SET PINS, 0         rep 15
+    FIFO PULL_BLK               ; Pull 32-bit NEC frame
+
+    ; --- Leader: 9.0 ms mark (342 pulses) + 4.5 ms space (8 x 562.5 us) ---
+    SET X, 341
+    CALL burst_38k
+    SET X, 7
+    CALL space_unit
+
+    ; --- 32 data bits (LSB-first) ---
+    SET Y, 31
+bit_lp:
+    SET X, 20                   ; 21 carrier pulses = 552.3 us mark
+    CALL burst_38k
+    OUT X, 1                    ; Shift next bit into X
+    JMP X_ZERO, sp_0
+sp_1:
+    SET X, 2                    ; 3 x 562.5 us = 1687.5 us space
+    CALL space_unit
+    JMP bit_next
+sp_0:
+    SET X, 0                    ; 1 x 562.5 us = 562.5 us space
+    CALL space_unit
+bit_next:
+    JMP Y_DEC_NZ, bit_lp
+
+    ; --- Trailing stop mark (562 us) ---
+    SET X, 20
+    CALL burst_38k
+    SET PINS, 0
+    SYS HALT
+
+burst_38k:
+    SET PINS, 1
+    SET TIMER, 523              ; 526 cyc HIGH (8.77 us, 33.3% duty)
+    WAIT 1, TIMER, 0
+    SET PINS, 0
+    SET TIMER, 1048             ; 1052 cyc LOW (17.53 us) -> 1578 cyc = 38.02 kHz
+    WAIT 1, TIMER, 0
+    JMP X_DEC_NZ, burst_38k
+    RET
+
+space_unit:
+    SET PINS, 0
+    SET TIMER, 33745            ; 33,750 cyc = 562.5 us exact
+    WAIT 1, TIMER, 0
+    JMP X_DEC_NZ, space_unit
+    RET

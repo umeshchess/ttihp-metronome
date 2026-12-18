@@ -1,0 +1,15 @@
+; METRONOME-FI: 10BASE-T Ethernet 10.00 Mbps RX (Manchester DPLL + IEEE CRC-32)
+    NOP                 rep 7   ; Let TX pad settle to idle (j_dp) through 2-FF sync
+    SYS BTU_CTL, 0              ; Reset & arm Manchester RX DPLL on P0
+    CRC INIT                    ; Init IEEE 802.3 CRC-32 (residue 0xDEBB20E3)
+    SET X, 31                   ; 32 payload bits
+rx_pay:
+    RXB ISR, 1                  ; Manchester decode + CRC-32 check
+    JMP X_DEC_NZ, rx_pay
+    FIFO PUSH_BLK               ; Push 32-bit payload to RX FIFO
+    SET X, 31                   ; 32 FCS bits
+rx_crc:
+    RXB ISR, 1                  ; Feed FCS into CRC-32 residue checker
+    JMP X_DEC_NZ, rx_crc
+    FIFO PUSH_BLK               ; Push 32-bit FCS to RX FIFO
+    SYS HALT

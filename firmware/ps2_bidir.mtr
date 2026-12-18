@@ -1,0 +1,39 @@
+; METRONOME-FI Blind Protocol #1: Bidirectional Open-Drain PS/2
+; Phase A: Host-to-Device TX (105 us CLK inhibit, RTS, 8 data + odd parity, ACK)
+; Phase B: Device-to-Host RX (11-bit frame clocked by external PS/2 device)
+init:
+    SET PINS, 3                 ; Release DATA=1, CLK=1 BEFORE enabling OD
+    SET PINDIRS, 3      rep 9   ; Enable OD drivers on P0(DATA), P1(CLK)
+
+    ; --- Phase A: Host-to-Device TX ---
+    FIFO PULL_BLK               ; Pull [8]=odd_parity, [7:0]=cmd byte
+    SET PINS, 1                 ; Inhibit bus: CLK=0, DATA=1
+    SET TIMER, 6298             ; Hold CLK low 105 us (>= 100 us PS/2 spec)
+    WAIT 1, TIMER, 0
+    SET PINS, 0                 ; RTS: pull DATA=0 (Start bit) while CLK=0
+    SET TIMER, 298              ; Hold 5 us
+    WAIT 1, TIMER, 0
+    SET PINS, 2                 ; Release CLK=1 (Hi-Z), keep DATA=0 (Start)
+    SET Y, 8                    ; 8 data bits + 1 odd parity bit = 9 bits
+tx_bit:
+    WAIT 1, PIN_FALL, 1         ; Wait for device-driven CLK falling edge
+    OUT PINS, 1                 ; Drive DATA while CLK=0 (CLK stays Hi-Z)
+    WAIT 1, PIN_RISE, 1         ; Device latches DATA on CLK rising edge
+    JMP Y_DEC_NZ, tx_bit
+    WAIT 1, PIN_FALL, 1         ; 10th fall: release DATA for Stop bit (1)
+    SET PINS, 3                 ; Release DATA=1, CLK=1 (Hi-Z)
+    WAIT 1, PIN_RISE, 1         ; Device latches Stop=1
+    WAIT 1, PIN_FALL, 1         ; 11th fall: device pulls DATA=0 (ACK)
+    IN  PINS, 1                 ; Sample ACK into ISR[31] (0 = ACK)
+    FIFO PUSH_BLK               ; Push ACK status word
+    WAIT 1, PIN_RISE, 1         ; Wait for ACK clock high
+
+    ; --- Phase B: Device-to-Host RX (11 bits on device-driven CLK) ---
+    SET Y, 10                   ; Start(0) + D0..D7 + OddParity + Stop(1)
+rx_bit:
+    WAIT 1, PIN_FALL, 1         ; Sample DATA on falling edge of device CLK
+    IN  PINS, 1                 ; Shift into ISR (LSB-first)
+    WAIT 1, PIN_RISE, 1         ; Wait for CLK high before next bit
+    JMP Y_DEC_NZ, rx_bit
+    FIFO PUSH_BLK               ; Push 11-bit frame in RX_FIFO[31:21]
+    SYS HALT

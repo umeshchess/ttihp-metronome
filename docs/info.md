@@ -8,11 +8,11 @@ sections.
 **METRONOME-FI** is a 2-lane lockstep microcoded protocol emulator, inline silicon fault injector, and 60 MHz logic analyzer built for the Tiny Tapeout IHP 130 nm CMOS5L (`ihp-sg13cmos5l`) 8×4 tile footprint.
 
 - **Dual Microcoded Lanes + 3× Hardened 512×32 SRAMs:** Lane 0 (`u_sram_l0`) and Lane 1 (`u_sram_l1`) each execute 32-bit fixed-width instructions from dedicated `RM_IHPSG13_1P_512x32_c2_bm_bist` macros at 1 issue/cycle with zero pipeline hazards, 16-bit hardware timers, side-set pin outputs, 4-deep `CALL`/`RET` stacks, and CSR-relocatable pin bases.
-- **Bit-Timing Unit (BTU) & Generic CRC Engine:** Each lane pairs with a fractional-divider DPLL supporting NRZ, NRZI, and Manchester line coding, USB/CAN bit-stuffing/unstuffing, and a programmable 1–32-bit CRC engine (IEEE CRC-32, USB CRC-16, USB CRC-5).
-- **Zero-Contention Pin Fabric & Inline Fault Injector:** Hardware open-drain enforcement (`!(uio_oe[k] && uio_out[k])`, formally proven via SymbiYosys k-induction) prevents bus contention even under arbitrary firmware or active mid-bit fault injection (`SYS FAULT`: bit-flip, stuck-0, stuck-1).
-- **TAPE 60 MHz Logic Analyzer:** A third hardened 512×32 SRAM (`u_sram_tape`) records run-length-encoded 19-pin state transitions (`{delta[12:0], pins[18:0]}`) at 60 MHz for export to GTKWave via `tools/tape_to_vcd.py`.
+- **Bit-Timing Unit (BTU) & Generic CRC Engine:** Each lane pairs with a Bresenham fractional-divider DPLL supporting NRZ, NRZI, and Manchester line coding, USB/CAN bit-stuffing/unstuffing, and a programmable 1–32-bit CRC engine (IEEE CRC-32, USB CRC-16, CAN CRC-15, USB CRC-5).
+- **Zero-Contention Pin Fabric & Inline Fault Injector:** Hardware open-drain enforcement (`!(uio_oe[k] && uio_out[k])`, formally proven via SymbiYosys k-induction) prevents bus contention even under arbitrary firmware or active mid-bit fault injection (`SYS FAULT`: bit-flip, stuck-0, stuck-1). Soft lane clear (`pulse_clear`) automatically resets BTU pad overrides for reset-free firmware hot-swapping.
+- **TAPE 60 MHz Logic Analyzer:** A third hardened 512×32 SRAM (`u_sram_tape`) records run-length-encoded 19-pin state transitions (`{delta[12:0], pins[18:0]}`) at 60 MHz for export to GTKWave and `sigrok-cli` via `tools/tape_to_vcd.py`.
 
-All RTL was frozen at `v1.0-silicon-signed-off` (60.0 MHz multi-corner STA closed with +1.372 ns slow-corner setup slack, 0 DRC, 0 LVS) and verified across **10 protocols**—including **5/5 pre-committed blind protocols** (PS/2, Dallas 1-Wire, WS2812B, NEC 38 kHz IR, IEEE 1149.1 JTAG TAP) plus UART+FI, 5 MHz SPI, Open-Drain I2C with clock stretching, 1.5 Mbps Low-Speed USB, and 10 Mbps 10BASE-T Ethernet.
+Closed at 60.0 MHz multi-corner STA (+1.372 ns slow-corner setup slack, 0 DRC, 0 LVS) and verified across **12 protocols**—including **5/5 pre-committed blind protocols** (PS/2, Dallas 1-Wire, WS2812B, NEC 38 kHz IR, IEEE 1149.1 JTAG TAP) plus UART TX/RX+FI, SPI Modes 0–3 (Master & Slave), Open-Drain I2C (Master & Target + clock stretching), 1.5 Mbps Low-Speed USB, 10 Mbps 10BASE-T Ethernet, CAN 2.0A 1 Mbps, and ARM SWD—backed by 4/4 SymbiYosys k-induction proofs, 12/12 `sigrok-cli` independent decodes, 105k-cycle ISA differential fuzzing, a 200-mutant whole-RTL Yosys campaign, and 9/9 cocotb RTL/gate-level tests.
 
 ## How to test
 
@@ -26,5 +26,5 @@ Connect the Tiny Tapeout RP2350 controller (or any Mode-0 SPI host with `SCK <= 
 
 - **Open-Drain Buses (I2C, Dallas 1-Wire, PS/2):** External Pmod with 4.7 kΩ pull-up resistors to 3.3 V on active `uio[7:0]` lines.
 - **Low-Speed USB (1.5 Mbps):** 1.5 kΩ pull-up on D- (`uio[1]`) and 22 Ω series matching resistors on D+/D-.
-- **10BASE-T Ethernet (10 Mbps Manchester):** External 1:1 Ethernet magnetics / line driver and comparator Pmod.
+- **CAN 2.0A (1 Mbps) / 10BASE-T Ethernet (10 Mbps):** External CAN transceiver (e.g., MCP2551/TJA1051) or 1:1 Ethernet magnetics / line driver and comparator Pmod.
 - **WS2812B / NEC IR:** Direct 3.3 V→5 V level shifter (WS2812B) or NPN transistor + 940 nm IR LED (NEC 38 kHz IR).

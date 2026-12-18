@@ -128,8 +128,31 @@ def main(n_progs: int = 200, seed: int = 20261218):
             for ps, pr, pf, xi in stim:
                 f.write(f"{ps:04x} {pr:04x} {pf:04x} {xi:02x}\n")
 
+    # Build Verilator RTL binary on demand (clean /tmp or modified RTL)
+    root = Path(__file__).resolve().parent.parent
+    bin_path = Path("/tmp/obj_fuzz/Vtb_isa_fuzz")
+    srcs = [
+        root / "src" / "mtr_lane.v",
+        root / "src" / "mtr_decode.v",
+        root / "src" / "mtr_fifo.v",
+        root / "test" / "tb_isa_fuzz.sv",
+    ]
+    deps = srcs + [root / "src" / "mtr_isa_defs.vh"]
+    if not bin_path.exists() or any(d.stat().st_mtime > bin_path.stat().st_mtime for d in deps):
+        subprocess.check_call(
+            [
+                "verilator", "-j", "0", "--binary", "--timing", "--timescale", "1ns/1ps",
+                "--x-initial", "unique", "--assert", f"-I{root / 'src'}",
+                "-Wno-UNUSEDSIGNAL", "-Wno-UNUSEDPARAM", "-Wno-WIDTHEXPAND", "-Wno-WIDTHTRUNC",
+                "--top-module", "tb_isa_fuzz",
+                *[str(src) for src in srcs],
+                "-Mdir", "/tmp/obj_fuzz",
+            ],
+            stdout=subprocess.DEVNULL,
+        )
+
     # Run Verilator RTL binary
-    subprocess.check_call(["/tmp/obj_fuzz/Vtb_isa_fuzz"])
+    subprocess.check_call([str(bin_path)])
 
     # Compare every single cycle + RX FIFO against Golden ISS
     lines = Path("/tmp/fuzz_out.txt").read_text().splitlines()

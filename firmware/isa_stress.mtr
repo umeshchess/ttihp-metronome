@@ -1,0 +1,79 @@
+; Symmetric Dual-Lane ISA, ALU, Barrel-Rotator, 4-Deep FIFO & Cross-Lane Stress
+; Input TX FIFO (4 words):
+;   W0 = 0x12345FFF  (tests 13-bit imm ADD carry & SUB borrow across bit 13)
+;   W1 = 0x0000A55A  (tests reg-reg ADD/SUB/AND/OR/XOR/SHL/SHR/CMP & BITREV/INV)
+;   W2 = 0xDEADBEEF  (tests FIFO slot 2 + shift/rotate + pin drive)
+;   W3 = 0xCAFEBABE  (tests FIFO slot 3 + CALL/RET + XLANE sync)
+
+start:
+    ; Pull W0 -> X, W1 -> Y
+    FIFO PULL_BLK
+    OUT  X, 0
+    FIFO PULL_BLK
+    OUT  Y, 0
+
+    ; 1. 13-bit immediate ADD crossing bit 13 (0x12345FFF + 0x0005 = 0x12346004)
+    ALU  ADD, X, 5
+    ; 13-bit immediate SUB borrowing from bit 13 (0x12346004 - 0x0008 = 0x12345FFC)
+    ALU  SUB, X, 8
+    ; Same on Y (0xA55A + 0x1FFF = 0xC559; - 0x1FFF = 0xA55A)
+    ALU  ADD, Y, 0x1FFF
+    ALU  SUB, Y, 0x1FFF
+
+    ; 2. Reg-reg ADD, SUB (X-Y and Y-X), AND, OR, XOR, SHL, SHR, CMP
+    ALU  ADD, X, Y          ; X = 0x12345FFC + 0x0000A55A = 0x12350556
+    ALU  SUB, Y, X          ; Y = 0x0000A55A - 0x12350556 = 0xEDCBA004
+    ALU  XOR, X, Y          ; X = 0x12350556 ^ 0xEDCBA004 = 0xFFFEA552
+    ALU  OR,  Y, 0x123      ; Y = 0xEDCBA127
+    ALU  AND, Y, 0x1FFF     ; Y = 0x00000127
+    ALU  SHL, X, 5          ; X = 0xFFD4AA40
+    ALU  SHR, X, 3          ; X = 0x1FFA9548
+    ALU  CMP, X, Y          ; Z=0, C=0
+    JMP  ALU_Z, err_trap
+
+    ; Push W0_res = X into RX FIFO (slot 0)
+    IN   X, 0
+    FIFO PUSH_BLK
+
+    ; 3. MOV INV + BITREV + CALL/RET + Timer + JMP conditions
+    MOV  X, INV, Y          ; X = ~0x00000127 = 0xFFFFFED8
+    MOV  Y, BITREV, X       ; Y = bitrev(0xFFFFFED8) = 0x1B7FFFFF
+    CALL sub_twiddle
+    ; Push W1_res = Y into RX FIFO (slot 1)
+    IN   Y, 0
+    FIFO PUSH_BLK
+
+    ; 4. Pull W2 & W3 (exercising TX FIFO slots 2 & 3), drive pins & sample pins
+    FIFO PULL_BLK
+    OUT  X, 0               ; X = 0xDEADBEEF
+    MOV  OSR, X
+    SET  PINDIRS, 0x0F      ; Drive 4 output pins
+    OUT  PINS, 8            ; Drive 8 bits via barrel rotator (uses out_base & out_right)
+    NOP  rep 3              ; Settle through registered pad + 2-FF sync
+    IN   PINS, 8            ; Sample pins via in_base & in_right
+    IN   X, 24              ; Pack 24 bits of X + 8 bits of pins
+    FIFO PUSH_BLK           ; RX FIFO slot 2
+
+    FIFO PULL_BLK
+    OUT  Y, 0               ; Y = 0xCAFEBABE
+    ; Test timer expiry + JMP TMR_EXP + OSR_E + TX_E
+    SET  TIMER, 4
+    WAIT 1, TIMER, 0
+    JMP  TMR_EXP, tmr_ok
+    JMP  err_trap
+tmr_ok:
+    ; Synchronize with partner lane via XLANE SYNC (idx=1)
+    XLANE SYNC, 1
+    IN   Y, 0
+    FIFO PUSH_BLK           ; RX FIFO slot 3
+    SYS  HALT, 0
+
+sub_twiddle:
+    ALU  XOR, Y, 0x555
+    RET
+
+err_trap:
+    SET  X, 0xBAD0
+    IN   X, 0
+    FIFO PUSH_BLK
+    SYS  HALT, 0

@@ -184,6 +184,16 @@ def run_seed(args):
 
     li = 0
     total_cycles = 0
+    cov_agg = {
+        'retired_opcodes': Counter(), 'stalled_opcodes': Counter(),
+        'jmp_taken': Counter(), 'jmp_not_taken': Counter(),
+        'wait_match': Counter(), 'wait_timeout': Counter(),
+        'alu_ops': Counter(), 'crc_subs': Counter(), 'txb_srcs': Counter(),
+        'rxb_dsts': Counter(), 'xlane_kinds': Counter(), 'sys_subs': Counter(),
+        'alu_z_hits': 0, 'alu_c_hits': 0, 'fifo_push': 0, 'fifo_pull': 0,
+        'fifo_full_seen': 0, 'fifo_empty_seen': 0, 'max_stack_depth': 0,
+        'stk_ovf_hits': 0, 'stk_udf_hits': 0, 'ss_applied': 0, 'rep_holds': 0,
+    }
     for p_idx, (imem, cfg, tx_pre, stim) in enumerate(jobs):
         iss = MetronomeLaneISS(imem, cfg, tx_preload=tx_pre, spec=spec)
         for c_idx, (ps, pr, pf, xi, ext, cv) in enumerate(stim):
@@ -214,8 +224,12 @@ def run_seed(args):
         rtl_rx = [int(x, 16) for x in rx_toks[2:]]
         if rtl_rx != iss.rx_fifo:
             raise RuntimeError(f"RX_FIFO MISMATCH seed={seed} prog={p_idx}: RTL={[hex(x) for x in rtl_rx]} ISS={[hex(x) for x in iss.rx_fifo]}")
+        for k, v in iss.cov.items():
+            if isinstance(v, dict): cov_agg[k].update(v)
+            elif k == 'max_stack_depth': cov_agg[k] = max(cov_agg[k], v)
+            else: cov_agg[k] += v
 
-    return seed, n_progs, total_cycles, dict(op_hist)
+    return seed, n_progs, total_cycles, dict(op_hist), {k: (dict(v) if isinstance(v, Counter) else v) for k, v in cov_agg.items()}
 
 def main():
     ap = argparse.ArgumentParser(description="All-16-opcode cycle-accurate ISA differential fuzzer")
@@ -234,11 +248,25 @@ def main():
     total_progs = 0
     total_cycles = 0
     agg_ops = Counter()
+    agg_cov = {
+        'retired_opcodes': Counter(), 'stalled_opcodes': Counter(),
+        'jmp_taken': Counter(), 'jmp_not_taken': Counter(),
+        'wait_match': Counter(), 'wait_timeout': Counter(),
+        'alu_ops': Counter(), 'crc_subs': Counter(), 'txb_srcs': Counter(),
+        'rxb_dsts': Counter(), 'xlane_kinds': Counter(), 'sys_subs': Counter(),
+        'alu_z_hits': 0, 'alu_c_hits': 0, 'fifo_push': 0, 'fifo_pull': 0,
+        'fifo_full_seen': 0, 'fifo_empty_seen': 0, 'max_stack_depth': 0,
+        'stk_ovf_hits': 0, 'stk_udf_hits': 0, 'ss_applied': 0, 'rep_holds': 0,
+    }
     with concurrent.futures.ProcessPoolExecutor(max_workers=min(args.jobs, len(tasks))) as ex:
-        for seed, np, nc, hist in ex.map(run_seed, tasks):
+        for seed, np, nc, hist, cov in ex.map(run_seed, tasks):
             total_progs += np
             total_cycles += nc
             agg_ops.update(hist)
+            for k, v in cov.items():
+                if isinstance(v, dict): agg_cov[k].update(v)
+                elif k == 'max_stack_depth': agg_cov[k] = max(agg_cov[k], v)
+                else: agg_cov[k] += v
 
     elapsed = time.time() - t0
     print(f"[PASS] ISA Differential Fuzzer: {total_progs} programs ({args.seeds} seeds), "
@@ -253,6 +281,31 @@ def main():
             "mismatches": 0,
             "elapsed_sec": round(elapsed, 2),
             "opcodes_generated": dict(sorted(agg_ops.items())),
+            "executed_opcodes": dict(sorted(agg_cov["retired_opcodes"].items())),
+            "stalled_opcodes": dict(sorted(agg_cov["stalled_opcodes"].items())),
+            "state_coverage": {
+                "jmp_conds_taken": len(agg_cov["jmp_taken"]),
+                "jmp_conds_not_taken": len(agg_cov["jmp_not_taken"]),
+                "wait_srcs_matched": len(agg_cov["wait_match"]),
+                "wait_srcs_timed_out": len(agg_cov["wait_timeout"]),
+                "alu_ops_retired": len(agg_cov["alu_ops"]),
+                "alu_z_hits": agg_cov["alu_z_hits"],
+                "alu_c_hits": agg_cov["alu_c_hits"],
+                "fifo_push_retired": agg_cov["fifo_push"],
+                "fifo_pull_retired": agg_cov["fifo_pull"],
+                "fifo_full_seen": agg_cov["fifo_full_seen"],
+                "fifo_empty_seen": agg_cov["fifo_empty_seen"],
+                "crc_subs_retired": dict(sorted(agg_cov["crc_subs"].items())),
+                "txb_srcs_retired": dict(sorted(agg_cov["txb_srcs"].items())),
+                "rxb_dsts_retired": dict(sorted(agg_cov["rxb_dsts"].items())),
+                "xlane_kinds_retired": dict(sorted(agg_cov["xlane_kinds"].items())),
+                "sys_subs_retired": dict(sorted(agg_cov["sys_subs"].items())),
+                "max_call_stack_depth": agg_cov["max_stack_depth"],
+                "stack_overflow_hits": agg_cov["stk_ovf_hits"],
+                "stack_underflow_hits": agg_cov["stk_udf_hits"],
+                "side_set_applied": agg_cov["ss_applied"],
+                "rep_hold_cycles": agg_cov["rep_holds"],
+            },
         }, indent=2) + "\n")
 
 if __name__ == "__main__":

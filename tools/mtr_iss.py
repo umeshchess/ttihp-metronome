@@ -102,6 +102,14 @@ class MetronomeLaneISS:
 
         # Pre-clock combinational sideband command outputs captured on last step()
         self.last_sideband = 0
+        self.OP_REV = {v: k for k, v in self.OP.items()}
+        self.cov = {
+            'retired_opcodes': {}, 'stalled_opcodes': {}, 'jmp_taken': {}, 'jmp_not_taken': {},
+            'wait_match': {}, 'wait_timeout': {}, 'alu_ops': {}, 'alu_z_hits': 0, 'alu_c_hits': 0,
+            'fifo_push': 0, 'fifo_pull': 0, 'fifo_full_seen': 0, 'fifo_empty_seen': 0,
+            'crc_subs': {}, 'txb_srcs': {}, 'rxb_dsts': {}, 'xlane_kinds': {}, 'sys_subs': {},
+            'max_stack_depth': 0, 'stk_ovf_hits': 0, 'stk_udf_hits': 0, 'ss_applied': 0, 'rep_holds': 0,
+        }
 
     def _osr_empty(self) -> int:
         th = 32 if self.cfg.pull_thresh == 0 else self.cfg.pull_thresh
@@ -319,6 +327,7 @@ class MetronomeLaneISS:
             self.primed = 1
             self.first_cyc = 1
         elif hold_phase:
+            self.cov['rep_holds'] += 1
             self.rep_cnt -= 1
             if self.rep_cnt == 0:
                 self.pc = self.saved_next_pc
@@ -332,9 +341,32 @@ class MetronomeLaneISS:
             if ss_do:
                 self.lane_out = lane_out_post_ss
 
+            if ss_do:
+                self.cov['ss_applied'] += 1
+            op_name = self.OP_REV.get(op, f'OP_{op}')
             if instr_stall:
+                self.cov['stalled_opcodes'][op_name] = self.cov['stalled_opcodes'].get(op_name, 0) + 1
                 self.first_cyc = 0
             else:
+                self.cov['retired_opcodes'][op_name] = self.cov['retired_opcodes'].get(op_name, 0) + 1
+                if op == self.OP['JMP']:
+                    bk = 'jmp_taken' if jmp_taken else 'jmp_not_taken'
+                    self.cov[bk][str(jmp_cond)] = self.cov[bk].get(str(jmp_cond), 0) + 1
+                elif op == self.OP['WAIT']:
+                    wk = 'wait_timeout' if wait_timed_out else 'wait_match'
+                    self.cov[wk][str(wait_src)] = self.cov[wk].get(str(wait_src), 0) + 1
+                elif op == self.OP['ALU']:
+                    self.cov['alu_ops'][str(alu_op)] = self.cov['alu_ops'].get(str(alu_op), 0) + 1
+                elif op == self.OP['CRC']:
+                    self.cov['crc_subs'][str(sub3)] = self.cov['crc_subs'].get(str(sub3), 0) + 1
+                elif op == self.OP['TXB']:
+                    self.cov['txb_srcs'][str(sub3)] = self.cov['txb_srcs'].get(str(sub3), 0) + 1
+                elif op == self.OP['RXB']:
+                    self.cov['rxb_dsts'][str(sub3)] = self.cov['rxb_dsts'].get(str(sub3), 0) + 1
+                elif op == self.OP['XLANE']:
+                    self.cov['xlane_kinds'][str(sub3)] = self.cov['xlane_kinds'].get(str(sub3), 0) + 1
+                elif op == self.OP['SYS']:
+                    self.cov['sys_subs'][str(sub3)] = self.cov['sys_subs'].get(str(sub3), 0) + 1
                 if rep != 0:
                     self.rep_cnt = rep
                     self.saved_next_pc = next_pc
@@ -469,6 +501,8 @@ class MetronomeLaneISS:
                     c = 0; r32 = 0
                 self.alu_z = int(r32 == 0)
                 self.alu_c = c
+                if self.alu_z: self.cov['alu_z_hits'] += 1
+                if self.alu_c: self.cov['alu_c_hits'] += 1
                 if alu_op != self.ALU_A["CMP"]:
                     if alu_dst: self.y = r32
                     else:       self.x = r32
@@ -484,12 +518,16 @@ class MetronomeLaneISS:
                     (sub3 == self.FIFO_K["PULL_BLK"] and len(self.tx_fifo) > 0) or
                     (sub3 == self.FIFO_K["PULL_IF_EMPTY"] and self._osr_empty())
                 )
+                if len(self.rx_fifo) >= 4: self.cov['fifo_full_seen'] += 1
+                if len(self.tx_fifo) == 0: self.cov['fifo_empty_seen'] += 1
                 if do_push:
+                    self.cov['fifo_push'] += 1
                     if len(self.rx_fifo) < 4:
                         self.rx_fifo.append(self.isr)
                     self.isr = 0
                     self.isr_cnt = 0
                 if do_pull:
+                    self.cov['fifo_pull'] += 1
                     if len(self.tx_fifo) > 0:
                         self.osr = self.tx_fifo.pop(0)
                     else:
@@ -513,14 +551,17 @@ class MetronomeLaneISS:
                 if self.ret_sp < 4:
                     self.ret_stk[self.ret_sp] = pc_plus_1
                     self.ret_sp += 1
+                    if self.ret_sp > self.cov['max_stack_depth']: self.cov['max_stack_depth'] = self.ret_sp
                 else:
                     self.stk_ovf = 1
+                    self.cov['stk_ovf_hits'] += 1
 
             elif op == self.OP["RET"]:
                 if self.ret_sp != 0:
                     self.ret_sp -= 1
                 else:
                     self.stk_udf = 1
+                    self.cov['stk_udf_hits'] += 1
 
             elif op == self.OP["SYS"]:
                 if sub3 == self.SYS_S["HALT"]:

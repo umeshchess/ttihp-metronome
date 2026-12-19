@@ -86,7 +86,7 @@
       "cell": "$flatten\\u_lane1.$ge$/home/umesh/ttihp-metronome/src/mtr_lane.v:159$621",
       "wire": "u_lane1.osr_empty",
       "cmd": "mutate -ctrl mutsel 8 6 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$ge$/home/umesh/ttihp-metronome/src/mtr_lane.v:159$621 -port Y -portbit 0 -wire u_lane1.osr_empty -wirebit 0 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:159.17-159.26 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:159.30-159.94",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 8,
@@ -96,7 +96,7 @@
       "cell": "$flatten\\u_lane1.$ternary$/home/umesh/ttihp-metronome/src/mtr_lane.v:456$864",
       "wire": "u_lane1.io_rot_r2",
       "cmd": "mutate -ctrl mutsel 8 8 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$ternary$/home/umesh/ttihp-metronome/src/mtr_lane.v:456$864 -port Y -portbit 23 -wire u_lane1.io_rot_r2 -wirebit 23 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:456.17-456.26 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:456.34-456.94",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 9,
@@ -126,7 +126,7 @@
       "cell": "$flatten\\u_btu1.$procmux$1833",
       "wire": "",
       "cmd": "mutate -ctrl mutsel 8 11 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_btu1.$procmux$1833 -port B -portbit 11 -src /home/umesh/ttihp-metronome/src/mtr_btu.v:430.21-430.33 -src /home/umesh/ttihp-metronome/src/mtr_btu.v:430.17-437.20",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 13,
@@ -136,7 +136,7 @@
       "cell": "$procmux$4820_CMP0",
       "wire": "",
       "cmd": "mutate -ctrl mutsel 8 13 -mode const0 -module tt_um_umeshchess_metronome -cell $procmux$4820_CMP0 -port A -portbit 3 -src /home/umesh/ttihp-metronome/src/project.v:660.101-660.101 -src /home/umesh/ttihp-metronome/src/project.v:650.17-699.24",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 16,
@@ -146,7 +146,7 @@
       "cell": "$procdff$5728",
       "wire": "cycle_cnt",
       "cmd": "mutate -ctrl mutsel 8 16 -mode cnot1 -module tt_um_umeshchess_metronome -cell $procdff$5728 -port Q -portbit 4 -ctrlbit 30 -wire cycle_cnt -wirebit 4 -src /home/umesh/ttihp-metronome/src/project.v:36.17-36.26 -src /home/umesh/ttihp-metronome/src/project.v:533.5-702.8",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 18,
@@ -156,7 +156,7 @@
       "cell": "$memory\\u_lane0.u_tx_fifo.mem[1]$6873",
       "wire": "u_lane0.u_tx_fifo.mem[1]",
       "cmd": "mutate -ctrl mutsel 8 18 -mode const0 -module tt_um_umeshchess_metronome -cell $memory\\u_lane0.u_tx_fifo.mem[1]$6873 -port Q -portbit 7 -wire u_lane0.u_tx_fifo.mem[1] -wirebit 7",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 21,
@@ -166,7 +166,7 @@
       "cell": "$flatten\\u_lane1.$procmux$2477",
       "wire": "",
       "cmd": "mutate -ctrl mutsel 8 21 -mode inv -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$procmux$2477 -port Y -portbit 2 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:655.26-655.36 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:655.22-797.16",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 22,
@@ -186,7 +186,7 @@
       "cell": "$procmux$4567",
       "wire": "",
       "cmd": "mutate -ctrl mutsel 8 23 -mode cnot1 -module tt_um_umeshchess_metronome -cell $procmux$4567 -port Y -portbit 6 -ctrlbit 3 -src /home/umesh/ttihp-metronome/src/project.v:608.24-608.24 -src /home/umesh/ttihp-metronome/src/project.v:589.17-641.24",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 24,
@@ -196,7 +196,7 @@
       "cell": "$flatten\\u_lane1.$procmux$2448",
       "wire": "",
       "cmd": "mutate -ctrl mutsel 8 24 -mode cnot1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$procmux$2448 -port B -portbit 7 -ctrlbit 2 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:767.28-767.28 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:679.17-796.24",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 30,
@@ -226,7 +226,7 @@
       "cell": "$procmux$5122",
       "wire": "",
       "cmd": "mutate -ctrl mutsel 8 32 -mode const1 -module tt_um_umeshchess_metronome -cell $procmux$5122 -port B -portbit 7 -src /home/umesh/ttihp-metronome/src/project.v:534.13-534.19 -src /home/umesh/ttihp-metronome/src/project.v:534.9-701.12",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 34,
@@ -256,7 +256,7 @@
       "cell": "$flatten\\u_btu1.$procmux$2281",
       "wire": "u_btu1.tick_frac_sum",
       "cmd": "mutate -ctrl mutsel 8 39 -mode const0 -module tt_um_umeshchess_metronome -cell $flatten\\u_btu1.$procmux$2281 -port B -portbit 0 -wire u_btu1.tick_frac_sum -wirebit 0 -src /home/umesh/ttihp-metronome/src/mtr_btu.v:71.16-71.29 -src /home/umesh/ttihp-metronome/src/mtr_btu.v:78.22-78.39 -src /home/umesh/ttihp-metronome/src/mtr_btu.v:78.18-85.12",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 41,
@@ -266,7 +266,7 @@
       "cell": "$flatten\\u_lane1.$and$/home/umesh/ttihp-metronome/src/mtr_lane.v:468$874",
       "wire": "u_lane1.out_val",
       "cmd": "mutate -ctrl mutsel 8 41 -mode cnot1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$and$/home/umesh/ttihp-metronome/src/mtr_lane.v:468$874 -port Y -portbit 26 -ctrlbit 24 -wire u_lane1.out_val -wirebit 26 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:468.17-468.24 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:468.27-468.79",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 42,
@@ -276,7 +276,7 @@
       "cell": "$flatten\\u_host.$procmux$4330",
       "wire": "",
       "cmd": "mutate -ctrl mutsel 8 42 -mode inv -module tt_um_umeshchess_metronome -cell $flatten\\u_host.$procmux$4330 -port B -portbit 23 -src /home/umesh/ttihp-metronome/src/mtr_host_spi.v:76.13-76.19 -src /home/umesh/ttihp-metronome/src/mtr_host_spi.v:76.9-181.12",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 43,
@@ -286,7 +286,7 @@
       "cell": "$memory\\u_lane0.u_rx_fifo.mem[3]$7422",
       "wire": "u_lane0.u_rx_fifo.mem[3]",
       "cmd": "mutate -ctrl mutsel 8 43 -mode cnot1 -module tt_um_umeshchess_metronome -cell $memory\\u_lane0.u_rx_fifo.mem[3]$7422 -port Q -portbit 23 -ctrlbit 7 -wire u_lane0.u_rx_fifo.mem[3] -wirebit 23",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 47,
@@ -306,7 +306,7 @@
       "cell": "$flatten\\u_pinfab.$ternary$/home/umesh/ttihp-metronome/src/mtr_pinfab.v:136$448",
       "wire": "",
       "cmd": "mutate -ctrl mutsel 8 50 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_pinfab.$ternary$/home/umesh/ttihp-metronome/src/mtr_pinfab.v:136$448 -port B -portbit 0 -src /home/umesh/ttihp-metronome/src/mtr_pinfab.v:136.27-136.57",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 53,
@@ -316,7 +316,7 @@
       "cell": "$flatten\\u_lane0.$and$/home/umesh/ttihp-metronome/src/mtr_lane.v:567$978",
       "wire": "",
       "cmd": "mutate -ctrl mutsel 8 53 -mode cnot0 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$and$/home/umesh/ttihp-metronome/src/mtr_lane.v:567$978 -port A -portbit 9 -ctrlbit 3 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:567.46-567.65",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 54,
@@ -326,7 +326,7 @@
       "cell": "$flatten\\u_lane1.$procmux$2394_CMP0",
       "wire": "",
       "cmd": "mutate -ctrl mutsel 8 54 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$procmux$2394_CMP0 -port B -portbit 0 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:773.65-773.65 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:771.33-776.40",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 58,
@@ -336,7 +336,7 @@
       "cell": "$flatten\\u_lane0.$logic_and$/home/umesh/ttihp-metronome/src/mtr_lane.v:389$753",
       "wire": "u_lane0.imm_add_z",
       "cmd": "mutate -ctrl mutsel 8 58 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$logic_and$/home/umesh/ttihp-metronome/src/mtr_lane.v:389$753 -port Y -portbit 0 -wire u_lane0.imm_add_z -wirebit 0 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:389.17-389.26 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:389.30-391.75",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 60,
@@ -356,7 +356,7 @@
       "cell": "$procmux$4828_CMP0",
       "wire": "",
       "cmd": "mutate -ctrl mutsel 8 61 -mode const1 -module tt_um_umeshchess_metronome -cell $procmux$4828_CMP0 -port A -portbit 2 -src /home/umesh/ttihp-metronome/src/project.v:651.60-651.60 -src /home/umesh/ttihp-metronome/src/project.v:650.17-699.24",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 62,
@@ -366,7 +366,7 @@
       "cell": "$flatten\\u_pinfab.$not$/home/umesh/ttihp-metronome/src/mtr_pinfab.v:106$289",
       "wire": "",
       "cmd": "mutate -ctrl mutsel 8 62 -mode inv -module tt_um_umeshchess_metronome -cell $flatten\\u_pinfab.$not$/home/umesh/ttihp-metronome/src/mtr_pinfab.v:106$289 -port A -portbit 0 -src /home/umesh/ttihp-metronome/src/mtr_pinfab.v:106.66-106.76",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 63,
@@ -376,7 +376,7 @@
       "cell": "$flatten\\u_lane1.$procmux$3133",
       "wire": "u_lane1.out_pin_mask_shf",
       "cmd": "mutate -ctrl mutsel 8 63 -mode inv -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$procmux$3133 -port Y -portbit 0 -wire u_lane1.out_pin_mask_shf -wirebit 0 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:587.17-587.33 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:591.17-591.49 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:591.13-594.46",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 66,
@@ -386,7 +386,7 @@
       "cell": "$flatten\\u_btu0.$ternary$/home/umesh/ttihp-metronome/src/mtr_btu.v:292$1432",
       "wire": "u_btu0.rx_nrz_ph",
       "cmd": "mutate -ctrl mutsel 8 66 -mode cnot0 -module tt_um_umeshchess_metronome -cell $flatten\\u_btu0.$ternary$/home/umesh/ttihp-metronome/src/mtr_btu.v:292$1432 -port Y -portbit 3 -ctrlbit 13 -wire u_btu0.rx_nrz_ph -wirebit 3 -src /home/umesh/ttihp-metronome/src/mtr_btu.v:292.17-292.26 -src /home/umesh/ttihp-metronome/src/mtr_btu.v:292.30-292.76",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 67,
@@ -396,7 +396,7 @@
       "cell": "$flatten\\u_lane0.$ternary$/home/umesh/ttihp-metronome/src/mtr_lane.v:583$992",
       "wire": "u_lane0.out_rl2",
       "cmd": "mutate -ctrl mutsel 8 67 -mode const0 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$ternary$/home/umesh/ttihp-metronome/src/mtr_lane.v:583$992 -port Y -portbit 18 -wire u_lane0.out_rl2 -wirebit 18 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:583.17-583.24 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:583.27-583.81",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 68,
@@ -416,7 +416,7 @@
       "cell": "$flatten\\u_lane0.$procmux$2446",
       "wire": "",
       "cmd": "mutate -ctrl mutsel 8 70 -mode cnot0 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$procmux$2446 -port Y -portbit 3 -ctrlbit 7 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:770.33-770.46 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:770.29-780.32",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 73,
@@ -426,7 +426,7 @@
       "cell": "$flatten\\u_host.$procmux$4336",
       "wire": "",
       "cmd": "mutate -ctrl mutsel 8 73 -mode inv -module tt_um_umeshchess_metronome -cell $flatten\\u_host.$procmux$4336 -port A -portbit 1 -src /home/umesh/ttihp-metronome/src/mtr_host_spi.v:167.25-167.40 -src /home/umesh/ttihp-metronome/src/mtr_host_spi.v:167.21-178.24",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 78,
@@ -446,7 +446,7 @@
       "cell": "$procdff$5717",
       "wire": "cfg_od_en",
       "cmd": "mutate -ctrl mutsel 8 79 -mode const1 -module tt_um_umeshchess_metronome -cell $procdff$5717 -port Q -portbit 6 -wire cfg_od_en -wirebit 6 -src /home/umesh/ttihp-metronome/src/project.v:25.17-25.26 -src /home/umesh/ttihp-metronome/src/project.v:533.5-702.8",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 80,
@@ -466,7 +466,7 @@
       "cell": "$flatten\\u_lane1.$ternary$/home/umesh/ttihp-metronome/src/mtr_lane.v:576$986",
       "wire": "u_lane1.osr_pb3",
       "cmd": "mutate -ctrl mutsel 8 84 -mode cnot1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$ternary$/home/umesh/ttihp-metronome/src/mtr_lane.v:576$986 -port Y -portbit 18 -ctrlbit 19 -wire u_lane1.osr_pb3 -wirebit 18 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:576.17-576.24 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:576.27-576.86",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 85,
@@ -476,7 +476,7 @@
       "cell": "$or$/home/umesh/ttihp-metronome/src/project.v:106$30",
       "wire": "btu1_vec",
       "cmd": "mutate -ctrl mutsel 8 85 -mode const1 -module tt_um_umeshchess_metronome -cell $or$/home/umesh/ttihp-metronome/src/project.v:106$30 -port B -portbit 11 -wire btu1_vec -wirebit 11 -src /home/umesh/ttihp-metronome/src/project.v:105.17-105.25 -src /home/umesh/ttihp-metronome/src/project.v:106.45-106.77",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 89,
@@ -486,7 +486,7 @@
       "cell": "$flatten\\u_tape.$logic_and$/home/umesh/ttihp-metronome/src/mtr_tape.v:57$1520",
       "wire": "",
       "cmd": "mutate -ctrl mutsel 8 89 -mode const0 -module tt_um_umeshchess_metronome -cell $flatten\\u_tape.$logic_and$/home/umesh/ttihp-metronome/src/mtr_tape.v:57$1520 -port A -portbit 0 -src /home/umesh/ttihp-metronome/src/mtr_tape.v:57.83-57.105",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 91,
@@ -496,7 +496,7 @@
       "cell": "$flatten\\u_lane1.$procmux$2544",
       "wire": "",
       "cmd": "mutate -ctrl mutsel 8 91 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$procmux$2544 -port A -portbit 0 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:685.28-685.28 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:679.17-796.24",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 94,
@@ -506,7 +506,7 @@
       "cell": "$flatten\\u_lane1.$ge$/home/umesh/ttihp-metronome/src/mtr_lane.v:220$1256",
       "wire": "",
       "cmd": "mutate -ctrl mutsel 8 94 -mode inv -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$ge$/home/umesh/ttihp-metronome/src/mtr_lane.v:220$1256 -port A -portbit 0 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:220.34-220.53",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 95,
@@ -516,7 +516,7 @@
       "cell": "$flatten\\u_lane0.$procmux$2791",
       "wire": "",
       "cmd": "mutate -ctrl mutsel 8 95 -mode inv -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$procmux$2791 -port A -portbit 21 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:652.17-652.24 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:652.13-797.16",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 97,
@@ -536,7 +536,7 @@
       "cell": "$flatten\\u_pinfab.$and$/home/umesh/ttihp-metronome/src/mtr_pinfab.v:64$174",
       "wire": "",
       "cmd": "mutate -ctrl mutsel 8 98 -mode cnot0 -module tt_um_umeshchess_metronome -cell $flatten\\u_pinfab.$and$/home/umesh/ttihp-metronome/src/mtr_pinfab.v:64$174 -port A -portbit 1 -ctrlbit 11 -src /home/umesh/ttihp-metronome/src/mtr_pinfab.v:64.43-64.56",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 99,
@@ -546,7 +546,7 @@
       "cell": "$flatten\\u_lane1.$lt$/home/umesh/ttihp-metronome/src/mtr_lane.v:220$1185",
       "wire": "",
       "cmd": "mutate -ctrl mutsel 8 99 -mode inv -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$lt$/home/umesh/ttihp-metronome/src/mtr_lane.v:220$1185 -port B -portbit 3 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:220.59-220.70",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 103,
@@ -556,7 +556,7 @@
       "cell": "$flatten\\u_pinfab.$procmux$3361",
       "wire": "u_pinfab.next_out",
       "cmd": "mutate -ctrl mutsel 8 103 -mode const0 -module tt_um_umeshchess_metronome -cell $flatten\\u_pinfab.$procmux$3361 -port B -portbit 6 -wire u_pinfab.next_out -wirebit 6 -src /home/umesh/ttihp-metronome/src/mtr_pinfab.v:89.16-89.24 -src /home/umesh/ttihp-metronome/src/mtr_pinfab.v:142.13-142.19 -src /home/umesh/ttihp-metronome/src/mtr_pinfab.v:142.9-150.12",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 105,
@@ -566,7 +566,7 @@
       "cell": "$flatten\\u_btu0.$procdff$5639",
       "wire": "u_btu0.tx_nrzi",
       "cmd": "mutate -ctrl mutsel 8 105 -mode inv -module tt_um_umeshchess_metronome -cell $flatten\\u_btu0.$procdff$5639 -port Q -portbit 0 -wire u_btu0.tx_nrzi -wirebit 0 -src /home/umesh/ttihp-metronome/src/mtr_btu.v:94.16-94.23 -src /home/umesh/ttihp-metronome/src/mtr_btu.v:157.5-269.8",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 106,
@@ -596,7 +596,7 @@
       "cell": "$flatten\\u_lane0.$procmux$2799",
       "wire": "",
       "cmd": "mutate -ctrl mutsel 8 111 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$procmux$2799 -port A -portbit 14 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:606.13-606.19 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:606.9-798.12",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 113,
@@ -606,7 +606,7 @@
       "cell": "$ternary$/home/umesh/ttihp-metronome/src/project.v:495$87",
       "wire": "",
       "cmd": "mutate -ctrl mutsel 8 113 -mode const1 -module tt_um_umeshchess_metronome -cell $ternary$/home/umesh/ttihp-metronome/src/project.v:495$87 -port S -portbit 0 -src /home/umesh/ttihp-metronome/src/project.v:495.27-495.71",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 121,
@@ -636,7 +636,7 @@
       "cell": "$procdff$5719",
       "wire": "cfg_owner_l1",
       "cmd": "mutate -ctrl mutsel 8 125 -mode const0 -module tt_um_umeshchess_metronome -cell $procdff$5719 -port Q -portbit 13 -wire cfg_owner_l1 -wirebit 13 -src /home/umesh/ttihp-metronome/src/project.v:27.17-27.29 -src /home/umesh/ttihp-metronome/src/project.v:533.5-702.8",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 128,
@@ -646,7 +646,7 @@
       "cell": "$flatten\\u_btu1.$ternary$/home/umesh/ttihp-metronome/src/mtr_btu.v:127$1376",
       "wire": "",
       "cmd": "mutate -ctrl mutsel 8 128 -mode const0 -module tt_um_umeshchess_metronome -cell $flatten\\u_btu1.$ternary$/home/umesh/ttihp-metronome/src/mtr_btu.v:127$1376 -port S -portbit 0 -src /home/umesh/ttihp-metronome/src/mtr_btu.v:127.28-127.73",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 129,
@@ -696,7 +696,7 @@
       "cell": "$flatten\\u_btu0.$add$/home/umesh/ttihp-metronome/src/mtr_btu.v:294$1434",
       "wire": "u_btu0.rx_eff_per",
       "cmd": "mutate -ctrl mutsel 8 140 -mode const0 -module tt_um_umeshchess_metronome -cell $flatten\\u_btu0.$add$/home/umesh/ttihp-metronome/src/mtr_btu.v:294$1434 -port Y -portbit 15 -wire u_btu0.rx_eff_per -wirebit 15 -src /home/umesh/ttihp-metronome/src/mtr_btu.v:294.17-294.27 -src /home/umesh/ttihp-metronome/src/mtr_btu.v:294.30-294.63",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 142,
@@ -706,7 +706,7 @@
       "cell": "$flatten\\u_btu0.$procdff$5624",
       "wire": "u_btu0.rx_frac_acc",
       "cmd": "mutate -ctrl mutsel 8 142 -mode inv -module tt_um_umeshchess_metronome -cell $flatten\\u_btu0.$procdff$5624 -port Q -portbit 6 -wire u_btu0.rx_frac_acc -wirebit 6 -src /home/umesh/ttihp-metronome/src/mtr_btu.v:277.16-277.27 -src /home/umesh/ttihp-metronome/src/mtr_btu.v:327.5-440.8",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 144,
@@ -726,7 +726,7 @@
       "cell": "$flatten\\u_lane1.$procdff$5673",
       "wire": "l1_dbg_flags",
       "cmd": "mutate -ctrl mutsel 8 147 -mode cnot1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$procdff$5673 -port Q -portbit 4 -ctrlbit 5 -wire l1_dbg_flags -wirebit 4 -src /home/umesh/ttihp-metronome/src/project.v:150.31-150.43 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:605.5-799.8",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 148,
@@ -736,7 +736,7 @@
       "cell": "$ternary$/home/umesh/ttihp-metronome/src/project.v:98$11",
       "wire": "",
       "cmd": "mutate -ctrl mutsel 8 148 -mode inv -module tt_um_umeshchess_metronome -cell $ternary$/home/umesh/ttihp-metronome/src/project.v:98$11 -port A -portbit 9 -src /home/umesh/ttihp-metronome/src/project.v:98.32-98.62",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 149,
@@ -746,7 +746,7 @@
       "cell": "$flatten\\u_lane0.$sub$/home/umesh/ttihp-metronome/src/mtr_lane.v:361$725",
       "wire": "",
       "cmd": "mutate -ctrl mutsel 8 149 -mode inv -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$sub$/home/umesh/ttihp-metronome/src/mtr_lane.v:361$725 -port B -portbit 16 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:361.30-361.58",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 150,
@@ -756,7 +756,7 @@
       "cell": "$flatten\\u_crc1.$xor$/home/umesh/ttihp-metronome/src/mtr_crc.v:52$1322",
       "wire": "l1_crc_val",
       "cmd": "mutate -ctrl mutsel 8 150 -mode cnot1 -module tt_um_umeshchess_metronome -cell $flatten\\u_crc1.$xor$/home/umesh/ttihp-metronome/src/mtr_crc.v:52$1322 -port Y -portbit 12 -ctrlbit 15 -wire l1_crc_val -wirebit 12 -src /home/umesh/ttihp-metronome/src/project.v:306.31-306.41 -src /home/umesh/ttihp-metronome/src/mtr_crc.v:52.27-52.45",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 151,
@@ -786,7 +786,7 @@
       "cell": "$procdff$5728",
       "wire": "cycle_cnt",
       "cmd": "mutate -ctrl mutsel 8 156 -mode inv -module tt_um_umeshchess_metronome -cell $procdff$5728 -port Q -portbit 25 -wire cycle_cnt -wirebit 25 -src /home/umesh/ttihp-metronome/src/project.v:36.17-36.26 -src /home/umesh/ttihp-metronome/src/project.v:533.5-702.8",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 157,
@@ -796,7 +796,7 @@
       "cell": "$flatten\\u_lane1.$and$/home/umesh/ttihp-metronome/src/mtr_lane.v:573$984",
       "wire": "u_lane1.mov_shf14",
       "cmd": "mutate -ctrl mutsel 8 157 -mode cnot1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$and$/home/umesh/ttihp-metronome/src/mtr_lane.v:573$984 -port Y -portbit 12 -ctrlbit 5 -wire u_lane1.mov_shf14 -wirebit 12 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:573.17-573.26 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:573.30-573.74",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 161,
@@ -806,7 +806,7 @@
       "cell": "$or$/home/umesh/ttihp-metronome/src/project.v:105$27",
       "wire": "btu1_vec",
       "cmd": "mutate -ctrl mutsel 8 161 -mode inv -module tt_um_umeshchess_metronome -cell $or$/home/umesh/ttihp-metronome/src/project.v:105$27 -port Y -portbit 13 -wire btu1_vec -wirebit 13 -src /home/umesh/ttihp-metronome/src/project.v:105.17-105.25 -src /home/umesh/ttihp-metronome/src/project.v:105.31-105.98",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 162,
@@ -816,7 +816,7 @@
       "cell": "$flatten\\u_lane1.$logic_or$/home/umesh/ttihp-metronome/src/mtr_lane.v:563$972",
       "wire": "",
       "cmd": "mutate -ctrl mutsel 8 162 -mode const0 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$logic_or$/home/umesh/ttihp-metronome/src/mtr_lane.v:563$972 -port A -portbit 0 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:563.79-563.99",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 163,
@@ -836,7 +836,7 @@
       "cell": "$flatten\\u_btu1.$add$/home/umesh/ttihp-metronome/src/mtr_btu.v:71$1355",
       "wire": "",
       "cmd": "mutate -ctrl mutsel 8 164 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_btu1.$add$/home/umesh/ttihp-metronome/src/mtr_btu.v:71$1355 -port A -portbit 8 -src /home/umesh/ttihp-metronome/src/mtr_btu.v:71.32-71.68",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 165,
@@ -846,7 +846,7 @@
       "cell": "$ternary$/home/umesh/ttihp-metronome/src/project.v:484$70",
       "wire": "s0_ren",
       "cmd": "mutate -ctrl mutsel 8 165 -mode const1 -module tt_um_umeshchess_metronome -cell $ternary$/home/umesh/ttihp-metronome/src/project.v:484$70 -port Y -portbit 0 -wire s0_ren -wirebit 0 -src /home/umesh/ttihp-metronome/src/project.v:484.17-484.23 -src /home/umesh/ttihp-metronome/src/project.v:484.27-484.77",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 170,
@@ -856,7 +856,7 @@
       "cell": "$flatten\\u_lane1.$ternary$/home/umesh/ttihp-metronome/src/mtr_lane.v:577$987",
       "wire": "u_lane1.osr_pb2",
       "cmd": "mutate -ctrl mutsel 8 170 -mode cnot1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$ternary$/home/umesh/ttihp-metronome/src/mtr_lane.v:577$987 -port Y -portbit 15 -ctrlbit 11 -wire u_lane1.osr_pb2 -wirebit 15 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:577.17-577.24 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:577.27-577.86",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 171,
@@ -866,7 +866,7 @@
       "cell": "$flatten\\u_lane0.$ternary$/home/umesh/ttihp-metronome/src/mtr_lane.v:567$980",
       "wire": "u_lane0.lane_out_post_ss",
       "cmd": "mutate -ctrl mutsel 8 171 -mode inv -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$ternary$/home/umesh/ttihp-metronome/src/mtr_lane.v:567$980 -port Y -portbit 11 -wire u_lane0.lane_out_post_ss -wirebit 11 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:567.17-567.33 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:567.36-567.87",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 172,
@@ -876,7 +876,7 @@
       "cell": "$flatten\\u_pinfab.$eq$/home/umesh/ttihp-metronome/src/mtr_pinfab.v:100$449",
       "wire": "",
       "cmd": "mutate -ctrl mutsel 8 172 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_pinfab.$eq$/home/umesh/ttihp-metronome/src/mtr_pinfab.v:100$449 -port A -portbit 2 -src /home/umesh/ttihp-metronome/src/mtr_pinfab.v:100.35-100.59",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 173,
@@ -886,7 +886,7 @@
       "cell": "$flatten\\u_pinfab.$procmux$3973",
       "wire": "",
       "cmd": "mutate -ctrl mutsel 8 173 -mode inv -module tt_um_umeshchess_metronome -cell $flatten\\u_pinfab.$procmux$3973 -port A -portbit 0 -src /home/umesh/ttihp-metronome/src/mtr_pinfab.v:117.21-117.32 -src /home/umesh/ttihp-metronome/src/mtr_pinfab.v:117.17-132.20",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 174,
@@ -926,7 +926,7 @@
       "cell": "$flatten\\u_lane0.$ternary$/home/umesh/ttihp-metronome/src/mtr_lane.v:578$988",
       "wire": "",
       "cmd": "mutate -ctrl mutsel 8 181 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$ternary$/home/umesh/ttihp-metronome/src/mtr_lane.v:578$988 -port B -portbit 12 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:578.27-578.86",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 182,
@@ -946,7 +946,7 @@
       "cell": "$flatten\\u_host.$procmux$4510",
       "wire": "",
       "cmd": "mutate -ctrl mutsel 8 183 -mode cnot0 -module tt_um_umeshchess_metronome -cell $flatten\\u_host.$procmux$4510 -port B -portbit 19 -ctrlbit 8 -src /home/umesh/ttihp-metronome/src/mtr_host_spi.v:99.17-99.27 -src /home/umesh/ttihp-metronome/src/mtr_host_spi.v:99.13-180.16",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 186,
@@ -966,7 +966,7 @@
       "cell": "$flatten\\u_lane0.$logic_and$/home/umesh/ttihp-metronome/src/mtr_lane.v:220$1201",
       "wire": "u_lane0.set_mask14",
       "cmd": "mutate -ctrl mutsel 8 189 -mode const0 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$logic_and$/home/umesh/ttihp-metronome/src/mtr_lane.v:220$1201 -port Y -portbit 0 -wire u_lane0.set_mask14 -wirebit 5 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:570.17-570.27 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:220.33-220.71",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 191,
@@ -976,7 +976,7 @@
       "cell": "$flatten\\u_lane0.$procdff$5676",
       "wire": "",
       "cmd": "mutate -ctrl mutsel 8 191 -mode inv -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$procdff$5676 -port D -portbit 0 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:605.5-799.8",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 197,
@@ -996,7 +996,7 @@
       "cell": "$procmux$4605",
       "wire": "",
       "cmd": "mutate -ctrl mutsel 8 198 -mode const1 -module tt_um_umeshchess_metronome -cell $procmux$4605 -port A -portbit 0 -src /home/umesh/ttihp-metronome/src/project.v:584.17-584.27 -src /home/umesh/ttihp-metronome/src/project.v:584.13-584.59",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     },
     {
       "id": 199,
@@ -1006,15 +1006,15 @@
       "cell": "$flatten\\u_tape.$procdff$5615",
       "wire": "u_tape.prev_pins",
       "cmd": "mutate -ctrl mutsel 8 199 -mode cnot0 -module tt_um_umeshchess_metronome -cell $flatten\\u_tape.$procdff$5615 -port Q -portbit 13 -ctrlbit 2 -wire u_tape.prev_pins -wirebit 13 -src /home/umesh/ttihp-metronome/src/mtr_tape.v:36.16-36.25 -src /home/umesh/ttihp-metronome/src/mtr_tape.v:63.5-102.8",
-      "triage": "non_equivalent_test_gap"
+      "triage": "unproven"
     }
   ],
   "triage_summary": {
     "method": "yosys equiv_make + equiv_simple -undef + equiv_induct -seq 3 + equiv_status -assert (120s timeout)",
     "proven_equivalent": 33,
-    "non_equivalent_test_gap": 62,
+    "unproven": 62,
     "timeout_inconclusive": 0,
-    "effective_score_excl_equiv_pct": 62.9,
+    "lower_bound_score_excl_equiv_pct": 62.9,
     "proven_equivalent_by_file": {
       "mtr_crc.v": 1,
       "mtr_decode.v": 1,
@@ -1022,7 +1022,7 @@
       "project.v": 4,
       "unknown": 1
     },
-    "non_equivalent_test_gap_by_file": {
+    "unproven_by_file": {
       "mtr_btu.v": 8,
       "mtr_host_spi.v": 3,
       "mtr_lane.v": 25,

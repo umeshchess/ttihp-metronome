@@ -5,23 +5,37 @@
 **Deterministic 2-Lane Microcoded Protocol Emulator, Inline Hardware Fault Injector & 60 MHz Logic Analyzer ASIC**  
 *Target: Tiny Tapeout IHP 130 nm CMOS5L (`ihp-sg13cmos5l`, 8×4 tiles) · Top Module: `tt_um_umeshchess_metronome`*
 
+- [**Flagship Demo: 53-Bit CAN 2.0A Hardware Fault-Injection Sweep (`docs/FLAGSHIP_FI_SWEEP.md`)**](docs/FLAGSHIP_FI_SWEEP.md)
+- [**Complete 16-Opcode ISA & CSR Reference (`docs/ISA_REFERENCE.md`)**](docs/ISA_REFERENCE.md) *(auto-generated from [`spec/isa.yaml`](spec/isa.yaml))*
 - [Architecture, PIO/PRU Comparison & ISA Limits (`docs/ARCHITECTURE.md`)](docs/ARCHITECTURE.md)
-- [Verification, Formal Proofs & Mutation Triage (`docs/VERIFICATION.md`)](docs/VERIFICATION.md)
-- [Programming Guide: New Protocol in 15 Lines (`docs/PROGRAMMING_GUIDE.md`)](docs/PROGRAMMING_GUIDE.md)
-- [AI Tooling Disclosure (`docs/AI_USE.md`)](docs/AI_USE.md) · [Datasheet (`docs/info.md`)](docs/info.md) · [ISA Spec (`spec/isa.yaml`)](spec/isa.yaml) · [Blind Pool (`docs/blind_protocols.txt`)](docs/blind_protocols.txt) · [RP2350 Driver (`host/metronome_rp2350.py`)](host/metronome_rp2350.py)
-
-![METRONOME-FI Top-Level Architecture](docs/img/architecture.svg)
+- [Verification, Formal Proofs, 1.5M-Cycle Fuzz & Two-Seed Mutation Audit (`docs/VERIFICATION.md`)](docs/VERIFICATION.md)
+- [Programming Guide: New Protocol in 15 Lines (`docs/PROGRAMMING_GUIDE.md`)](docs/PROGRAMMING_GUIDE.md) · [AI Disclosure (`docs/AI_USE.md`)](docs/AI_USE.md) · [Datasheet (`docs/info.md`)](docs/info.md)
 
 ---
 
-## Overview
+## What Only METRONOME-FI Does: Closed-Loop Hardware Fault-Injection Sweep
 
-**METRONOME-FI** is a reprogrammable, cycle-exact protocol emulator built around two lockstep 32-bit microcoded execution lanes backed by **three hardened 512×32 IHP SRAM macros** (6 KB on-chip SRAM total):
+Most protocol emulators only generate clean waveforms. **METRONOME-FI** combines two lockstep microcoded lanes, per-lane hardwired bit-timing/stuffing/CRC engines, an **inline cycle-exact hardware fault injector** (`mtr_pinfab`), and a **dedicated 60 MHz logic analyzer SRAM** (`TAPE`) in one chip—so a single ASIC can transmit a live protocol frame, flip every physical wire bit in turn, measure the target receiver's real hardware error-detection response, and capture the faulted waveform on-chip for external decoding.
 
-- **Lane 0 & Lane 1 (`u_sram_l0`, `u_sram_l1`):** Independent 512×32-bit instruction memories fetching 1 instruction/cycle with zero pipeline hazards, 16-bit countdown timers, 4-deep hardware `CALL`/`RET` stacks, side-set pin control, and CSR-relocatable pin bases so the same compiled binary runs on any pin group.
-- **Hardwired Bit-Timing & CRC Coprocessors (`mtr_btu`, `mtr_crc`):** Per-lane Bresenham fractional baud-rate DPLL, NRZ/NRZI/Manchester line coding, USB/CAN bit-stuffing & unstuffing, and a programmable 1–32-bit reflected/non-reflected CRC engine (verified on IEEE CRC-32, USB CRC-16, CAN CRC-15, and USB CRC-5).
-- **Zero-Contention Pin Fabric + Inline Fault Injector (`mtr_pinfab`):** Formally proven open-drain contention freedom (`!(uio_oe[k] && uio_out[k])`), registered output boundaries, 2-FF input synchronizers with optional 3-tap majority glitch filtering, inline pin bridging, and a cycle-exact fault injector (bit-flip, stuck-0, stuck-1) triggerable mid-bit via `SYS FAULT` or host CSR.
-- **TAPE 60 MHz Logic Analyzer (`u_sram_tape`, `mtr_tape`):** Dedicated third 512×32 SRAM capturing run-length-encoded (`{delta[12:0], pins[18:0]}`) pin transitions at full 60 MHz with immediate/pattern/fault/`TRACE_MARK` triggers and `tools/tape_to_vcd.py` export to GTKWave and `sigrok-cli`.
+![METRONOME-FI Flagship CAN 2.0A Single-Bit Fault-Injection Sweep](docs/img/fi_sweep.svg)
+
+**Flagship Result (`python3 tools/run_fi_sweep.py`, [`docs/FLAGSHIP_FI_SWEEP.md`](docs/FLAGSHIP_FI_SWEEP.md)):**
+- Swept a 54-cycle (900 ns) inline hardware bit-flip across all **53 physical wire bits** of a 1.00 Mbps CAN 2.0A frame (`ID=0x123`, `DLC=2`, `DATA=0xA500`, `CRC-15=0x2DA2`, including **2 dynamic hardware stuff bits**) while Lane 1 ran unmodified `firmware/can_rx.hex`.
+- **52 / 52 (100.0%)** of CRC/stuff-protected bits were caught by Lane 1 hardware: **45** by CRC-15 alone, **6** by both bit-stuffing and CRC-15, and **1** (`bit 17`, a hardware stuff bit) caught **exclusively by `btu_rxerr`** while `crc_ok` stayed `1`—experimentally demonstrating why ISO 11898 requires both mechanisms. Bit `52` (the unprotected CRC delimiter) passed `crc_ok=1, btu_rxerr=0` as expected.
+- All **54** runs (baseline + 53 faults) were captured in **TAPE 60 MHz SRAM** and independently decoded with upstream **`sigrok-cli -P can`** (48 `CORRUPT_FRAME`, 4 `PROTO_ERR`, 1 unprotected delimiter, plus 1 clean baseline).
+
+---
+
+## Architecture Overview
+
+![METRONOME-FI Top-Level Architecture](docs/img/architecture.svg)
+
+**METRONOME-FI** pairs two 32-bit microcoded execution lanes with **three hardened 512×32 IHP SRAM macros** (6 KB on-chip SRAM):
+
+- **Lane 0 & Lane 1 (`u_sram_l0`, `u_sram_l1`):** Independent 512×32-bit instruction memories fetching 1 instruction/cycle with zero pipeline hazards, 16-bit countdown timers, 4-deep hardware `CALL`/`RET` stacks, side-set pin control, and CSR-relocatable pin bases. Full encoding & semantics in [`docs/ISA_REFERENCE.md`](docs/ISA_REFERENCE.md).
+- **Hardwired Bit-Timing & CRC Coprocessors (`mtr_btu`, `mtr_crc`):** Per-lane Bresenham fractional baud-rate DPLL, NRZ/NRZI/Manchester line coding, USB/CAN bit-stuffing & unstuffing, and a programmable 1–32-bit reflected/non-reflected CRC engine (IEEE CRC-32, USB CRC-16, CAN CRC-15, USB CRC-5).
+- **Zero-Contention Pin Fabric + Inline Fault Injector (`mtr_pinfab`):** Formally proven open-drain contention freedom (`!(uio_oe[k] && uio_out[k])`), registered output boundaries, 2-FF input synchronizers with optional 3-tap majority glitch filtering, inline pin bridging, and a cycle-exact fault injector (bit-flip, stuck-0, stuck-1).
+- **TAPE 60 MHz Logic Analyzer (`u_sram_tape`, `mtr_tape`):** Dedicated third 512×32 SRAM capturing run-length-encoded (`{delta[12:0], pins[18:0]}`) pin transitions at 60 MHz with immediate/pattern/fault/`TRACE_MARK` triggers and `tools/tape_to_vcd.py` export to GTKWave and `sigrok-cli`.
 
 ---
 
@@ -29,7 +43,7 @@
 
 ![METRONOME-FI GDS Layout](docs/img/gds_layout.png)
 
-Measured directly from CI signoff run **`50403208415`** (commit `74d87a4`, current RTL including the `pulse_clear` BTU hot-swap fix; `gds`, `precheck`, `viewer`, and `gl_test` all green):
+Measured from CI signoff run **`50403208415`** (`74d87a4`, current frozen `src/` RTL; re-confirmed green on `c3aeca8` CI run **`50466431959`** with `gds`, `precheck`, `viewer`, and `gl_test` all passing):
 
 | Metric | Value | Notes |
 |---|---|---|
@@ -47,7 +61,7 @@ Measured directly from CI signoff run **`50403208415`** (commit `74d87a4`, curre
 
 ## 12 Verified Protocols (Including 5/5 Blind Protocols & Target Roles)
 
-Five blind protocols were pre-committed in [`docs/blind_protocols.txt`](docs/blind_protocols.txt) on **Dec 15, 2026** (commit `13f4e31`, before RTL implementation) and implemented purely in `.mtr` assembly with zero protocol-specific ISA changes (only one subsequent 4-line `pulse_clear` bug fix in `src/project.v` for BTU hot-swapping, after which GDS/STA/precheck/GL were re-run). In addition to initiator/master modes, UART, SPI, and I2C are also verified in **target/slave roles** via concurrent 2-lane loopback, and 12 protocol captures are independently decoded from TAPE SRAM by third-party **`sigrok-cli`** protocol decoders.
+Five blind protocols were pre-committed in [`docs/blind_protocols.txt`](docs/blind_protocols.txt) on **Dec 15, 2026** (commit `13f4e31`, before RTL implementation) and implemented purely in `.mtr` assembly with zero protocol-specific ISA changes (only one subsequent 4-line `pulse_clear` bug fix in `src/project.v` for BTU hot-swapping, after which GDS/STA/precheck/GL were re-run). UART, SPI, and I2C are verified in both initiator/master and **target/slave roles** via concurrent 2-lane loopback, and 12 protocol captures are independently decoded from TAPE SRAM by upstream **`sigrok-cli`**.
 
 | # | Protocol | Firmware | Size | Independent Verification (Pin BFM + `sigrok-cli` / GL) |
 |---|---|---|---:|---|
@@ -56,15 +70,13 @@ Five blind protocols were pre-committed in [`docs/blind_protocols.txt`](docs/bli
 | 3 | **Open-Drain I2C Master/Target + Clock Stretch** | `i2c_master.mtr` / `i2c_target.mtr` | 16 / 22 w | START/STOP, `0xA6`, ACK=0, 80-cyc stretch, L0↔L1 target, OD safety, `sigrok-cli`, GL |
 | 4 | **1.5 Mbps Low-Speed USB (2-Lane)** | `usb_ls_tx.mtr` / `usb_ls_rx.mtr` | 21 / 19 w | Bidirectional L0↔L1: NRZI, 6-ones stuffing, CRC-16 (`0xB001`), SE0 EOP + TAPE + `sigrok-cli`, GL |
 | 5 | **10 Mbps 10BASE-T Ethernet (2-Lane)** | `eth10_tx.mtr` / `eth10_rx.mtr` | 15 / 12 w | Bidirectional L0↔L1: 6 cyc/bit Manchester + IEEE 802.3 CRC-32 (`0xDEBB20E3`), GL |
-| 6 | **CAN 2.0A 1.00 Mbps (BTU Stuff + CRC-15)** | `can_tx.mtr` / `can_rx.mtr` | 21 / 20 w | Bidirectional L0↔L1: 5-identical-bit CAN stuffing, ID=`0x123`, DLC=2, `0xA500`, CRC-15, `sigrok-cli`, GL |
+| 6 | **CAN 2.0A 1.00 Mbps (BTU Stuff + CRC-15 + FI Sweep)** | `can_tx.mtr` / `can_rx.mtr` | 21 / 20 w | Bidirectional L0↔L1: 5-bit stuffing, CRC-15, **52/52 single-bit FI sweep**, `sigrok-cli`, GL |
 | 7 | **ARM SWD Master (Bidirectional Turnaround)** | `swd_master.mtr` | 30 w | DPIDR Read (`REQ=0xA5`, `ACK=001`, `RDATA=0x2BA01477`, odd parity), `sigrok-cli`, GL |
 | 8 | **Blind #1 — PS/2 Bidirectional (OD)** | `ps2_bidir.mtr` | 29 w | 105 µs inhibit + RTS Host TX (`0xED`, odd parity, ACK=0) + Dev RX (`0xFA`), `sigrok-cli`, GL |
 | 9 | **Blind #2 — Dallas 1-Wire (OD)** | `onewire_master.mtr` | 44 w | 480 µs Reset + Presence + Write (`0xCC`) + Read (`0x5A`) on single DQ pin, `sigrok-cli`, GL |
 | 10 | **Blind #3 — WS2812B NeoPixel (800 kHz)** | `ws2812b_tx.mtr` | 21 w | 2× 24-bit GRB (`0xA55A3C`, `0xFF0081`), exact 400/800 ns (`0 ns` jitter), relocated on L1, GL |
 | 11 | **Blind #4 — NEC Infrared (38.02 kHz)** | `nec_ir_tx.mtr` | 35 w | Full 68 ms modulated frame (`0x9768D42B`) in Verilator + 38.02 kHz 0-jitter carrier check in GL |
 | 12 | **Blind #5 — IEEE 1149.1 JTAG TAP** | `jtag_master.mtr` | 48 w | Full 16-state TAP: Shift-DR (`IDCODE=0x14D54001`, `TDI=0xA55A1234`) + Shift-IR (`0x5`), `sigrok-cli`, GL |
-
-**Concurrent Heterogeneous Dual-Lane Proof (`test/tb_showcase.sv` & `test/test.py`):** Lane 0 executes 5 MHz full-duplex SPI on `uio[3:0]` while Lane 1 simultaneously streams unmodified `ws2812b_tx.hex` relocated onto `uio[4]` via `l1_pincfg` with **0 cycles of cross-lane jitter**, plus live firmware hot-swapping from 10BASE-T/CAN into SPI/SWD via `pulse_clear` without pulsing `rst_n`.
 
 ---
 
@@ -74,43 +86,28 @@ Five blind protocols were pre-committed in [`docs/blind_protocols.txt`](docs/bli
 
 | Layer | Suite / Command | Result | What It Proves |
 |---|---|---|---|
-| **Formal Proofs (SymbiYosys + Z3)** | `formal/{pinfab_safety,lane_tc1,fifo_integrity,tape_safety}.sby` (CI `verify`) | **4/4 PASS** (k-induction) | Unbounded basecase + k-induction proofs: reset safety, open-drain contention freedom (`!(oe && out)`), TC1 determinism, FIFO bounds, TAPE disarmed write safety |
-| **Differential ISA Fuzzing** | `python3 tools/run_isa_fuzz.py 1000 20261219 --seeds 10` (CI `verify`) | **1,500,000 cycles PASS** | 10,000 programs across 10 seeds covering **all 16 opcodes** (incl. `CRC`, `TXB`, `RXB`, `XLANE`, `SYS FAULT`) + sideband command outputs vs. golden Python ISS (`docs/isa_fuzz_report.json`) |
+| **Flagship Fault-Injection Sweep** | `python3 tools/run_fi_sweep.py` (CI `verify`) | **52/52 (100%) caught** | Single-bit HW FI across all 53 CAN 2.0A wire bits + TAPE SRAM capture + `sigrok-cli -P can` decode (`docs/fi_sweep_can.json`) |
+| **Formal Proofs (SymbiYosys + Z3)** | `formal/{pinfab_safety,lane_tc1,fifo_integrity,tape_safety}.sby` (CI `verify`) | **4/4 PASS** (k-induction) | Unbounded basecase + k-induction proofs: reset safety, OD contention freedom (`!(oe && out)`), TC1 determinism, FIFO bounds, TAPE write safety |
+| **Differential ISA Fuzzing** | `python3 tools/run_isa_fuzz.py 1000 20261219 --seeds 10` (CI `verify`) | **1,500,000 cycles PASS** | 10,000 programs (10 seeds), **17,452–78,763 retired executions per opcode** across all 16 opcodes, 20/20 `JMP` conds, 8/8 `WAIT` srcs, 8/8 `ALU` ops, FIFO/stack bounds (`docs/isa_fuzz_report.json`) |
 | **Third-Party Protocol Decoders** | `python3 tools/run_sigrok_verify.py` (CI `verify`) | **12/12 PASS** | On-chip TAPE SRAM dumps exported to VCD and decoded cleanly by upstream `sigrok-cli` |
 | **Targeted Formal+SV Mutation** | `python3 tools/run_mutation.py` (CI `verify`) | **5/5 KILLED (100%)** | Hand-crafted safety/timing bugs in `mtr_pinfab`, `mtr_lane`, `mtr_fifo`, `mtr_tape`, `mtr_crc` |
-| **Whole-RTL Yosys Mutation + Equivalence Triage** | `tools/run_yosys_mutate.py` + `tools/triage_survivors.py` (CI nightly) | **52.5% raw (105/200)** · **62.9% excl. equiv (105/167)** | Baseline 28.0% → 52.5% after `tb_mut_killer.sv`; Yosys `equiv_make`/`equiv_induct` triaged all 95 survivors (0 timeouts) into **33 `proven_equivalent`** and **62 `non_equivalent_test_gap`** (`docs/yosys_mutation_200.json`) |
+| **Whole-RTL Yosys Mutation (Two Seeds)** | `tools/run_yosys_mutate.py` + `tools/triage_survivors.py` | **Tuned (`20261219`): 105/200 (≥62.9%)** · **Holdout (`20270118`): 100/200 (≥64.1%)** | Untouched holdout seed confirms generalization (44 `proven_equivalent`, 56 `unproven` upper bound; combined 400 mutants: 205/400 raw, **≥63.5%** excl. 77 proven-equivalent) |
 | **Verilator SV Suites** | `bash tools/run_verify.sh` (CI `verify`) | **8/8 PASS** | Generic CRC, BTU loopback, Top/SRAM/UART-FI, SPI/I2C/USB+TAPE, Rubric targets/CAN/SWD, Dual-lane symmetry/CSR killer, 10BASE-T + concurrent dual-lane, 5/5 Blind Protocols |
 | **Cocotb RTL & Gate-Level (`gl_test`)** | `cd test && make` / CI `gds` (`gl_test`) | **9/9 PASS** | Post-PnR gate-level verification of 3× SRAMs, UART+FI/RX, SPI Master/Slave, I2C+stretch, USB+TAPE, 10BASE-T, WS2812B, JTAG, PS/2, 1-Wire, NEC 38 kHz carrier, CAN 2.0A, and `pulse_clear` hot-swap into ARM SWD |
 
 ---
 
-## Memory Map & Pinout Summary
-
-Host interface is **Mode-0 SPI** (`ui_in[0]=CS_N`, `ui_in[1]=SCK <= 5 MHz`, `ui_in[2]=MOSI`, `uo_out[0]=MISO`). Commands: `0x00` Read32 (with 1 dummy byte), `0x80` Write32, `0xC0` Burst-Write (auto-incrementing SRAM loader).
-
-| Address Range | Target | Description |
-|---|---|---|
-| `0x0000` | `CHIP_ID` | Read-only `0x4D540100` (`"MT"` v1.0) |
-| `0x0001`–`0x0007` | Global Control | Run/step/clear lanes (`0x0001`), OD & glitch filter enables (`0x0002`), Lane 1 pin ownership (`0x0003`), Bridge & fault injector (`0x0004`), Status/halt/cycle counter/XLANE IRQ (`0x0005`–`0x0007`) |
-| `0x0010`–`0x0013` | TAPE Control | Arm/clear/post-count/trigger mode (`0x0010`), trigger mask/value (`0x0011`–`0x0012`), status & pointers (`0x0013`) |
-| `0x1000`–`0x100E` | Lane 0 CSRs | `PINCFG`, `SHFCFG`, `TX_FIFO` (`0x1002`), `RX_FIFO` (`0x1003`), status/debug X/Y, `BTUCFG0/1`, `CRC_*` |
-| `0x1100`–`0x110E` | Lane 1 CSRs | Identical register map for Lane 1 |
-| `0x4000`–`0x41FF` | `u_sram_l0` | Lane 0 512×32 instruction SRAM |
-| `0x5000`–`0x51FF` | `u_sram_l1` | Lane 1 512×32 instruction SRAM |
-| `0x8000`–`0x81FF` | `u_sram_tape` | TAPE 512×32 60 MHz capture SRAM |
-
----
-
 ## Quickstart
 
-### 1. Run Full Verification Suite
+### 1. Reproduce Full Verification Suite (Pinned OSS CAD Suite `2026-12-19`)
 
 ```bash
 bash tools/run_verify.sh                                        # 4/4 Formal + 8/8 Verilator + 5/5 Mutation + ISA Fuzz
+python3 tools/run_fi_sweep.py                                   # Flagship 53-bit CAN 2.0A HW fault-injection sweep + sigrok
 python3 tools/run_sigrok_verify.py                              # 12/12 independent sigrok-cli TAPE decodes
 python3 tools/run_isa_fuzz.py 1000 20261219 --seeds 10          # 1.5M-cycle all-16-opcode differential fuzzer
 (cd test && make clean && make)                                 # 9/9 cocotb RTL/GL suite
-python3 tools/run_yosys_mutate.py --count 200 --seed 20261219   # Whole-RTL 200-mutant Yosys campaign
+python3 tools/run_yosys_mutate.py --count 200 --seed 20270118   # Unbiased holdout 200-mutant Yosys campaign
 ```
 
 ### 2. Assemble & Simulate Any Protocol Firmware
@@ -134,25 +131,9 @@ m.demo_uart_fi()                  # 1 Mbps UART on uio[0]: 0xA5 clean, 0x52 bit-
 m.demo_usb_ls_tape("usb.hex")     # 1.5 Mbps USB loopback + live 60 MHz TAPE capture
 ```
 
-Convert any captured TAPE dump to a GTKWave waveform:
-
-```bash
-python3 tools/tape_to_vcd.py usb.hex usb.vcd 60.0
-gtkwave usb.vcd
-```
-
 ---
 
-## Known Limits & Design Trade-Offs
+## Known Limits & Transparency
 
-See [Section 4 of `docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md#4-what-this-isa-cannot-do-architectural-limits) for the full breakdown. In short:
-- **Pad & TT Mux Round-Trip (~10 ns + 3 internal cycles):** Caps synchronous slave turnaround clocks (5 MHz SPI closes cleanly; 25 MHz single-edge SPI slave does not).
-- **4-Deep Call Stack & 512 Instructions/Lane:** No recursion, no general-purpose data RAM, and host SPI is capped at `<= 5 MHz` (frame-level protocol/FI lab, not a bulk DMA streaming engine).
-- **External Electrical Front-Ends:** Digital 3.3 V CMOS pads require standard external Pmod passives/transceivers for open-drain (4.7 kΩ pull-ups), Low-Speed USB, CAN, 10BASE-T Ethernet, and 5 V WS2812B/IR LEDs.
-- **Gate-Level NEC IR Duration:** Full 68 ms frame (~4.05M cycles) is verified in Verilator (`tb_blind_protocols.sv`), while Icarus gate-level (`test_gl_nec_ir_38khz_carrier`) validates exact 38.02 kHz / 33.3% duty carrier synthesis on unmodified `nec_ir_tx.hex` to keep CI `gl_test` runtime compact.
-
----
-
-## Transparency & AI Tooling Disclosure
-
-See [`docs/AI_USE.md`](docs/AI_USE.md) for a detailed breakdown of what was generated with LLM assistance, what was hand-directed and verified, and the concrete bugs (including the `pulse_clear` BTU hot-swap bug and the 28%→52.5% mutation test blind spots) that independent verification caught.
+- **Architectural Limits:** See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md#4-what-this-isa-cannot-do-architectural-limits) (4-deep call stack, 512 instructions/lane, ~10 ns + 3-cycle pad/mux round-trip latency, `<= 5 MHz` host SPI ceiling, external analog/OD front-ends, and simulation-only verification without an FPGA board).
+- **AI Tooling Disclosure:** See [`docs/AI_USE.md`](docs/AI_USE.md) for the exact author/LLM split and the concrete bugs surfaced by verification.

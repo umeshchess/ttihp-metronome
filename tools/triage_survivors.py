@@ -5,10 +5,10 @@ Reads docs/yosys_mutation_200.json, synthesizes the flattened golden RTLIL once,
 and runs `equiv_make` + `equiv_simple -undef` + `equiv_induct -seq 3` + `equiv_status -assert`
 in parallel against every surviving mutant to separate:
   - proven_equivalent       : formally proven functionally identical to golden RTL
-  - non_equivalent_test_gap : equiv_status found unproven/divergent cells (real simulation gap)
+  - unproven : equiv_status found unproven/divergent cells (real simulation gap)
   - timeout_inconclusive    : solver timed out before concluding
 """
-import concurrent.futures, json, os, re, subprocess, tempfile, time
+import argparse, concurrent.futures, json, os, re, subprocess, tempfile, time
 from collections import Counter
 from pathlib import Path
 
@@ -37,14 +37,17 @@ def check_one(args):
     )
     try:
         r = subprocess.run(["yosys", "-q", "-p", ys], text=True, capture_output=True, timeout=120)
-        status = "proven_equivalent" if r.returncode == 0 else "non_equivalent_test_gap"
+        status = "proven_equivalent" if r.returncode == 0 else "unproven"
     except subprocess.TimeoutExpired:
         status = "timeout_inconclusive"
     return surv["id"], status
 
 def main():
     t0 = time.time()
-    report_path = ROOT / "docs/yosys_mutation_200.json"
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--input", default="docs/yosys_mutation_200.json")
+    args = ap.parse_args()
+    report_path = Path(args.input) if Path(args.input).is_absolute() else (ROOT / args.input)
     data = json.loads(report_path.read_text())
     survivors = data["survivors"]
 
@@ -79,7 +82,7 @@ def main():
         counts[st] += 1
         if st == "proven_equivalent":
             by_file_equiv[s["module_file"]] += 1
-        elif st == "non_equivalent_test_gap":
+        elif st == "unproven":
             by_file_gap[s["module_file"]] += 1
         else:
             by_file_tmo[s["module_file"]] += 1
@@ -89,21 +92,21 @@ def main():
     data["triage_summary"] = {
         "method": "yosys equiv_make + equiv_simple -undef + equiv_induct -seq 3 + equiv_status -assert (120s timeout)",
         "proven_equivalent": counts["proven_equivalent"],
-        "non_equivalent_test_gap": counts["non_equivalent_test_gap"],
+        "unproven": counts["unproven"],
         "timeout_inconclusive": counts["timeout_inconclusive"],
-        "effective_score_excl_equiv_pct": eff_pct,
+        "lower_bound_score_excl_equiv_pct": eff_pct,
         "proven_equivalent_by_file": dict(sorted(by_file_equiv.items())),
-        "non_equivalent_test_gap_by_file": dict(sorted(by_file_gap.items())),
+        "unproven_by_file": dict(sorted(by_file_gap.items())),
         "timeout_inconclusive_by_file": dict(sorted(by_file_tmo.items())),
     }
     report_path.write_text(json.dumps(data, indent=2) + "\n")
     print(f"\nTriaged {len(survivors)} survivors in {time.time()-t0:.1f}s:")
     print(f"  proven_equivalent       : {counts['proven_equivalent']}")
-    print(f"  non_equivalent_test_gap : {counts['non_equivalent_test_gap']}")
+    print(f"  unproven : {counts['unproven']}")
     print(f"  timeout_inconclusive    : {counts['timeout_inconclusive']}")
     print(f"  Effective kill rate (excl. proven-equivalent): {data['killed']}/{eff_denom} ({eff_pct}%)")
     print("  By file (proven_equivalent)      :", dict(sorted(by_file_equiv.items())))
-    print("  By file (non_equivalent_test_gap):", dict(sorted(by_file_gap.items())))
+    print("  By file (unproven):", dict(sorted(by_file_gap.items())))
     if by_file_tmo:
         print("  By file (timeout_inconclusive)   :", dict(sorted(by_file_tmo.items())))
 

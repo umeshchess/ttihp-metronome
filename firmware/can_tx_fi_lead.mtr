@@ -1,0 +1,32 @@
+; METRONOME-FI: CAN 2.0A 1.00 Mbps Frame TX with 15 us recessive idle lead-in for full-frame FI sweep
+    SYS BTU_CTL, 0              ; Reset BTU (idle = recessive 1)
+    SYS BTU_CTL, 1              ; Drive P0 (CAN_TX)
+    CRC INIT                    ; Init CAN CRC-15 (poly=0x4599, init=0x0000)
+    SET X, 27                   ; 28 * 32 = 896 cycles (~14.9 us) recessive idle before SOF
+lead_lp:
+    NOP                 rep 30
+    JMP X_DEC_NZ, lead_lp
+    ; Pull header word (bits [31:13] = 19-bit SOF+ID+CTRL)
+    FIFO PULL_BLK
+    SET X, 18
+hdr_lp:
+    TXB OSR, 3                  ; Hardware CAN bit-stuffing + CRC-15 feed
+    JMP X_DEC_NZ, hdr_lp
+    ; Pull 16-bit payload (bits [31:16])
+    FIFO PULL_BLK
+    SET X, 15
+dat_lp:
+    TXB OSR, 3
+    JMP X_DEC_NZ, dat_lp
+    ; Shift out 15-bit hardware CAN CRC-15 (stuffed, no self-CRC feed)
+    SET X, 14
+crc_lp:
+    TXB CRC_BIT, 2
+    JMP X_DEC_NZ, crc_lp
+    ; CRC delimiter (1), ACK slot (1), ACK delim (1), 7-bit EOF (1111111) = 10 recessive bits
+    SET X, 9
+eof_lp:
+    TXB ONE, 0
+    JMP X_DEC_NZ, eof_lp
+    TXB IDLE, 0
+    SYS HALT

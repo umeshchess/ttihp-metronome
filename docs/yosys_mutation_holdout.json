@@ -1,0 +1,1088 @@
+{
+  "seed": 20270118,
+  "total": 200,
+  "killed": 100,
+  "score_pct": 50.0,
+  "by_file": {
+    "mtr_btu.v": {
+      "killed": 17,
+      "total": 27
+    },
+    "mtr_crc.v": {
+      "killed": 3,
+      "total": 5
+    },
+    "mtr_decode.v": {
+      "killed": 1,
+      "total": 3
+    },
+    "mtr_fifo.v": {
+      "killed": 4,
+      "total": 4
+    },
+    "mtr_host_spi.v": {
+      "killed": 7,
+      "total": 9
+    },
+    "mtr_lane.v": {
+      "killed": 41,
+      "total": 97
+    },
+    "mtr_pinfab.v": {
+      "killed": 0,
+      "total": 7
+    },
+    "mtr_tape.v": {
+      "killed": 2,
+      "total": 4
+    },
+    "project.v": {
+      "killed": 21,
+      "total": 37
+    },
+    "unknown": {
+      "killed": 4,
+      "total": 7
+    }
+  },
+  "by_killer": {
+    "tb_mut_killer:rc=1": 74,
+    "tb_showcase:timeout": 3,
+    "tb_top:rc=1": 5,
+    "tb_protocols:timeout": 6,
+    "tb_protocols:rc=1": 4,
+    "tb_showcase:rc=1": 5,
+    "tb_rubric_protocols:rc=1": 1,
+    "tb_top:timeout": 1,
+    "tb_blind_protocols:rc=1": 1
+  },
+  "survivors": [
+    {
+      "id": 3,
+      "mode": "const0",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:150.26-150.33",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane1.$procdff$5671",
+      "wire": "u_lane1.isr_cnt",
+      "cmd": "mutate -ctrl mutsel 8 3 -mode const0 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$procdff$5671 -port Q -portbit 2 -wire u_lane1.isr_cnt -wirebit 2 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:150.26-150.33 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:605.5-799.8",
+      "triage": "unproven"
+    },
+    {
+      "id": 4,
+      "mode": "inv",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_pinfab.v:106.29-106.50",
+      "module_file": "mtr_pinfab.v",
+      "cell": "$flatten\\u_pinfab.$and$/home/umesh/ttihp-metronome/src/mtr_pinfab.v:106$408",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 4 -mode inv -module tt_um_umeshchess_metronome -cell $flatten\\u_pinfab.$and$/home/umesh/ttihp-metronome/src/mtr_pinfab.v:106$408 -port A -portbit 0 -src /home/umesh/ttihp-metronome/src/mtr_pinfab.v:106.29-106.50",
+      "triage": "unproven"
+    },
+    {
+      "id": 5,
+      "mode": "inv",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_pinfab.v:127.52-127.52",
+      "module_file": "mtr_pinfab.v",
+      "cell": "$flatten\\u_pinfab.$procmux$3657_CMP0",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 5 -mode inv -module tt_um_umeshchess_metronome -cell $flatten\\u_pinfab.$procmux$3657_CMP0 -port A -portbit 1 -src /home/umesh/ttihp-metronome/src/mtr_pinfab.v:127.52-127.52 -src /home/umesh/ttihp-metronome/src/mtr_pinfab.v:126.21-131.28",
+      "triage": "unproven"
+    },
+    {
+      "id": 8,
+      "mode": "inv",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_btu.v:198.35-198.35",
+      "module_file": "mtr_btu.v",
+      "cell": "$flatten\\u_btu1.$procmux$2090_CMP1",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 8 -mode inv -module tt_um_umeshchess_metronome -cell $flatten\\u_btu1.$procmux$2090_CMP1 -port A -portbit 0 -src /home/umesh/ttihp-metronome/src/mtr_btu.v:198.35-198.35 -src /home/umesh/ttihp-metronome/src/mtr_btu.v:198.21-214.28",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 11,
+      "mode": "cnot1",
+      "src": "/home/umesh/ttihp-metronome/src/project.v:599.63-599.63",
+      "module_file": "project.v",
+      "cell": "$procmux$5348_CMP0",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 11 -mode cnot1 -module tt_um_umeshchess_metronome -cell $procmux$5348_CMP0 -port A -portbit 6 -ctrlbit 14 -src /home/umesh/ttihp-metronome/src/project.v:599.63-599.63 -src /home/umesh/ttihp-metronome/src/project.v:589.17-641.24",
+      "triage": "unproven"
+    },
+    {
+      "id": 16,
+      "mode": "inv",
+      "src": "/home/umesh/ttihp-metronome/src/project.v:107.17-107.26",
+      "module_file": "project.v",
+      "cell": "$ternary$/home/umesh/ttihp-metronome/src/project.v:107$33",
+      "wire": "l1_oe_eff",
+      "cmd": "mutate -ctrl mutsel 8 16 -mode inv -module tt_um_umeshchess_metronome -cell $ternary$/home/umesh/ttihp-metronome/src/project.v:107$33 -port Y -portbit 12 -wire l1_oe_eff -wirebit 12 -src /home/umesh/ttihp-metronome/src/project.v:107.17-107.26 -src /home/umesh/ttihp-metronome/src/project.v:107.31-107.71",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 17,
+      "mode": "cnot0",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_btu.v:227.37-227.62",
+      "module_file": "mtr_btu.v",
+      "cell": "$flatten\\u_btu0.$ge$/home/umesh/ttihp-metronome/src/mtr_btu.v:227$1409",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 17 -mode cnot0 -module tt_um_umeshchess_metronome -cell $flatten\\u_btu0.$ge$/home/umesh/ttihp-metronome/src/mtr_btu.v:227$1409 -port A -portbit 0 -ctrlbit 2 -src /home/umesh/ttihp-metronome/src/mtr_btu.v:227.37-227.62",
+      "triage": "unproven"
+    },
+    {
+      "id": 19,
+      "mode": "const0",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_btu.v:290.17-290.23",
+      "module_file": "mtr_btu.v",
+      "cell": "$flatten\\u_btu1.$ternary$/home/umesh/ttihp-metronome/src/mtr_btu.v:290$1429",
+      "wire": "u_btu1.rx_ph1",
+      "cmd": "mutate -ctrl mutsel 8 19 -mode const0 -module tt_um_umeshchess_metronome -cell $flatten\\u_btu1.$ternary$/home/umesh/ttihp-metronome/src/mtr_btu.v:290$1429 -port Y -portbit 14 -wire u_btu1.rx_ph1 -wirebit 14 -src /home/umesh/ttihp-metronome/src/mtr_btu.v:290.17-290.23 -src /home/umesh/ttihp-metronome/src/mtr_btu.v:290.30-290.81",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 21,
+      "mode": "const1",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:597.30-597.68",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$ternary$/home/umesh/ttihp-metronome/src/mtr_lane.v:597$1038",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 21 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$ternary$/home/umesh/ttihp-metronome/src/mtr_lane.v:597$1038 -port Y -portbit 2 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:597.30-597.68",
+      "triage": "unproven"
+    },
+    {
+      "id": 25,
+      "mode": "const0",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:630.22-630.32",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$procmux$3026",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 25 -mode const0 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$procmux$3026 -port B -portbit 4 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:630.22-630.32 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:630.18-798.12",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 28,
+      "mode": "const1",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_pinfab.v:100.17-100.60",
+      "module_file": "mtr_pinfab.v",
+      "cell": "$flatten\\u_pinfab.$logic_and$/home/umesh/ttihp-metronome/src/mtr_pinfab.v:100$378",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 28 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_pinfab.$logic_and$/home/umesh/ttihp-metronome/src/mtr_pinfab.v:100$378 -port A -portbit 0 -src /home/umesh/ttihp-metronome/src/mtr_pinfab.v:100.17-100.60",
+      "triage": "unproven"
+    },
+    {
+      "id": 29,
+      "mode": "cnot1",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:454.17-454.26",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane1.$ternary$/home/umesh/ttihp-metronome/src/mtr_lane.v:454$862",
+      "wire": "u_lane1.io_rot_r0",
+      "cmd": "mutate -ctrl mutsel 8 29 -mode cnot1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$ternary$/home/umesh/ttihp-metronome/src/mtr_lane.v:454$862 -port Y -portbit 29 -ctrlbit 10 -wire u_lane1.io_rot_r0 -wirebit 29 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:454.17-454.26 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:454.34-454.95",
+      "triage": "unproven"
+    },
+    {
+      "id": 31,
+      "mode": "cnot0",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:234.37-234.56",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$or$/home/umesh/ttihp-metronome/src/mtr_lane.v:234$635",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 31 -mode cnot0 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$or$/home/umesh/ttihp-metronome/src/mtr_lane.v:234$635 -port B -portbit 7 -ctrlbit 10 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:234.37-234.56",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 38,
+      "mode": "const0",
+      "src": "/home/umesh/ttihp-metronome/src/project.v:23.17-23.27",
+      "module_file": "project.v",
+      "cell": "$procdff$5715",
+      "wire": "pulse_step",
+      "cmd": "mutate -ctrl mutsel 8 38 -mode const0 -module tt_um_umeshchess_metronome -cell $procdff$5715 -port Q -portbit 0 -wire pulse_step -wirebit 0 -src /home/umesh/ttihp-metronome/src/project.v:23.17-23.27 -src /home/umesh/ttihp-metronome/src/project.v:533.5-702.8",
+      "triage": "unproven"
+    },
+    {
+      "id": 41,
+      "mode": "inv",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:655.26-655.36",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$procmux$2426",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 41 -mode inv -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$procmux$2426 -port B -portbit 1 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:655.26-655.36 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:655.22-797.16",
+      "triage": "unproven"
+    },
+    {
+      "id": 45,
+      "mode": "cnot1",
+      "src": "/home/umesh/ttihp-metronome/src/project.v:105.17-105.25",
+      "module_file": "project.v",
+      "cell": "$or$/home/umesh/ttihp-metronome/src/project.v:106$30",
+      "wire": "btu1_vec",
+      "cmd": "mutate -ctrl mutsel 8 45 -mode cnot1 -module tt_um_umeshchess_metronome -cell $or$/home/umesh/ttihp-metronome/src/project.v:106$30 -port B -portbit 1 -ctrlbit 12 -wire btu1_vec -wirebit 1 -src /home/umesh/ttihp-metronome/src/project.v:105.17-105.25 -src /home/umesh/ttihp-metronome/src/project.v:106.45-106.77",
+      "triage": "unproven"
+    },
+    {
+      "id": 47,
+      "mode": "const1",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:432.17-432.27",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$ternary$/home/umesh/ttihp-metronome/src/mtr_lane.v:432$851",
+      "wire": "u_lane0.alu_rot_r3",
+      "cmd": "mutate -ctrl mutsel 8 47 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$ternary$/home/umesh/ttihp-metronome/src/mtr_lane.v:432$851 -port Y -portbit 8 -wire u_lane0.alu_rot_r3 -wirebit 8 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:432.17-432.27 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:432.35-432.102",
+      "triage": "unproven"
+    },
+    {
+      "id": 48,
+      "mode": "cnot0",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:304.54-304.54",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$procmux$3315_CMP0",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 48 -mode cnot0 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$procmux$3315_CMP0 -port A -portbit 4 -ctrlbit 2 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:304.54-304.54 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:290.9-312.16",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 49,
+      "mode": "const0",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:770.33-770.46",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$procmux$2446",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 49 -mode const0 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$procmux$2446 -port S -portbit 0 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:770.33-770.46 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:770.29-780.32",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 50,
+      "mode": "const0",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:592.43-592.74",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane1.$sub$/home/umesh/ttihp-metronome/src/mtr_lane.v:592$1003",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 50 -mode const0 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$sub$/home/umesh/ttihp-metronome/src/mtr_lane.v:592$1003 -port Y -portbit 1 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:592.43-592.74",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 51,
+      "mode": "const1",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:220.59-220.70",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane1.$lt$/home/umesh/ttihp-metronome/src/mtr_lane.v:220$1149",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 51 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$lt$/home/umesh/ttihp-metronome/src/mtr_lane.v:220$1149 -port Y -portbit 0 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:220.59-220.70",
+      "triage": "unproven"
+    },
+    {
+      "id": 53,
+      "mode": "cnot0",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:770.33-770.46",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane1.$procmux$2421",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 53 -mode cnot0 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$procmux$2421 -port Y -portbit 2 -ctrlbit 6 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:770.33-770.46 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:770.29-780.32",
+      "triage": "unproven"
+    },
+    {
+      "id": 55,
+      "mode": "cnot0",
+      "src": "/home/umesh/ttihp-metronome/src/project.v:495.17-495.24",
+      "module_file": "project.v",
+      "cell": "u_sram_tape",
+      "wire": "st_addr",
+      "cmd": "mutate -ctrl mutsel 8 55 -mode cnot0 -module tt_um_umeshchess_metronome -cell u_sram_tape -port A_ADDR -portbit 3 -ctrlbit 5 -wire st_addr -wirebit 3 -src /home/umesh/ttihp-metronome/src/project.v:495.17-495.24 -src /home/umesh/ttihp-metronome/src/project.v:514.37-520.6",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 56,
+      "mode": "cnot0",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:220.34-220.53",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane1.$ge$/home/umesh/ttihp-metronome/src/mtr_lane.v:220$1256",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 56 -mode cnot0 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$ge$/home/umesh/ttihp-metronome/src/mtr_lane.v:220$1256 -port B -portbit 2 -ctrlbit 1 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:220.34-220.53",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 57,
+      "mode": "cnot0",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:655.26-655.36",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$procmux$2685",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 57 -mode cnot0 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$procmux$2685 -port B -portbit 3 -ctrlbit 2 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:655.26-655.36 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:655.22-797.16",
+      "triage": "unproven"
+    },
+    {
+      "id": 58,
+      "mode": "inv",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:403.17-403.27",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$ternary$/home/umesh/ttihp-metronome/src/mtr_lane.v:406$775",
+      "wire": "u_lane0.imm_sub_hi",
+      "cmd": "mutate -ctrl mutsel 8 58 -mode inv -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$ternary$/home/umesh/ttihp-metronome/src/mtr_lane.v:406$775 -port A -portbit 27 -wire u_lane0.imm_sub_hi -wirebit 14 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:403.17-403.27 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:406.31-406.101",
+      "triage": "unproven"
+    },
+    {
+      "id": 60,
+      "mode": "const0",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:351.17-351.26",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$procmux$2832",
+      "wire": "u_lane0.reg_y_dec",
+      "cmd": "mutate -ctrl mutsel 8 60 -mode const0 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$procmux$2832 -port B -portbit 18 -wire u_lane0.reg_y_dec -wirebit 18 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:351.17-351.26 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:683.33-683.57 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:683.29-684.52",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 61,
+      "mode": "inv",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:156.27-156.35",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane1.$procdff$5680",
+      "wire": "u_lane1.ret_stk1",
+      "cmd": "mutate -ctrl mutsel 8 61 -mode inv -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$procdff$5680 -port Q -portbit 4 -wire u_lane1.ret_stk1 -wirebit 4 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:156.27-156.35 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:605.5-799.8",
+      "triage": "unproven"
+    },
+    {
+      "id": 62,
+      "mode": "inv",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:353.17-353.26",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$ternary$/home/umesh/ttihp-metronome/src/mtr_lane.v:405$773",
+      "wire": "u_lane0.rr_add_xy",
+      "cmd": "mutate -ctrl mutsel 8 62 -mode inv -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$ternary$/home/umesh/ttihp-metronome/src/mtr_lane.v:405$773 -port B -portbit 32 -wire u_lane0.rr_add_xy -wirebit 32 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:353.17-353.26 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:405.31-405.77",
+      "triage": "unproven"
+    },
+    {
+      "id": 65,
+      "mode": "cnot1",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:407.17-407.25",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane1.$procmux$3136",
+      "wire": "u_lane1.alu_eq_z",
+      "cmd": "mutate -ctrl mutsel 8 65 -mode cnot1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$procmux$3136 -port B -portbit 4 -ctrlbit 5 -wire u_lane1.alu_eq_z -wirebit 0 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:407.17-407.25 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:522.73-522.73 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:515.9-525.16",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 67,
+      "mode": "const1",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:429.35-429.103",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane1.$ternary$/home/umesh/ttihp-metronome/src/mtr_lane.v:429$848",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 67 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$ternary$/home/umesh/ttihp-metronome/src/mtr_lane.v:429$848 -port A -portbit 11 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:429.35-429.103",
+      "triage": "unproven"
+    },
+    {
+      "id": 70,
+      "mode": "const1",
+      "src": "/home/umesh/ttihp-metronome/src/project.v:137.32-137.49",
+      "module_file": "project.v",
+      "cell": "$ne$/home/umesh/ttihp-metronome/src/project.v:137$36",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 70 -mode const1 -module tt_um_umeshchess_metronome -cell $ne$/home/umesh/ttihp-metronome/src/project.v:137$36 -port A -portbit 6 -src /home/umesh/ttihp-metronome/src/project.v:137.32-137.49",
+      "triage": "unproven"
+    },
+    {
+      "id": 71,
+      "mode": "const0",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_pinfab.v:64.17-64.21",
+      "module_file": "mtr_pinfab.v",
+      "cell": "$flatten\\u_pinfab.$and$/home/umesh/ttihp-metronome/src/mtr_pinfab.v:65$178",
+      "wire": "u_pinfab.maj3",
+      "cmd": "mutate -ctrl mutsel 8 71 -mode const0 -module tt_um_umeshchess_metronome -cell $flatten\\u_pinfab.$and$/home/umesh/ttihp-metronome/src/mtr_pinfab.v:65$178 -port B -portbit 5 -wire u_pinfab.maj3 -wirebit 5 -src /home/umesh/ttihp-metronome/src/mtr_pinfab.v:64.17-64.21 -src /home/umesh/ttihp-metronome/src/mtr_pinfab.v:65.25-65.43",
+      "triage": "unproven"
+    },
+    {
+      "id": 72,
+      "mode": "const1",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:237.33-237.49",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$lt$/home/umesh/ttihp-metronome/src/mtr_lane.v:237$636",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 72 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$lt$/home/umesh/ttihp-metronome/src/mtr_lane.v:237$636 -port A -portbit 2 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:237.33-237.49",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 73,
+      "mode": "inv",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:343.17-343.29",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$shr$/home/umesh/ttihp-metronome/src/mtr_lane.v:343$709",
+      "wire": "u_lane0.pin_sync_shf",
+      "cmd": "mutate -ctrl mutsel 8 73 -mode inv -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$shr$/home/umesh/ttihp-metronome/src/mtr_lane.v:343$709 -port Y -portbit 3 -wire u_lane0.pin_sync_shf -wirebit 3 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:343.17-343.29 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:343.32-343.55",
+      "triage": "unproven"
+    },
+    {
+      "id": 74,
+      "mode": "inv",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_decode.v:53.10-53.18",
+      "module_file": "mtr_decode.v",
+      "cell": "$flatten\\u_lane0.\\u_dec.$logic_or$/home/umesh/ttihp-metronome/src/mtr_decode.v:55$1292",
+      "wire": "u_lane0.u_dec.fifo_blk",
+      "cmd": "mutate -ctrl mutsel 8 74 -mode inv -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.\\u_dec.$logic_or$/home/umesh/ttihp-metronome/src/mtr_decode.v:55$1292 -port B -portbit 0 -wire u_lane0.u_dec.fifo_blk -wirebit 0 -src /home/umesh/ttihp-metronome/src/mtr_decode.v:53.10-53.18 -src /home/umesh/ttihp-metronome/src/mtr_decode.v:55.26-56.37",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 79,
+      "mode": "inv",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:361.17-361.25",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane1.$sub$/home/umesh/ttihp-metronome/src/mtr_lane.v:361$725",
+      "wire": "u_lane1.x_hi_dec",
+      "cmd": "mutate -ctrl mutsel 8 79 -mode inv -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$sub$/home/umesh/ttihp-metronome/src/mtr_lane.v:361$725 -port Y -portbit 6 -wire u_lane1.x_hi_dec -wirebit 6 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:361.17-361.25 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:361.30-361.58",
+      "triage": "unproven"
+    },
+    {
+      "id": 81,
+      "mode": "inv",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:578.17-578.24",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$ternary$/home/umesh/ttihp-metronome/src/mtr_lane.v:578$988",
+      "wire": "u_lane0.osr_pb1",
+      "cmd": "mutate -ctrl mutsel 8 81 -mode inv -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$ternary$/home/umesh/ttihp-metronome/src/mtr_lane.v:578$988 -port Y -portbit 11 -wire u_lane0.osr_pb1 -wirebit 11 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:578.17-578.24 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:578.27-578.86",
+      "triage": "unproven"
+    },
+    {
+      "id": 84,
+      "mode": "inv",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_crc.v:67.38-67.59",
+      "module_file": "mtr_crc.v",
+      "cell": "$flatten\\u_crc0.$xor$/home/umesh/ttihp-metronome/src/mtr_crc.v:67$1327",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 84 -mode inv -module tt_um_umeshchess_metronome -cell $flatten\\u_crc0.$xor$/home/umesh/ttihp-metronome/src/mtr_crc.v:67$1327 -port Y -portbit 7 -src /home/umesh/ttihp-metronome/src/mtr_crc.v:67.38-67.59",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 85,
+      "mode": "const0",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:484.49-484.49",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane1.$procmux$3260",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 85 -mode const0 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$procmux$3260 -port B -portbit 135 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:484.49-484.49 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:478.9-487.16",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 88,
+      "mode": "cnot1",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_crc.v:45.29-45.61",
+      "module_file": "mtr_crc.v",
+      "cell": "$flatten\\u_crc0.$xor$/home/umesh/ttihp-metronome/src/mtr_crc.v:45$1349",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 88 -mode cnot1 -module tt_um_umeshchess_metronome -cell $flatten\\u_crc0.$xor$/home/umesh/ttihp-metronome/src/mtr_crc.v:45$1349 -port A -portbit 22 -ctrlbit 13 -src /home/umesh/ttihp-metronome/src/mtr_crc.v:45.29-45.61",
+      "triage": "unproven"
+    },
+    {
+      "id": 89,
+      "mode": "const0",
+      "src": "/home/umesh/ttihp-metronome/src/project.v:534.13-534.19",
+      "module_file": "project.v",
+      "cell": "$procmux$5105",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 89 -mode const0 -module tt_um_umeshchess_metronome -cell $procmux$5105 -port A -portbit 8 -src /home/umesh/ttihp-metronome/src/project.v:534.13-534.19 -src /home/umesh/ttihp-metronome/src/project.v:534.9-701.12",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 91,
+      "mode": "inv",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_btu.v:58.17-58.28",
+      "module_file": "mtr_btu.v",
+      "cell": "$flatten\\u_btu0.$ternary$/home/umesh/ttihp-metronome/src/mtr_btu.v:58$1351",
+      "wire": "u_btu0.safe_period",
+      "cmd": "mutate -ctrl mutsel 8 91 -mode inv -module tt_um_umeshchess_metronome -cell $flatten\\u_btu0.$ternary$/home/umesh/ttihp-metronome/src/mtr_btu.v:58$1351 -port Y -portbit 0 -wire u_btu0.safe_period -wirebit 0 -src /home/umesh/ttihp-metronome/src/mtr_btu.v:58.17-58.28 -src /home/umesh/ttihp-metronome/src/mtr_btu.v:58.31-58.72",
+      "triage": "unproven"
+    },
+    {
+      "id": 93,
+      "mode": "cnot1",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:414.32-414.49",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane1.$lt$/home/umesh/ttihp-metronome/src/mtr_lane.v:414$783",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 93 -mode cnot1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$lt$/home/umesh/ttihp-metronome/src/mtr_lane.v:414$783 -port B -portbit 1 -ctrlbit 5 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:414.32-414.49",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 96,
+      "mode": "const1",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_decode.v:53.41-53.53",
+      "module_file": "mtr_decode.v",
+      "cell": "$flatten\\u_lane1.\\u_dec.$eq$/home/umesh/ttihp-metronome/src/mtr_decode.v:53$1278",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 96 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.\\u_dec.$eq$/home/umesh/ttihp-metronome/src/mtr_decode.v:53$1278 -port B -portbit 0 -src /home/umesh/ttihp-metronome/src/mtr_decode.v:53.41-53.53",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 99,
+      "mode": "inv",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:355.17-355.26",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$ternary$/home/umesh/ttihp-metronome/src/mtr_lane.v:406$774",
+      "wire": "u_lane0.rr_sub_yx",
+      "cmd": "mutate -ctrl mutsel 8 99 -mode inv -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$ternary$/home/umesh/ttihp-metronome/src/mtr_lane.v:406$774 -port B -portbit 32 -wire u_lane0.rr_sub_yx -wirebit 32 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:355.17-355.26 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:406.43-406.74",
+      "triage": "unproven"
+    },
+    {
+      "id": 100,
+      "mode": "const0",
+      "src": "/home/umesh/ttihp-metronome/src/project.v:55.30-55.41",
+      "module_file": "project.v",
+      "cell": "$procdff$5752",
+      "wire": "l1_crc_ctrl",
+      "cmd": "mutate -ctrl mutsel 8 100 -mode const0 -module tt_um_umeshchess_metronome -cell $procdff$5752 -port Q -portbit 0 -wire l1_crc_ctrl -wirebit 0 -src /home/umesh/ttihp-metronome/src/project.v:55.30-55.41 -src /home/umesh/ttihp-metronome/src/project.v:533.5-702.8",
+      "triage": "unproven"
+    },
+    {
+      "id": 101,
+      "mode": "const1",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:582.27-582.81",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane1.$ternary$/home/umesh/ttihp-metronome/src/mtr_lane.v:582$991",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 101 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$ternary$/home/umesh/ttihp-metronome/src/mtr_lane.v:582$991 -port A -portbit 25 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:582.27-582.81",
+      "triage": "unproven"
+    },
+    {
+      "id": 102,
+      "mode": "const1",
+      "src": "/home/umesh/ttihp-metronome/src/project.v:49.29-49.39",
+      "module_file": "project.v",
+      "cell": "$procdff$5740",
+      "wire": "l1_btucfg0",
+      "cmd": "mutate -ctrl mutsel 8 102 -mode const1 -module tt_um_umeshchess_metronome -cell $procdff$5740 -port Q -portbit 17 -wire l1_btucfg0 -wirebit 17 -src /home/umesh/ttihp-metronome/src/project.v:49.29-49.39 -src /home/umesh/ttihp-metronome/src/project.v:533.5-702.8",
+      "triage": "unproven"
+    },
+    {
+      "id": 104,
+      "mode": "const0",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:387.17-387.25",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane1.$ternary$/home/umesh/ttihp-metronome/src/mtr_lane.v:387$747",
+      "wire": "u_lane1.a_hi_dec",
+      "cmd": "mutate -ctrl mutsel 8 104 -mode const0 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$ternary$/home/umesh/ttihp-metronome/src/mtr_lane.v:387$747 -port Y -portbit 15 -wire u_lane1.a_hi_dec -wirebit 15 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:387.17-387.25 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:387.30-387.59",
+      "triage": "unproven"
+    },
+    {
+      "id": 108,
+      "mode": "cnot0",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:505.36-505.63",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$and$/home/umesh/ttihp-metronome/src/mtr_lane.v:505$900",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 108 -mode cnot0 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$and$/home/umesh/ttihp-metronome/src/mtr_lane.v:505$900 -port A -portbit 6 -ctrlbit 18 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:505.36-505.63",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 109,
+      "mode": "const1",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:765.65-765.79",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane1.$add$/home/umesh/ttihp-metronome/src/mtr_lane.v:765$1087",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 109 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$add$/home/umesh/ttihp-metronome/src/mtr_lane.v:765$1087 -port Y -portbit 2 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:765.65-765.79",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 110,
+      "mode": "cnot1",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_btu.v:73.5-86.8",
+      "module_file": "mtr_btu.v",
+      "cell": "$flatten\\u_btu0.$procdff$5648",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 110 -mode cnot1 -module tt_um_umeshchess_metronome -cell $flatten\\u_btu0.$procdff$5648 -port D -portbit 4 -ctrlbit 5 -src /home/umesh/ttihp-metronome/src/mtr_btu.v:73.5-86.8",
+      "triage": "unproven"
+    },
+    {
+      "id": 112,
+      "mode": "cnot1",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:364.31-364.52",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$eq$/home/umesh/ttihp-metronome/src/mtr_lane.v:364$728",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 112 -mode cnot1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$eq$/home/umesh/ttihp-metronome/src/mtr_lane.v:364$728 -port A -portbit 12 -ctrlbit 10 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:364.31-364.52",
+      "triage": "unproven"
+    },
+    {
+      "id": 113,
+      "mode": "const1",
+      "src": "/home/umesh/ttihp-metronome/src/project.v:529.24-531.56",
+      "module_file": "project.v",
+      "cell": "$ternary$/home/umesh/ttihp-metronome/src/project.v:529$93",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 113 -mode const1 -module tt_um_umeshchess_metronome -cell $ternary$/home/umesh/ttihp-metronome/src/project.v:529$93 -port B -portbit 3 -src /home/umesh/ttihp-metronome/src/project.v:529.24-531.56",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 114,
+      "mode": "const1",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:690.28-690.28",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane1.$procmux$2718_CMP0",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 114 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$procmux$2718_CMP0 -port B -portbit 1 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:690.28-690.28 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:679.17-796.24",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 116,
+      "mode": "inv",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:283.59-283.73",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane1.$shiftx$/home/umesh/ttihp-metronome/src/mtr_lane.v:283$680",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 116 -mode inv -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$shiftx$/home/umesh/ttihp-metronome/src/mtr_lane.v:283$680 -port Y -portbit 0 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:283.59-283.73",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 120,
+      "mode": "inv",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:584.27-584.81",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$ternary$/home/umesh/ttihp-metronome/src/mtr_lane.v:584$993",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 120 -mode inv -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$ternary$/home/umesh/ttihp-metronome/src/mtr_lane.v:584$993 -port B -portbit 16 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:584.27-584.81",
+      "triage": "unproven"
+    },
+    {
+      "id": 123,
+      "mode": "const1",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:481.40-481.40",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$procmux$3264_CMP0",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 123 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$procmux$3264_CMP0 -port B -portbit 1 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:481.40-481.40 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:478.9-487.16",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 125,
+      "mode": "const0",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:220.34-220.53",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$ge$/home/umesh/ttihp-metronome/src/mtr_lane.v:220$1154",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 125 -mode const0 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$ge$/home/umesh/ttihp-metronome/src/mtr_lane.v:220$1154 -port B -portbit 4 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:220.34-220.53",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 126,
+      "mode": "const0",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_btu.v:198.35-198.35",
+      "module_file": "mtr_btu.v",
+      "cell": "$flatten\\u_btu1.$procmux$2090_CMP0",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 126 -mode const0 -module tt_um_umeshchess_metronome -cell $flatten\\u_btu1.$procmux$2090_CMP0 -port B -portbit 2 -src /home/umesh/ttihp-metronome/src/mtr_btu.v:198.35-198.35 -src /home/umesh/ttihp-metronome/src/mtr_btu.v:198.21-214.28",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 127,
+      "mode": "cnot0",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:728.87-728.87",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$procmux$3041",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 127 -mode cnot0 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$procmux$3041 -port B -portbit 10 -ctrlbit 13 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:728.87-728.87 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:724.29-732.36",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 133,
+      "mode": "const0",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_host_spi.v:99.17-99.27",
+      "module_file": "mtr_host_spi.v",
+      "cell": "$flatten\\u_host.$procmux$4510",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 133 -mode const0 -module tt_um_umeshchess_metronome -cell $flatten\\u_host.$procmux$4510 -port B -portbit 18 -src /home/umesh/ttihp-metronome/src/mtr_host_spi.v:99.17-99.27 -src /home/umesh/ttihp-metronome/src/mtr_host_spi.v:99.13-180.16",
+      "triage": "unproven"
+    },
+    {
+      "id": 135,
+      "mode": "const1",
+      "src": "/home/umesh/ttihp-metronome/src/project.v:628.61-628.61",
+      "module_file": "project.v",
+      "cell": "$procmux$5117",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 135 -mode const1 -module tt_um_umeshchess_metronome -cell $procmux$5117 -port B -portbit 22 -src /home/umesh/ttihp-metronome/src/project.v:628.61-628.61 -src /home/umesh/ttihp-metronome/src/project.v:589.17-641.24",
+      "triage": "unproven"
+    },
+    {
+      "id": 138,
+      "mode": "const0",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_pinfab.v:106.40-106.50",
+      "module_file": "mtr_pinfab.v",
+      "cell": "$flatten\\u_pinfab.$not$/home/umesh/ttihp-metronome/src/mtr_pinfab.v:106$431",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 138 -mode const0 -module tt_um_umeshchess_metronome -cell $flatten\\u_pinfab.$not$/home/umesh/ttihp-metronome/src/mtr_pinfab.v:106$431 -port A -portbit 0 -src /home/umesh/ttihp-metronome/src/mtr_pinfab.v:106.40-106.50",
+      "triage": "unproven"
+    },
+    {
+      "id": 139,
+      "mode": "const1",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_btu.v:300.74-300.88",
+      "module_file": "mtr_btu.v",
+      "cell": "$flatten\\u_btu1.$gt$/home/umesh/ttihp-metronome/src/mtr_btu.v:300$1448",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 139 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_btu1.$gt$/home/umesh/ttihp-metronome/src/mtr_btu.v:300$1448 -port A -portbit 4 -src /home/umesh/ttihp-metronome/src/mtr_btu.v:300.74-300.88",
+      "triage": "unproven"
+    },
+    {
+      "id": 140,
+      "mode": "const1",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:709.74-709.85",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$not$/home/umesh/ttihp-metronome/src/mtr_lane.v:709$1064",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 140 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$not$/home/umesh/ttihp-metronome/src/mtr_lane.v:709$1064 -port A -portbit 11 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:709.74-709.85",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 141,
+      "mode": "const0",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:429.17-429.27",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$ternary$/home/umesh/ttihp-metronome/src/mtr_lane.v:429$848",
+      "wire": "u_lane0.alu_rot_r0",
+      "cmd": "mutate -ctrl mutsel 8 141 -mode const0 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$ternary$/home/umesh/ttihp-metronome/src/mtr_lane.v:429$848 -port Y -portbit 3 -wire u_lane0.alu_rot_r0 -wirebit 3 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:429.17-429.27 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:429.35-429.103",
+      "triage": "unproven"
+    },
+    {
+      "id": 143,
+      "mode": "cnot1",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:669.25-669.36",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane1.$procmux$2923",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 143 -mode cnot1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$procmux$2923 -port A -portbit 3 -ctrlbit 1 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:669.25-669.36 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:669.21-676.24",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 144,
+      "mode": "inv",
+      "src": "/home/umesh/ttihp-metronome/src/project.v:54.17-54.27",
+      "module_file": "project.v",
+      "cell": "$procdff$5749",
+      "wire": "l0_crc_res",
+      "cmd": "mutate -ctrl mutsel 8 144 -mode inv -module tt_um_umeshchess_metronome -cell $procdff$5749 -port Q -portbit 25 -wire l0_crc_res -wirebit 25 -src /home/umesh/ttihp-metronome/src/project.v:54.17-54.27 -src /home/umesh/ttihp-metronome/src/project.v:533.5-702.8",
+      "triage": "unproven"
+    },
+    {
+      "id": 145,
+      "mode": "const0",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_btu.v:292.17-292.26",
+      "module_file": "mtr_btu.v",
+      "cell": "$flatten\\u_btu1.$eq$/home/umesh/ttihp-metronome/src/mtr_btu.v:302$1452",
+      "wire": "u_btu1.rx_nrz_ph",
+      "cmd": "mutate -ctrl mutsel 8 145 -mode const0 -module tt_um_umeshchess_metronome -cell $flatten\\u_btu1.$eq$/home/umesh/ttihp-metronome/src/mtr_btu.v:302$1452 -port B -portbit 10 -wire u_btu1.rx_nrz_ph -wirebit 10 -src /home/umesh/ttihp-metronome/src/mtr_btu.v:292.17-292.26 -src /home/umesh/ttihp-metronome/src/mtr_btu.v:302.65-302.84",
+      "triage": "unproven"
+    },
+    {
+      "id": 146,
+      "mode": "cnot1",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:578.17-578.24",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$ternary$/home/umesh/ttihp-metronome/src/mtr_lane.v:578$988",
+      "wire": "u_lane0.osr_pb1",
+      "cmd": "mutate -ctrl mutsel 8 146 -mode cnot1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$ternary$/home/umesh/ttihp-metronome/src/mtr_lane.v:578$988 -port Y -portbit 2 -ctrlbit 28 -wire u_lane0.osr_pb1 -wirebit 2 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:578.17-578.24 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:578.27-578.86",
+      "triage": "unproven"
+    },
+    {
+      "id": 147,
+      "mode": "const1",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_host_spi.v:147.32-147.32",
+      "module_file": "mtr_host_spi.v",
+      "cell": "$flatten\\u_host.$procmux$4458",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 147 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_host.$procmux$4458 -port B -portbit 2 -src /home/umesh/ttihp-metronome/src/mtr_host_spi.v:147.32-147.32 -src /home/umesh/ttihp-metronome/src/mtr_host_spi.v:112.25-160.32",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 148,
+      "mode": "inv",
+      "src": "unknown",
+      "module_file": "unknown",
+      "cell": "$memory\\u_lane0.u_rx_fifo.mem[2]$7420",
+      "wire": "u_lane0.u_rx_fifo.mem[2]",
+      "cmd": "mutate -ctrl mutsel 8 148 -mode inv -module tt_um_umeshchess_metronome -cell $memory\\u_lane0.u_rx_fifo.mem[2]$7420 -port Q -portbit 0 -wire u_lane0.u_rx_fifo.mem[2] -wirebit 0",
+      "triage": "unproven"
+    },
+    {
+      "id": 149,
+      "mode": "cnot1",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_pinfab.v:66.35-66.45",
+      "module_file": "mtr_pinfab.v",
+      "cell": "$flatten\\u_pinfab.$not$/home/umesh/ttihp-metronome/src/mtr_pinfab.v:66$182",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 149 -mode cnot1 -module tt_um_umeshchess_metronome -cell $flatten\\u_pinfab.$not$/home/umesh/ttihp-metronome/src/mtr_pinfab.v:66$182 -port Y -portbit 10 -ctrlbit 0 -src /home/umesh/ttihp-metronome/src/mtr_pinfab.v:66.35-66.45",
+      "triage": "unproven"
+    },
+    {
+      "id": 152,
+      "mode": "const1",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_tape.v:83.17-83.26",
+      "module_file": "mtr_tape.v",
+      "cell": "$flatten\\u_tape.$procmux$1561",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 152 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_tape.$procmux$1561 -port S -portbit 0 -src /home/umesh/ttihp-metronome/src/mtr_tape.v:83.17-83.26 -src /home/umesh/ttihp-metronome/src/mtr_tape.v:83.13-100.16",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 153,
+      "mode": "const1",
+      "src": "/home/umesh/ttihp-metronome/src/project.v:106.46-106.65",
+      "module_file": "project.v",
+      "cell": "$and$/home/umesh/ttihp-metronome/src/project.v:106$29",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 153 -mode const1 -module tt_um_umeshchess_metronome -cell $and$/home/umesh/ttihp-metronome/src/project.v:106$29 -port Y -portbit 12 -src /home/umesh/ttihp-metronome/src/project.v:106.46-106.65",
+      "triage": "unproven"
+    },
+    {
+      "id": 154,
+      "mode": "cnot1",
+      "src": "/home/umesh/ttihp-metronome/src/project.v:495.27-495.71",
+      "module_file": "project.v",
+      "cell": "$ternary$/home/umesh/ttihp-metronome/src/project.v:495$87",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 154 -mode cnot1 -module tt_um_umeshchess_metronome -cell $ternary$/home/umesh/ttihp-metronome/src/project.v:495$87 -port B -portbit 4 -ctrlbit 7 -src /home/umesh/ttihp-metronome/src/project.v:495.27-495.71",
+      "triage": "unproven"
+    },
+    {
+      "id": 155,
+      "mode": "const0",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:729.73-729.84",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane1.$not$/home/umesh/ttihp-metronome/src/mtr_lane.v:729$1072",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 155 -mode const0 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$not$/home/umesh/ttihp-metronome/src/mtr_lane.v:729$1072 -port Y -portbit 13 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:729.73-729.84",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 156,
+      "mode": "const1",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:563.55-563.73",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$ne$/home/umesh/ttihp-metronome/src/mtr_lane.v:563$969",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 156 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$ne$/home/umesh/ttihp-metronome/src/mtr_lane.v:563$969 -port A -portbit 0 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:563.55-563.73",
+      "triage": "unproven"
+    },
+    {
+      "id": 158,
+      "mode": "const0",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_pinfab.v:47.24-47.29",
+      "module_file": "mtr_pinfab.v",
+      "cell": "$flatten\\u_pinfab.$procdff$5689",
+      "wire": "u_pinfab.sync2",
+      "cmd": "mutate -ctrl mutsel 8 158 -mode const0 -module tt_um_umeshchess_metronome -cell $flatten\\u_pinfab.$procdff$5689 -port Q -portbit 11 -wire u_pinfab.sync2 -wirebit 11 -src /home/umesh/ttihp-metronome/src/mtr_pinfab.v:47.24-47.29 -src /home/umesh/ttihp-metronome/src/mtr_pinfab.v:49.5-61.8",
+      "triage": "unproven"
+    },
+    {
+      "id": 160,
+      "mode": "const0",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:710.65-710.65",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$procmux$2823",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 160 -mode const0 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$procmux$2823 -port A -portbit 29 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:710.65-710.65 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:708.29-715.36",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 161,
+      "mode": "cnot0",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:471.57-471.69",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$not$/home/umesh/ttihp-metronome/src/mtr_lane.v:471$882",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 161 -mode cnot0 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$not$/home/umesh/ttihp-metronome/src/mtr_lane.v:471$882 -port A -portbit 19 -ctrlbit 30 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:471.57-471.69",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 163,
+      "mode": "cnot0",
+      "src": "/home/umesh/ttihp-metronome/src/project.v:586.29-586.58",
+      "module_file": "project.v",
+      "cell": "$or$/home/umesh/ttihp-metronome/src/project.v:586$144",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 163 -mode cnot0 -module tt_um_umeshchess_metronome -cell $or$/home/umesh/ttihp-metronome/src/project.v:586$144 -port Y -portbit 7 -ctrlbit 1 -src /home/umesh/ttihp-metronome/src/project.v:586.29-586.58",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 164,
+      "mode": "const1",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_tape.v:43.26-43.48",
+      "module_file": "mtr_tape.v",
+      "cell": "$flatten\\u_tape.$ne$/home/umesh/ttihp-metronome/src/mtr_tape.v:43$1511",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 164 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_tape.$ne$/home/umesh/ttihp-metronome/src/mtr_tape.v:43$1511 -port B -portbit 9 -src /home/umesh/ttihp-metronome/src/mtr_tape.v:43.26-43.48",
+      "triage": "unproven"
+    },
+    {
+      "id": 167,
+      "mode": "const1",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:784.33-784.47",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$ne$/home/umesh/ttihp-metronome/src/mtr_lane.v:784$1091",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 167 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$ne$/home/umesh/ttihp-metronome/src/mtr_lane.v:784$1091 -port Y -portbit 0 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:784.33-784.47",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 168,
+      "mode": "const1",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:362.17-362.25",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$sub$/home/umesh/ttihp-metronome/src/mtr_lane.v:362$726",
+      "wire": "u_lane0.y_hi_dec",
+      "cmd": "mutate -ctrl mutsel 8 168 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$sub$/home/umesh/ttihp-metronome/src/mtr_lane.v:362$726 -port Y -portbit 16 -wire u_lane0.y_hi_dec -wirebit 16 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:362.17-362.25 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:362.30-362.58",
+      "triage": "unproven"
+    },
+    {
+      "id": 170,
+      "mode": "const0",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:575.32-575.61",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$shl$/home/umesh/ttihp-metronome/src/mtr_lane.v:575$985",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 170 -mode const0 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$shl$/home/umesh/ttihp-metronome/src/mtr_lane.v:575$985 -port A -portbit 2 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:575.32-575.61",
+      "triage": "unproven"
+    },
+    {
+      "id": 173,
+      "mode": "const1",
+      "src": "/home/umesh/ttihp-metronome/src/project.v:155.30-155.41",
+      "module_file": "project.v",
+      "cell": "$logic_and$/home/umesh/ttihp-metronome/src/project.v:157$37",
+      "wire": "l1_sync_req",
+      "cmd": "mutate -ctrl mutsel 8 173 -mode const1 -module tt_um_umeshchess_metronome -cell $logic_and$/home/umesh/ttihp-metronome/src/project.v:157$37 -port B -portbit 0 -wire l1_sync_req -wirebit 0 -src /home/umesh/ttihp-metronome/src/project.v:155.30-155.41 -src /home/umesh/ttihp-metronome/src/project.v:157.33-157.59",
+      "triage": "unproven"
+    },
+    {
+      "id": 174,
+      "mode": "inv",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:462.25-462.74",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$ternary$/home/umesh/ttihp-metronome/src/mtr_lane.v:462$868",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 174 -mode inv -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$ternary$/home/umesh/ttihp-metronome/src/mtr_lane.v:462$868 -port B -portbit 25 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:462.25-462.74",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 175,
+      "mode": "const1",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:739.37-739.44",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane1.$procmux$2856",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 175 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$procmux$2856 -port Y -portbit 23 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:739.37-739.44 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:739.33-740.69",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 176,
+      "mode": "const0",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_btu.v:385.38-385.137",
+      "module_file": "mtr_btu.v",
+      "cell": "$flatten\\u_btu0.$procmux$1740",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 176 -mode const0 -module tt_um_umeshchess_metronome -cell $flatten\\u_btu0.$procmux$1740 -port B -portbit 1 -src /home/umesh/ttihp-metronome/src/mtr_btu.v:385.38-385.137 -src /home/umesh/ttihp-metronome/src/mtr_btu.v:385.34-425.28",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 184,
+      "mode": "cnot0",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:504.36-504.55",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane1.$xor$/home/umesh/ttihp-metronome/src/mtr_lane.v:504$898",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 184 -mode cnot0 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$xor$/home/umesh/ttihp-metronome/src/mtr_lane.v:504$898 -port A -portbit 14 -ctrlbit 2 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:504.36-504.55",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 187,
+      "mode": "const1",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:423.34-423.58",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$lt$/home/umesh/ttihp-metronome/src/mtr_lane.v:423$839",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 187 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$lt$/home/umesh/ttihp-metronome/src/mtr_lane.v:423$839 -port A -portbit 3 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:423.34-423.58",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 188,
+      "mode": "cnot1",
+      "src": "unknown",
+      "module_file": "unknown",
+      "cell": "$memory\\u_lane0.u_rx_fifo.mem[2]$7420",
+      "wire": "u_lane0.u_rx_fifo.mem[2]",
+      "cmd": "mutate -ctrl mutsel 8 188 -mode cnot1 -module tt_um_umeshchess_metronome -cell $memory\\u_lane0.u_rx_fifo.mem[2]$7420 -port Q -portbit 18 -ctrlbit 13 -wire u_lane0.u_rx_fifo.mem[2] -wirebit 18",
+      "triage": "unproven"
+    },
+    {
+      "id": 192,
+      "mode": "const1",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:606.13-606.19",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane1.$procmux$2847",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 192 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$procmux$2847 -port S -portbit 0 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:606.13-606.19 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:606.9-798.12",
+      "triage": "unproven"
+    },
+    {
+      "id": 197,
+      "mode": "cnot0",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:470.43-470.100",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane1.$or$/home/umesh/ttihp-metronome/src/mtr_lane.v:470$881",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 197 -mode cnot0 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$or$/home/umesh/ttihp-metronome/src/mtr_lane.v:470$881 -port A -portbit 21 -ctrlbit 10 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:470.43-470.100",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 198,
+      "mode": "inv",
+      "src": "unknown",
+      "module_file": "unknown",
+      "cell": "$memory\\u_lane0.u_rx_fifo.mem[2]$7420",
+      "wire": "u_lane0.u_rx_fifo.mem[2]",
+      "cmd": "mutate -ctrl mutsel 8 198 -mode inv -module tt_um_umeshchess_metronome -cell $memory\\u_lane0.u_rx_fifo.mem[2]$7420 -port Q -portbit 28 -wire u_lane0.u_rx_fifo.mem[2] -wirebit 28",
+      "triage": "unproven"
+    },
+    {
+      "id": 199,
+      "mode": "cnot1",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_lane.v:379.17-379.23",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane1.$add$/home/umesh/ttihp-metronome/src/mtr_lane.v:379$740",
+      "wire": "u_lane1.ia_2_0",
+      "cmd": "mutate -ctrl mutsel 8 199 -mode cnot1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$add$/home/umesh/ttihp-metronome/src/mtr_lane.v:379$740 -port Y -portbit 4 -ctrlbit 1 -wire u_lane1.ia_2_0 -wirebit 4 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:379.17-379.23 -src /home/umesh/ttihp-metronome/src/mtr_lane.v:379.30-379.70",
+      "triage": "proven_equivalent"
+    },
+    {
+      "id": 200,
+      "mode": "const0",
+      "src": "/home/umesh/ttihp-metronome/src/mtr_btu.v:64.10-64.14",
+      "module_file": "mtr_btu.v",
+      "cell": "$flatten\\u_btu1.$not$/home/umesh/ttihp-metronome/src/mtr_btu.v:64$1354",
+      "wire": "u_btu1.k_dm",
+      "cmd": "mutate -ctrl mutsel 8 200 -mode const0 -module tt_um_umeshchess_metronome -cell $flatten\\u_btu1.$not$/home/umesh/ttihp-metronome/src/mtr_btu.v:64$1354 -port Y -portbit 0 -wire u_btu1.k_dm -wirebit 0 -src /home/umesh/ttihp-metronome/src/mtr_btu.v:64.10-64.14 -src /home/umesh/ttihp-metronome/src/mtr_btu.v:64.17-64.25",
+      "triage": "unproven"
+    }
+  ],
+  "triage_summary": {
+    "method": "yosys equiv_make + equiv_simple -undef + equiv_induct -seq 3 + equiv_status -assert (120s timeout)",
+    "proven_equivalent": 44,
+    "unproven": 56,
+    "timeout_inconclusive": 0,
+    "lower_bound_score_excl_equiv_pct": 64.1,
+    "proven_equivalent_by_file": {
+      "mtr_btu.v": 4,
+      "mtr_crc.v": 1,
+      "mtr_decode.v": 2,
+      "mtr_host_spi.v": 1,
+      "mtr_lane.v": 30,
+      "mtr_tape.v": 1,
+      "project.v": 5
+    },
+    "unproven_by_file": {
+      "mtr_btu.v": 6,
+      "mtr_crc.v": 1,
+      "mtr_host_spi.v": 1,
+      "mtr_lane.v": 26,
+      "mtr_pinfab.v": 7,
+      "mtr_tape.v": 1,
+      "project.v": 11,
+      "unknown": 3
+    },
+    "timeout_inconclusive_by_file": {}
+  }
+}

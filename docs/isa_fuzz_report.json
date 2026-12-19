@@ -16,7 +16,7 @@
   "total_programs": 10000,
   "total_cycles": 1500000,
   "mismatches": 0,
-  "elapsed_sec": 9.51,
+  "elapsed_sec": 8.23,
   "opcodes_generated": {
     "ALU": 36651,
     "CALL": 18397,
@@ -34,5 +34,82 @@
     "TXB": 18280,
     "WAIT": 18532,
     "XLANE": 18715
+  },
+  "executed_opcodes": {
+    "ALU": 44100,
+    "CALL": 78763,
+    "CRC": 21642,
+    "FIFO": 19347,
+    "IN": 22125,
+    "JMP": 44525,
+    "MOV": 21686,
+    "NOP": 21509,
+    "OUT": 22931,
+    "RET": 17452,
+    "RXB": 20541,
+    "SET": 21414,
+    "SYS": 25451,
+    "TXB": 20781,
+    "WAIT": 22012,
+    "XLANE": 21499
+  },
+  "stalled_opcodes": {
+    "FIFO": 77372,
+    "RXB": 20045,
+    "TXB": 20619,
+    "WAIT": 9922,
+    "XLANE": 10670
+  },
+  "state_coverage": {
+    "jmp_conds_taken": 20,
+    "jmp_conds_not_taken": 19,
+    "wait_srcs_matched": 8,
+    "wait_srcs_timed_out": 7,
+    "alu_ops_retired": 8,
+    "alu_z_hits": 24365,
+    "alu_c_hits": 3988,
+    "fifo_push_retired": 7171,
+    "fifo_pull_retired": 6868,
+    "fifo_full_seen": 14550,
+    "fifo_empty_seen": 74843,
+    "crc_subs_retired": {
+      "0": 3921,
+      "1": 4578,
+      "2": 4370,
+      "3": 4373,
+      "4": 4400
+    },
+    "txb_srcs_retired": {
+      "0": 2736,
+      "1": 2486,
+      "2": 2453,
+      "3": 2698,
+      "4": 2745,
+      "5": 2539,
+      "6": 2509,
+      "7": 2615
+    },
+    "rxb_dsts_retired": {
+      "0": 9997,
+      "1": 10544
+    },
+    "xlane_kinds_retired": {
+      "0": 5310,
+      "1": 5357,
+      "2": 5207,
+      "3": 5625
+    },
+    "sys_subs_retired": {
+      "0": 5333,
+      "1": 3086,
+      "2": 5162,
+      "3": 5365,
+      "4": 6505
+    },
+    "max_call_stack_depth": 4,
+    "stack_overflow_hits": 59867,
+    "stack_underflow_hits": 12277,
+    "side_set_applied": 268190,
+    "rep_hold_cycles": 355556
   }
 }

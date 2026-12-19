@@ -22,9 +22,8 @@ jobs:
 
       - name: Install OSS CAD Suite (yosys, sby, z3, verilator)
         run: |
-          LATEST_URL=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/YosysHQ/oss-cad-suite-build/releases/latest)
-          TAG="${LATEST_URL##*/}"
-          VER="${TAG//-/}"
+          TAG="2026-12-19"
+          VER="20261219"
           curl -fsSL "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/${TAG}/oss-cad-suite-linux-x64-${VER}.tgz" -o /tmp/oss-cad-suite.tgz
           tar -xzf /tmp/oss-cad-suite.tgz -C /tmp
           echo "/tmp/oss-cad-suite/bin" >> "$GITHUB_PATH"
@@ -32,6 +31,10 @@ jobs:
       - name: Run 4/4 SymbiYosys k-Induction Proofs + 8/8 Verilator Suites + 5/5 Targeted Mutations
         run: |
           bash tools/run_verify.sh
+
+      - name: Run Flagship 53-Bit CAN 2.0A Hardware Fault-Injection Sweep (TAPE + sigrok-cli)
+        run: |
+          python3 tools/run_fi_sweep.py
 
       - name: Run 12/12 Independent sigrok-cli TAPE Protocol Decodes
         run: |
@@ -53,9 +56,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y python3-yaml curl xz-utils
-          LATEST_URL=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/YosysHQ/oss-cad-suite-build/releases/latest)
-          TAG="${LATEST_URL##*/}"
-          VER="${TAG//-/}"
+          TAG="2026-12-19"
+          VER="20261219"
           curl -fsSL "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/${TAG}/oss-cad-suite-linux-x64-${VER}.tgz" -o /tmp/oss-cad-suite.tgz
           tar -xzf /tmp/oss-cad-suite.tgz -C /tmp
           echo "/tmp/oss-cad-suite/bin" >> "$GITHUB_PATH"

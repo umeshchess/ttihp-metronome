@@ -62,8 +62,9 @@ Simulation-only whole-RTL Yosys mutation testing (`tools/run_yosys_mutate.py`) p
 | Campaign | Seed | Raw Killed | `proven_equivalent` | `unproven` (Upper Bound on Gaps) | Lower-Bound Kill Rate (Excl. Proven-Equiv) | Report |
 |---|---|---:|---:|---:|---:|---|
 | **Baseline (initial 5 SV suites)** | `20261219` | 56/200 (28.0%) | — | — | — | *(before `tb_mut_killer.sv`)* |
-| **Tuned Seed (post `tb_mut_killer.sv`)** | `20261219` | **105/200 (52.5%)** | 33 | 62 | **≥ 62.9%** (105/167) | [`docs/yosys_mutation_200.json`](yosys_mutation_200.json) |
-| **Untouched Holdout Seed (zero tuning)** | `20270118` | **100/200 (50.0%)** | 44 | 56 | **≥ 64.1%** (100/156) | [`docs/yosys_mutation_holdout.json`](yosys_mutation_holdout.json) |
+| **Primary Seed (Sim + Formal)** | `20261219` | **126/200 (63.0%, sim 122)** | 29 | 45 | **73.7%** (126/171) | [`docs/yosys_mutation_200.json`](yosys_mutation_200.json) |
+| **Holdout Seed 1 (Sim + Formal)** | `20270118` | **123/200 (61.5%, sim 116)** | 38 | 39 | **75.9%** (123/162) | [`docs/yosys_mutation_holdout.json`](yosys_mutation_holdout.json) |
+| **Holdout Seed 2 (Sim + Formal)** | `20270201` | **122/200 (61.0%, sim 118)** | 36 | 42 | **74.4%** (122/164) | [`docs/yosys_mutation_holdout2.json`](yosys_mutation_holdout2.json) |
 | **Combined (400 Mutants)** | Both | **205/400 (51.3%)** | **77** | **118** | **≥ 63.5%** (205/323) | Both JSON files |
 
 *Interpretation note:* **`unproven`** means Yosys's bounded equivalence check (`equiv_induct -seq 3`) did not prove the mutant identical to golden RTL—which includes both genuine simulation blind spots and mutants that only diverge in unreachable states. Thus `unproven` is strictly an **upper bound** on real gaps, and `killed / (200 - proven_equivalent)` is a conservative **lower bound** on true non-equivalent mutation score. The untouched holdout seed (`20270118`) matches the tuned seed within 2.5 percentage points raw (and exceeds it by +1.2% excl. proven-equivalent), confirming `tb_mut_killer.sv` generalized across the RTL rather than overfitting one seed. Note also that `mtr_pinfab.v`'s simulation-only `unproven` survivors do not invoke `formal/pinfab_safety.sby`, which independently proves open-drain safety by k-induction.

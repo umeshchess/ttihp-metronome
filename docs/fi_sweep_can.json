@@ -1,6 +1,7 @@
 {
   "summary": {
     "protocol": "CAN 2.0A 1.00 Mbps (ID=0x123, DLC=2, DATA=0xA500, CRC-15=0x2DA2)",
+    "shared_clock_note": "Lane 0 and Lane 1 share a single 60.0 MHz clock domain; inter-node frequency skew is not stressed.",
     "total_wire_bits_swept": 53,
     "stuff_bits_in_frame": 2,
     "protected_total": 52,
@@ -15,9 +16,34 @@
     "sigrok_counts": {
       "PROTO_ERR": 10,
       "CORRUPT_FRAME": 43
+    },
+    "width_phase": {
+      "total_points_per_mode": 77,
+      "filter_off_caught": 24,
+      "filter_on_caught": 23,
+      "filter_off_1cyc_hits": 1,
+      "filter_on_1cyc_hits": 0
+    },
+    "burst_and_2bit": {
+      "burst_total": 147,
+      "burst_caught": 147,
+      "burst_escaped": 0,
+      "burst_outcomes": {
+        "CRC15_FAIL": 131,
+        "STUFF_AND_CRC": 16
+      },
+      "dual_bit_total": 20,
+      "dual_bit_caught": 20,
+      "dual_bit_escaped": 0,
+      "dual_bit_outcomes": {
+        "CRC15_FAIL": 14,
+        "STUFF_AND_CRC": 6
+      },
+      "burst_escape_examples": [],
+      "dual_bit_escape_examples": []
     }
   },
-  "bits": [
+  "exp_a_bits": [
     {
       "bit_idx": -1,
       "clean_val": 1,
@@ -28,6 +54,8 @@
       "hdr_hex": "09182",
       "dat_hex": "a500",
       "crc_hex": "2da2",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "BASELINE",
       "label": "Clean",
       "hw_outcome": "BASELINE_CLEAN",
@@ -38,9 +66,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -53,6 +79,8 @@
       "hdr_hex": "49182",
       "dat_hex": "a500",
       "crc_hex": "2da2",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "SOF",
       "label": "SOF[0]",
       "hw_outcome": "CRC15_FAIL",
@@ -63,9 +91,7 @@
         "can-1: Start of frame (SOF) must be a dominant bit",
         "can-1: 0",
         "can-1: 0",
-        "can-1: 1",
-        "can-1: 0",
-        "can-1: 0"
+        "can-1: 1"
       ]
     },
     {
@@ -78,6 +104,8 @@
       "hdr_hex": "29182",
       "dat_hex": "a500",
       "crc_hex": "2da2",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "ID",
       "label": "ID[1]",
       "hw_outcome": "CRC15_FAIL",
@@ -88,9 +116,7 @@
         "can-1: 1",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -103,6 +129,8 @@
       "hdr_hex": "19182",
       "dat_hex": "a500",
       "crc_hex": "2da2",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "ID",
       "label": "ID[2]",
       "hw_outcome": "CRC15_FAIL",
@@ -113,9 +141,7 @@
         "can-1: 0",
         "can-1: 1",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -128,6 +154,8 @@
       "hdr_hex": "02305",
       "dat_hex": "4a00",
       "crc_hex": "5b45",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "ID",
       "label": "ID[3]",
       "hw_outcome": "STUFF_AND_CRC",
@@ -138,9 +166,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 0",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -153,6 +179,8 @@
       "hdr_hex": "0d182",
       "dat_hex": "a500",
       "crc_hex": "2da2",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "ID",
       "label": "ID[4]",
       "hw_outcome": "CRC15_FAIL",
@@ -163,8 +191,6 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 1",
-        "can-1: 0",
         "can-1: 1"
       ]
     },
@@ -178,6 +204,8 @@
       "hdr_hex": "0b182",
       "dat_hex": "a500",
       "crc_hex": "2da2",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "ID",
       "label": "ID[5]",
       "hw_outcome": "CRC15_FAIL",
@@ -188,9 +216,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 1",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -203,6 +229,8 @@
       "hdr_hex": "08305",
       "dat_hex": "4a00",
       "crc_hex": "5b45",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "ID",
       "label": "ID[6]",
       "hw_outcome": "STUFF_AND_CRC",
@@ -213,8 +241,6 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
         "can-1: 0"
       ]
     },
@@ -228,6 +254,8 @@
       "hdr_hex": "09982",
       "dat_hex": "a500",
       "crc_hex": "2da2",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "ID",
       "label": "ID[7]",
       "hw_outcome": "CRC15_FAIL",
@@ -238,9 +266,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -253,6 +279,8 @@
       "hdr_hex": "09582",
       "dat_hex": "a500",
       "crc_hex": "2da2",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "ID",
       "label": "ID[8]",
       "hw_outcome": "CRC15_FAIL",
@@ -263,9 +291,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -278,6 +304,8 @@
       "hdr_hex": "09382",
       "dat_hex": "a500",
       "crc_hex": "2da2",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "ID",
       "label": "ID[9]",
       "hw_outcome": "CRC15_FAIL",
@@ -288,9 +316,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -303,6 +329,8 @@
       "hdr_hex": "09082",
       "dat_hex": "a500",
       "crc_hex": "2da2",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "ID",
       "label": "ID[10]",
       "hw_outcome": "CRC15_FAIL",
@@ -313,9 +341,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -328,6 +354,8 @@
       "hdr_hex": "09106",
       "dat_hex": "a500",
       "crc_hex": "2da2",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "ID",
       "label": "ID[11]",
       "hw_outcome": "STUFF_AND_CRC",
@@ -338,9 +366,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -353,6 +379,8 @@
       "hdr_hex": "091c3",
       "dat_hex": "5280",
       "crc_hex": "16d1",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "CTRL",
       "label": "CTRL[12]",
       "hw_outcome": "CRC15_FAIL",
@@ -363,9 +391,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -378,6 +404,8 @@
       "hdr_hex": "091a3",
       "dat_hex": "5280",
       "crc_hex": "16d1",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "CTRL",
       "label": "CTRL[13]",
       "hw_outcome": "CRC15_FAIL",
@@ -388,9 +416,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -403,6 +429,8 @@
       "hdr_hex": "09193",
       "dat_hex": "5280",
       "crc_hex": "16d1",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "CTRL",
       "label": "CTRL[14]",
       "hw_outcome": "CRC15_FAIL",
@@ -413,9 +441,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -428,6 +454,8 @@
       "hdr_hex": "0918b",
       "dat_hex": "5280",
       "crc_hex": "16d1",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "CTRL",
       "label": "CTRL[15]",
       "hw_outcome": "CRC15_FAIL",
@@ -438,9 +466,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -453,6 +479,8 @@
       "hdr_hex": "09187",
       "dat_hex": "5280",
       "crc_hex": "16d1",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "CTRL",
       "label": "CTRL[16]",
       "hw_outcome": "CRC15_FAIL",
@@ -463,9 +491,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -478,6 +504,8 @@
       "hdr_hex": "09182",
       "dat_hex": "a500",
       "crc_hex": "2da2",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "STUFF",
       "label": "Stuff(1)",
       "hw_outcome": "STUFF_ERR",
@@ -488,9 +516,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -503,6 +529,8 @@
       "hdr_hex": "09180",
       "dat_hex": "a500",
       "crc_hex": "2da2",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "CTRL",
       "label": "CTRL[17]",
       "hw_outcome": "CRC15_FAIL",
@@ -513,9 +541,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -528,6 +554,8 @@
       "hdr_hex": "09183",
       "dat_hex": "a500",
       "crc_hex": "2da2",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "CTRL",
       "label": "CTRL[18]",
       "hw_outcome": "CRC15_FAIL",
@@ -538,9 +566,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -553,6 +579,8 @@
       "hdr_hex": "09182",
       "dat_hex": "2500",
       "crc_hex": "2da2",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "DATA",
       "label": "DATA[19]",
       "hw_outcome": "CRC15_FAIL",
@@ -563,9 +591,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -578,6 +604,8 @@
       "hdr_hex": "09182",
       "dat_hex": "e500",
       "crc_hex": "2da2",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "DATA",
       "label": "DATA[20]",
       "hw_outcome": "CRC15_FAIL",
@@ -588,9 +616,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -603,6 +629,8 @@
       "hdr_hex": "09182",
       "dat_hex": "8500",
       "crc_hex": "2da2",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "DATA",
       "label": "DATA[21]",
       "hw_outcome": "CRC15_FAIL",
@@ -613,9 +641,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -628,6 +654,8 @@
       "hdr_hex": "09182",
       "dat_hex": "b500",
       "crc_hex": "2da2",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "DATA",
       "label": "DATA[22]",
       "hw_outcome": "CRC15_FAIL",
@@ -638,9 +666,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -653,6 +679,8 @@
       "hdr_hex": "09182",
       "dat_hex": "ad00",
       "crc_hex": "2da2",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "DATA",
       "label": "DATA[23]",
       "hw_outcome": "CRC15_FAIL",
@@ -663,9 +691,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -678,6 +704,8 @@
       "hdr_hex": "09182",
       "dat_hex": "a100",
       "crc_hex": "2da2",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "DATA",
       "label": "DATA[24]",
       "hw_outcome": "CRC15_FAIL",
@@ -688,9 +716,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -703,6 +729,8 @@
       "hdr_hex": "09182",
       "dat_hex": "a700",
       "crc_hex": "2da2",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "DATA",
       "label": "DATA[25]",
       "hw_outcome": "CRC15_FAIL",
@@ -713,9 +741,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -728,6 +754,8 @@
       "hdr_hex": "09182",
       "dat_hex": "a408",
       "crc_hex": "2da2",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "DATA",
       "label": "DATA[26]",
       "hw_outcome": "STUFF_AND_CRC",
@@ -738,9 +766,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -753,6 +779,8 @@
       "hdr_hex": "09182",
       "dat_hex": "a584",
       "crc_hex": "16d1",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "DATA",
       "label": "DATA[27]",
       "hw_outcome": "CRC15_FAIL",
@@ -763,9 +791,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -778,6 +804,8 @@
       "hdr_hex": "09182",
       "dat_hex": "a544",
       "crc_hex": "16d1",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "DATA",
       "label": "DATA[28]",
       "hw_outcome": "CRC15_FAIL",
@@ -788,9 +816,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -803,6 +829,8 @@
       "hdr_hex": "09182",
       "dat_hex": "a524",
       "crc_hex": "16d1",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "DATA",
       "label": "DATA[29]",
       "hw_outcome": "CRC15_FAIL",
@@ -813,9 +841,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -828,6 +854,8 @@
       "hdr_hex": "09182",
       "dat_hex": "a514",
       "crc_hex": "16d1",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "DATA",
       "label": "DATA[30]",
       "hw_outcome": "CRC15_FAIL",
@@ -838,9 +866,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -853,6 +879,8 @@
       "hdr_hex": "09182",
       "dat_hex": "a50c",
       "crc_hex": "16d1",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "DATA",
       "label": "DATA[31]",
       "hw_outcome": "CRC15_FAIL",
@@ -863,9 +891,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -878,6 +904,8 @@
       "hdr_hex": "09182",
       "dat_hex": "a500",
       "crc_hex": "1b45",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "STUFF",
       "label": "Stuff(1)",
       "hw_outcome": "STUFF_AND_CRC",
@@ -888,9 +916,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -903,6 +929,8 @@
       "hdr_hex": "09182",
       "dat_hex": "a504",
       "crc_hex": "2da2",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "DATA",
       "label": "DATA[32]",
       "hw_outcome": "CRC15_FAIL",
@@ -913,9 +941,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -928,6 +954,8 @@
       "hdr_hex": "09182",
       "dat_hex": "a502",
       "crc_hex": "2da2",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "DATA",
       "label": "DATA[33]",
       "hw_outcome": "CRC15_FAIL",
@@ -938,9 +966,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -953,6 +979,8 @@
       "hdr_hex": "09182",
       "dat_hex": "a501",
       "crc_hex": "2da2",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "DATA",
       "label": "DATA[34]",
       "hw_outcome": "CRC15_FAIL",
@@ -963,9 +991,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -978,6 +1004,8 @@
       "hdr_hex": "09182",
       "dat_hex": "a500",
       "crc_hex": "6da2",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "CRC15",
       "label": "CRC15[35]",
       "hw_outcome": "CRC15_FAIL",
@@ -988,9 +1016,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -1003,6 +1029,8 @@
       "hdr_hex": "09182",
       "dat_hex": "a500",
       "crc_hex": "1b45",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "CRC15",
       "label": "CRC15[36]",
       "hw_outcome": "STUFF_AND_CRC",
@@ -1013,9 +1041,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -1028,6 +1054,8 @@
       "hdr_hex": "09182",
       "dat_hex": "a500",
       "crc_hex": "3da2",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "CRC15",
       "label": "CRC15[37]",
       "hw_outcome": "CRC15_FAIL",
@@ -1038,9 +1066,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -1053,6 +1079,8 @@
       "hdr_hex": "09182",
       "dat_hex": "a500",
       "crc_hex": "25a2",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "CRC15",
       "label": "CRC15[38]",
       "hw_outcome": "CRC15_FAIL",
@@ -1063,9 +1091,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -1078,6 +1104,8 @@
       "hdr_hex": "09182",
       "dat_hex": "a500",
       "crc_hex": "29a2",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "CRC15",
       "label": "CRC15[39]",
       "hw_outcome": "CRC15_FAIL",
@@ -1088,9 +1116,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -1103,6 +1129,8 @@
       "hdr_hex": "09182",
       "dat_hex": "a500",
       "crc_hex": "2fc5",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "CRC15",
       "label": "CRC15[40]",
       "hw_outcome": "CRC15_FAIL",
@@ -1113,9 +1141,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -1128,6 +1154,8 @@
       "hdr_hex": "09182",
       "dat_hex": "a500",
       "crc_hex": "2ca2",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "CRC15",
       "label": "CRC15[41]",
       "hw_outcome": "CRC15_FAIL",
@@ -1138,9 +1166,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -1153,6 +1179,8 @@
       "hdr_hex": "09182",
       "dat_hex": "a500",
       "crc_hex": "2d22",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "CRC15",
       "label": "CRC15[42]",
       "hw_outcome": "CRC15_FAIL",
@@ -1163,9 +1191,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -1178,6 +1204,8 @@
       "hdr_hex": "09182",
       "dat_hex": "a500",
       "crc_hex": "2de2",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "CRC15",
       "label": "CRC15[43]",
       "hw_outcome": "CRC15_FAIL",
@@ -1188,9 +1216,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -1203,6 +1229,8 @@
       "hdr_hex": "09182",
       "dat_hex": "a500",
       "crc_hex": "2d81",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "CRC15",
       "label": "CRC15[44]",
       "hw_outcome": "CRC15_FAIL",
@@ -1213,9 +1241,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -1228,6 +1254,8 @@
       "hdr_hex": "09182",
       "dat_hex": "a500",
       "crc_hex": "2db2",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "CRC15",
       "label": "CRC15[45]",
       "hw_outcome": "CRC15_FAIL",
@@ -1238,9 +1266,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -1253,6 +1279,8 @@
       "hdr_hex": "09182",
       "dat_hex": "a500",
       "crc_hex": "2daa",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "CRC15",
       "label": "CRC15[46]",
       "hw_outcome": "CRC15_FAIL",
@@ -1263,9 +1291,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -1278,6 +1304,8 @@
       "hdr_hex": "09182",
       "dat_hex": "a500",
       "crc_hex": "2da6",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "CRC15",
       "label": "CRC15[47]",
       "hw_outcome": "CRC15_FAIL",
@@ -1288,9 +1316,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -1303,6 +1329,8 @@
       "hdr_hex": "09182",
       "dat_hex": "a500",
       "crc_hex": "2da0",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "CRC15",
       "label": "CRC15[48]",
       "hw_outcome": "CRC15_FAIL",
@@ -1313,9 +1341,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -1328,6 +1354,8 @@
       "hdr_hex": "09182",
       "dat_hex": "a500",
       "crc_hex": "2da3",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "CRC15",
       "label": "CRC15[49]",
       "hw_outcome": "CRC15_FAIL",
@@ -1338,9 +1366,7 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
     },
     {
@@ -1353,6 +1379,8 @@
       "hdr_hex": "09182",
       "dat_hex": "a500",
       "crc_hex": "2da2",
+      "t_sof_rel": 895,
+      "t_flt_lat": 676,
       "field": "DELIM",
       "label": "DELIM[50]",
       "hw_outcome": "DELIM_UNPROTECTED",
@@ -1363,10 +1391,3235 @@
         "can-1: 0",
         "can-1: 0",
         "can-1: 1",
-        "can-1: 0",
-        "can-1: 0",
-        "can-1: 1"
+        "can-1: 0"
       ]
+    }
+  ],
+  "exp_b_width_phase": [
+    {
+      "filt_en": 0,
+      "dur_cyc": 1,
+      "phase_cyc": 0,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 1,
+      "phase_cyc": 10,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 1,
+      "phase_cyc": 20,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 1,
+      "phase_cyc": 26,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 1,
+      "phase_cyc": 28,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 1,
+      "phase_cyc": 30,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "1280"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 1,
+      "phase_cyc": 32,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 1,
+      "phase_cyc": 34,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 1,
+      "phase_cyc": 38,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 1,
+      "phase_cyc": 45,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 1,
+      "phase_cyc": 52,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 2,
+      "phase_cyc": 0,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 2,
+      "phase_cyc": 10,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 2,
+      "phase_cyc": 20,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 2,
+      "phase_cyc": 26,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 2,
+      "phase_cyc": 28,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "2500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 2,
+      "phase_cyc": 30,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "2500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 2,
+      "phase_cyc": 32,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 2,
+      "phase_cyc": 34,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 2,
+      "phase_cyc": 38,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 2,
+      "phase_cyc": 45,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 2,
+      "phase_cyc": 52,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 3,
+      "phase_cyc": 0,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 3,
+      "phase_cyc": 10,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 3,
+      "phase_cyc": 20,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 3,
+      "phase_cyc": 26,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 3,
+      "phase_cyc": 28,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "4a00"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 3,
+      "phase_cyc": 30,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "2500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 3,
+      "phase_cyc": 32,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 3,
+      "phase_cyc": 34,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 3,
+      "phase_cyc": 38,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 3,
+      "phase_cyc": 45,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 3,
+      "phase_cyc": 52,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 5,
+      "phase_cyc": 0,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 5,
+      "phase_cyc": 10,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 5,
+      "phase_cyc": 20,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 5,
+      "phase_cyc": 26,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "4a00"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 5,
+      "phase_cyc": 28,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "4a00"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 5,
+      "phase_cyc": 30,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "2500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 5,
+      "phase_cyc": 32,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 5,
+      "phase_cyc": 34,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 5,
+      "phase_cyc": 38,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 5,
+      "phase_cyc": 45,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 5,
+      "phase_cyc": 52,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 10,
+      "phase_cyc": 0,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 10,
+      "phase_cyc": 10,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 10,
+      "phase_cyc": 20,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "2500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 10,
+      "phase_cyc": 26,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "4a00"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 10,
+      "phase_cyc": 28,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "4a00"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 10,
+      "phase_cyc": 30,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "2500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 10,
+      "phase_cyc": 32,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 10,
+      "phase_cyc": 34,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 10,
+      "phase_cyc": 38,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 10,
+      "phase_cyc": 45,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 10,
+      "phase_cyc": 52,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 20,
+      "phase_cyc": 0,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 20,
+      "phase_cyc": 10,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "2500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 20,
+      "phase_cyc": 20,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "4a00"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 20,
+      "phase_cyc": 26,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "4a00"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 20,
+      "phase_cyc": 28,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "4a00"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 20,
+      "phase_cyc": 30,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "2500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 20,
+      "phase_cyc": 32,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 20,
+      "phase_cyc": 34,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 20,
+      "phase_cyc": 38,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 20,
+      "phase_cyc": 45,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 20,
+      "phase_cyc": 52,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 40,
+      "phase_cyc": 0,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "2500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 40,
+      "phase_cyc": 10,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "2500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 40,
+      "phase_cyc": 20,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "2500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 40,
+      "phase_cyc": 26,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "2500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 40,
+      "phase_cyc": 28,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "2500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 40,
+      "phase_cyc": 30,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "5280"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 40,
+      "phase_cyc": 32,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 40,
+      "phase_cyc": 34,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 40,
+      "phase_cyc": 38,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 40,
+      "phase_cyc": 45,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 0,
+      "dur_cyc": 40,
+      "phase_cyc": 52,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "e500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 1,
+      "phase_cyc": 0,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 1,
+      "phase_cyc": 10,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 1,
+      "phase_cyc": 20,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 1,
+      "phase_cyc": 26,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 1,
+      "phase_cyc": 28,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 1,
+      "phase_cyc": 30,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 1,
+      "phase_cyc": 32,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 1,
+      "phase_cyc": 34,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 1,
+      "phase_cyc": 38,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 1,
+      "phase_cyc": 45,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 1,
+      "phase_cyc": 52,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 2,
+      "phase_cyc": 0,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 2,
+      "phase_cyc": 10,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 2,
+      "phase_cyc": 20,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 2,
+      "phase_cyc": 26,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 2,
+      "phase_cyc": 28,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "2500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 2,
+      "phase_cyc": 30,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "2500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 2,
+      "phase_cyc": 32,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 2,
+      "phase_cyc": 34,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 2,
+      "phase_cyc": 38,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 2,
+      "phase_cyc": 45,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 2,
+      "phase_cyc": 52,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 3,
+      "phase_cyc": 0,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 3,
+      "phase_cyc": 10,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 3,
+      "phase_cyc": 20,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 3,
+      "phase_cyc": 26,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 3,
+      "phase_cyc": 28,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "4a00"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 3,
+      "phase_cyc": 30,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "2500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 3,
+      "phase_cyc": 32,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 3,
+      "phase_cyc": 34,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 3,
+      "phase_cyc": 38,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 3,
+      "phase_cyc": 45,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 3,
+      "phase_cyc": 52,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 5,
+      "phase_cyc": 0,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 5,
+      "phase_cyc": 10,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 5,
+      "phase_cyc": 20,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 5,
+      "phase_cyc": 26,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "4a00"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 5,
+      "phase_cyc": 28,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "4a00"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 5,
+      "phase_cyc": 30,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "2500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 5,
+      "phase_cyc": 32,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 5,
+      "phase_cyc": 34,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 5,
+      "phase_cyc": 38,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 5,
+      "phase_cyc": 45,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 5,
+      "phase_cyc": 52,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 10,
+      "phase_cyc": 0,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 10,
+      "phase_cyc": 10,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 10,
+      "phase_cyc": 20,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "2500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 10,
+      "phase_cyc": 26,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "4a00"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 10,
+      "phase_cyc": 28,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "4a00"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 10,
+      "phase_cyc": 30,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "2500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 10,
+      "phase_cyc": 32,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 10,
+      "phase_cyc": 34,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 10,
+      "phase_cyc": 38,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 10,
+      "phase_cyc": 45,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 10,
+      "phase_cyc": 52,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 20,
+      "phase_cyc": 0,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 20,
+      "phase_cyc": 10,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "2500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 20,
+      "phase_cyc": 20,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "4a00"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 20,
+      "phase_cyc": 26,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "4a00"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 20,
+      "phase_cyc": 28,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "4a00"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 20,
+      "phase_cyc": 30,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "2500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 20,
+      "phase_cyc": 32,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 20,
+      "phase_cyc": 34,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 20,
+      "phase_cyc": 38,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 20,
+      "phase_cyc": 45,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 20,
+      "phase_cyc": 52,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 40,
+      "phase_cyc": 0,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "2500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 40,
+      "phase_cyc": 10,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "2500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 40,
+      "phase_cyc": 20,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "2500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 40,
+      "phase_cyc": 26,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "2500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 40,
+      "phase_cyc": 28,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "2500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 40,
+      "phase_cyc": 30,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "5280"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 40,
+      "phase_cyc": 32,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 40,
+      "phase_cyc": 34,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 40,
+      "phase_cyc": 38,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 40,
+      "phase_cyc": 45,
+      "l1_halt": 1,
+      "crc_ok": 1,
+      "btu_rxerr": 0,
+      "dat_hex": "a500"
+    },
+    {
+      "filt_en": 1,
+      "dur_cyc": 40,
+      "phase_cyc": 52,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "dat_hex": "e500"
+    }
+  ],
+  "exp_c_burst_2bit": [
+    {
+      "kind": "burst",
+      "start_bit": 0,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "69182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 1,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "39182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 2,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "11182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 3,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "05182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 4,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "0f182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 5,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "0a182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 6,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "08982",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 7,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09d82",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 8,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09782",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 9,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09282",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 10,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 1,
+      "hdr_hex": "09005",
+      "dat_hex": "4a00",
+      "hw_outcome": "STUFF_AND_CRC"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 11,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09143",
+      "dat_hex": "5280",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 12,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "091e3",
+      "dat_hex": "5280",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 13,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "091b3",
+      "dat_hex": "5280",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 14,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "0919b",
+      "dat_hex": "5280",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 15,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "0918f",
+      "dat_hex": "5280",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 16,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09185",
+      "dat_hex": "5280",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 17,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 1,
+      "hdr_hex": "09180",
+      "dat_hex": "a500",
+      "hw_outcome": "STUFF_AND_CRC"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 18,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09181",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 19,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09183",
+      "dat_hex": "2500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 20,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "6500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 21,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "c500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 22,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "9500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 23,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "bd00",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 24,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a900",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 25,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a300",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 26,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 1,
+      "hdr_hex": "09182",
+      "dat_hex": "a608",
+      "hw_outcome": "STUFF_AND_CRC"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 27,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a484",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 28,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a5c4",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 29,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a564",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 30,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a534",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 31,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a51c",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 32,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a508",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 33,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 1,
+      "hdr_hex": "09182",
+      "dat_hex": "a504",
+      "hw_outcome": "STUFF_AND_CRC"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 34,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a506",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 35,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a503",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 36,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a501",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 37,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 38,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 39,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 40,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 41,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 42,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 43,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 44,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 45,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 46,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 47,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 48,
+      "param": 2,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 0,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "79182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 1,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "31182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 2,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "15182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 3,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "07182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 4,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "0e182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 5,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "0a982",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 6,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "08d82",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 7,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 1,
+      "hdr_hex": "09f05",
+      "dat_hex": "4a00",
+      "hw_outcome": "STUFF_AND_CRC"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 8,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09682",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 9,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 1,
+      "hdr_hex": "09206",
+      "dat_hex": "a500",
+      "hw_outcome": "STUFF_AND_CRC"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 10,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09006",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 11,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09163",
+      "dat_hex": "5280",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 12,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "091f6",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 13,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "091bb",
+      "dat_hex": "5280",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 14,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "0919f",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 15,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "0918d",
+      "dat_hex": "5280",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 16,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09184",
+      "dat_hex": "5280",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 17,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 1,
+      "hdr_hex": "09181",
+      "dat_hex": "a500",
+      "hw_outcome": "STUFF_AND_CRC"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 18,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09181",
+      "dat_hex": "2500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 19,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09183",
+      "dat_hex": "6500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 20,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "4500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 21,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "d500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 22,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "9d00",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 23,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "b900",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 24,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "ab00",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 25,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 1,
+      "hdr_hex": "09182",
+      "dat_hex": "a208",
+      "hw_outcome": "STUFF_AND_CRC"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 26,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a684",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 27,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a4c4",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 28,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a5e4",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 29,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a574",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 30,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a53c",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 31,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a518",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 32,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a50a",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 33,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 1,
+      "hdr_hex": "09182",
+      "dat_hex": "a506",
+      "hw_outcome": "STUFF_AND_CRC"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 34,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a507",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 35,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a503",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 36,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a501",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 37,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 38,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 39,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 40,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 41,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 42,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 43,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 44,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 45,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 46,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 47,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 48,
+      "param": 3,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 0,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "71182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 1,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "35182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 2,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "17182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 3,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "06182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 4,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "0e982",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 5,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "0ad82",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 6,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "08f85",
+      "dat_hex": "4a00",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 7,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09e82",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 8,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 1,
+      "hdr_hex": "09606",
+      "dat_hex": "a500",
+      "hw_outcome": "STUFF_AND_CRC"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 9,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09243",
+      "dat_hex": "5280",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 10,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09046",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 11,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09173",
+      "dat_hex": "5280",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 12,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 1,
+      "hdr_hex": "091f6",
+      "dat_hex": "a500",
+      "hw_outcome": "STUFF_AND_CRC"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 13,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 1,
+      "hdr_hex": "091be",
+      "dat_hex": "a500",
+      "hw_outcome": "STUFF_AND_CRC"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 14,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "0919d",
+      "dat_hex": "5280",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 15,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "0918c",
+      "dat_hex": "5280",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 16,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09184",
+      "dat_hex": "d280",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 17,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 1,
+      "hdr_hex": "09181",
+      "dat_hex": "2500",
+      "hw_outcome": "STUFF_AND_CRC"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 18,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09181",
+      "dat_hex": "6500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 19,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09183",
+      "dat_hex": "4500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 20,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "5500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 21,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "dd00",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 22,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "9900",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 23,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "bb00",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 24,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 1,
+      "hdr_hex": "09182",
+      "dat_hex": "aa08",
+      "hw_outcome": "STUFF_AND_CRC"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 25,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a284",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 26,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a6c4",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 27,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a4e4",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 28,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a5f8",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 29,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a57c",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 30,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a538",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 31,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a51a",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 32,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a50b",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 33,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 1,
+      "hdr_hex": "09182",
+      "dat_hex": "a507",
+      "hw_outcome": "STUFF_AND_CRC"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 34,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 1,
+      "hdr_hex": "09182",
+      "dat_hex": "a507",
+      "hw_outcome": "STUFF_AND_CRC"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 35,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a503",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 36,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a501",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 37,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 38,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 39,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 40,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 41,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 42,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 43,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 44,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 45,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 46,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 47,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "burst",
+      "start_bit": 48,
+      "param": 4,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "a500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "dual_bit",
+      "start_bit": 2,
+      "param": 14,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "19193",
+      "dat_hex": "5280",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "dual_bit",
+      "start_bit": 2,
+      "param": 17,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 1,
+      "hdr_hex": "19182",
+      "dat_hex": "a500",
+      "hw_outcome": "STUFF_AND_CRC"
+    },
+    {
+      "kind": "dual_bit",
+      "start_bit": 2,
+      "param": 20,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "19182",
+      "dat_hex": "2500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "dual_bit",
+      "start_bit": 2,
+      "param": 24,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "19182",
+      "dat_hex": "ad00",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "dual_bit",
+      "start_bit": 2,
+      "param": 28,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "19182",
+      "dat_hex": "a584",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "dual_bit",
+      "start_bit": 8,
+      "param": 20,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09582",
+      "dat_hex": "2500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "dual_bit",
+      "start_bit": 8,
+      "param": 23,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09582",
+      "dat_hex": "b500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "dual_bit",
+      "start_bit": 8,
+      "param": 26,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09582",
+      "dat_hex": "a700",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "dual_bit",
+      "start_bit": 8,
+      "param": 30,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09582",
+      "dat_hex": "a524",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "dual_bit",
+      "start_bit": 8,
+      "param": 34,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09582",
+      "dat_hex": "a504",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "dual_bit",
+      "start_bit": 17,
+      "param": 29,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 1,
+      "hdr_hex": "09182",
+      "dat_hex": "a544",
+      "hw_outcome": "STUFF_AND_CRC"
+    },
+    {
+      "kind": "dual_bit",
+      "start_bit": 17,
+      "param": 32,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 1,
+      "hdr_hex": "09182",
+      "dat_hex": "a50c",
+      "hw_outcome": "STUFF_AND_CRC"
+    },
+    {
+      "kind": "dual_bit",
+      "start_bit": 17,
+      "param": 35,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 1,
+      "hdr_hex": "09182",
+      "dat_hex": "a502",
+      "hw_outcome": "STUFF_AND_CRC"
+    },
+    {
+      "kind": "dual_bit",
+      "start_bit": 17,
+      "param": 39,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 1,
+      "hdr_hex": "09182",
+      "dat_hex": "a500",
+      "hw_outcome": "STUFF_AND_CRC"
+    },
+    {
+      "kind": "dual_bit",
+      "start_bit": 17,
+      "param": 43,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 1,
+      "hdr_hex": "09182",
+      "dat_hex": "a500",
+      "hw_outcome": "STUFF_AND_CRC"
+    },
+    {
+      "kind": "dual_bit",
+      "start_bit": 22,
+      "param": 34,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "8504",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "dual_bit",
+      "start_bit": 22,
+      "param": 37,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "8500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "dual_bit",
+      "start_bit": 22,
+      "param": 40,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "8500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "dual_bit",
+      "start_bit": 22,
+      "param": 44,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "8500",
+      "hw_outcome": "CRC15_FAIL"
+    },
+    {
+      "kind": "dual_bit",
+      "start_bit": 22,
+      "param": 48,
+      "l1_halt": 1,
+      "crc_ok": 0,
+      "btu_rxerr": 0,
+      "hdr_hex": "09182",
+      "dat_hex": "8500",
+      "hw_outcome": "CRC15_FAIL"
     }
   ]
 }

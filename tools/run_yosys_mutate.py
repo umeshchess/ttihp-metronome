@@ -38,6 +38,7 @@ SRAM_SIM = "test/sram_model/rm_ihpsg13_1p_512x32_sim.v"
 
 SUITES = [
     ("tb_mut_killer", "test/tb_mut_killer.sv"),
+    ("tb_lane_proj_killer", "test/tb_lane_proj_killer.sv"),
     ("tb_top", "test/tb_top.sv"),
     ("tb_protocols", "test/tb_protocols.sv"),
     ("tb_rubric_protocols", "test/tb_rubric_protocols.sv"),
@@ -246,6 +247,81 @@ def eval_mutant(mut_id: int, bins, golden_pass_counts, suite_timeouts, start_sui
     return mut_id, False, "survived"
 
 
+
+PINFAB_FORMAL_WRAP = """`default_nettype none
+module mtr_pinfab (
+    input  wire        clk, rst_n,
+    input  wire [7:0]  uio_in,
+    input  wire [4:0]  ext_in,
+    output wire [7:0]  uio_out, uio_oe,
+    output wire [5:0]  ext_out,
+    output wire [12:0] pin_sync, pin_rise, pin_fall,
+    input  wire [13:0] l0_out, l0_oe, l1_out, l1_oe,
+    input  wire [7:0]  cfg_od_en,
+    input  wire [12:0] cfg_filt_en,
+    input  wire [13:0] cfg_owner_l1,
+    input  wire        cfg_bridge_en,
+    input  wire [3:0]  cfg_bridge_src, cfg_bridge_dst,
+    input  wire [1:0]  cfg_flt_mode,
+    input  wire [3:0]  cfg_flt_pin,
+    input  wire [7:0]  cfg_flt_dur,
+    input  wire        fault_fire,
+    output wire        fault_active
+);
+    wire [7:0] uo_unused;
+    tt_um_umeshchess_metronome u_top (
+        .clk(clk), .rst_n(rst_n), .ena(1'b1),
+        .ui_in({ext_in, 3'b000}), .uo_out(uo_unused),
+        .uio_in(uio_in), .uio_out(uio_out), .uio_oe(uio_oe),
+        .cfg_od_en(cfg_od_en), .cfg_filt_en(cfg_filt_en), .cfg_owner_l1(cfg_owner_l1),
+        .cfg_bridge_en(cfg_bridge_en), .cfg_bridge_src(cfg_bridge_src), .cfg_bridge_dst(cfg_bridge_dst),
+        .cfg_flt_mode(cfg_flt_mode), .cfg_flt_pin(cfg_flt_pin), .cfg_flt_dur(cfg_flt_dur),
+        .\\u_pinfab.l0_out (l0_out), .\\u_pinfab.l0_oe (l0_oe),
+        .\\u_pinfab.l1_out (l1_out), .\\u_pinfab.l1_oe (l1_oe),
+        .\\u_pinfab.fault_fire (fault_fire),
+        .pin_sync(pin_sync), .pin_rise(pin_rise), .pin_fall(pin_fall),
+        .ext_out(ext_out), .fault_active(fault_active)
+    );
+endmodule
+`default_nettype wire
+"""
+
+
+def eval_pinfab_formal(flat_il: Path, mut_cmd: str) -> bool:
+    """Returns True if formal pinfab_formal.sv KILLS this mutant (counterexample found)."""
+    with tempfile.TemporaryDirectory(prefix="mtr_fmut_") as td:
+        td = Path(td)
+        mut_line = re.sub(r"-ctrl\s+\S+\s+\d+\s+\d+\s+", "", mut_cmd)
+        ys = (
+            f"read_rtlil {flat_il}\n"
+            f"{mut_line}\n"
+            f"cd tt_um_umeshchess_metronome\n"
+            f"delete c:* c:$flatten\\u_pinfab.* %d\n"
+            f"expose -input w:\\cfg_od_en w:\\cfg_filt_en w:\\cfg_owner_l1 w:\\cfg_bridge_en "
+            f"w:\\cfg_bridge_src w:\\cfg_bridge_dst w:\\cfg_flt_mode w:\\cfg_flt_pin w:\\cfg_flt_dur "
+            f"w:\\u_pinfab.l0_out w:\\u_pinfab.l0_oe w:\\u_pinfab.l1_out w:\\u_pinfab.l1_oe w:\\u_pinfab.fault_fire\n"
+            f"expose w:\\pin_sync w:\\pin_rise w:\\pin_fall w:\\ext_out w:\\fault_active\n"
+            f"cd ..\nopt_clean\nwrite_verilog -noattr {td / 'pf_extract.v'}\n"
+        )
+        r1 = subprocess.run(["yosys", "-q", "-p", ys], capture_output=True, text=True)
+        if r1.returncode != 0:
+            return False
+        (td / "mtr_pinfab_wrap.v").write_text(PINFAB_FORMAL_WRAP)
+        smt2 = td / "design.smt2"
+        r2 = subprocess.run(
+            ["yosys", "-q", "-p",
+             f"read_verilog -sv -formal {td / 'pf_extract.v'} {td / 'mtr_pinfab_wrap.v'} {ROOT / 'formal/pinfab_formal.sv'}; "
+             f"prep -top pinfab_formal; clk2fflogic; opt_clean; write_smt2 -wires {smt2}"],
+            capture_output=True, text=True,
+        )
+        if r2.returncode != 0:
+            return False
+        try:
+            r3 = subprocess.run(["yosys-smtbmc", "-s", "z3", "--presat", "-t", "12", str(smt2)], capture_output=True, text=True, timeout=45)
+            return r3.returncode != 0
+        except subprocess.TimeoutExpired:
+            return False
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--count", type=int, default=200, help="Number of Yosys mutations to sample")
@@ -318,6 +394,19 @@ def main():
             results[mid] = (killed, reason)
             print(f"        [{idx}/{len(timeout_ids)}] MUT={mid:<3} (was {suite}:timeout) -> {reason}", flush=True)
 
+
+    sim_killed_total = sum(1 for k, _ in results.values() if k)
+    flat_il_path = work_dir / "flat.il"
+    pf_survivors = [m for m in muts if not results[m["id"]][0] and m["module_file"] == "mtr_pinfab.v"]
+    if pf_survivors and flat_il_path.exists():
+        print(f"      Running formal/pinfab_formal.sv (smtbmc z3) on {len(pf_survivors)} surviving mtr_pinfab.v mutants...", flush=True)
+        with concurrent.futures.ThreadPoolExecutor(max_workers=min(4, args.jobs)) as ex:
+            fmap = {ex.submit(eval_pinfab_formal, flat_il_path, m["cmd"]): m for m in pf_survivors}
+            for fut in concurrent.futures.as_completed(fmap):
+                m = fmap[fut]
+                if fut.result():
+                    results[m["id"]] = (True, "formal:pinfab_formal")
+
     elapsed = time.time() - t2
     killed_total = sum(1 for k, _ in results.values() if k)
     pct = 100.0 * killed_total / len(muts)
@@ -335,7 +424,7 @@ def main():
             survivors.append(m)
 
     print(f"\n=== Whole-RTL Yosys Mutation Report (seed={args.seed}, {elapsed:.1f}s) ===")
-    print(f"Overall Killed: {killed_total}/{len(muts)} ({pct:.1f}%) | Survived: {len(survivors)}")
+    print(f"Sim-only Killed: {sim_killed_total}/{len(muts)} ({100.0*sim_killed_total/len(muts):.1f}%) | Combined (Sim+Formal): {killed_total}/{len(muts)} ({pct:.1f}%) | Survived: {len(survivors)}")
     print("\nBy RTL Source File:")
     for fn, (k, tot) in sorted(by_file.items()):
         print(f"  {fn:<20} {k:>3}/{tot:<3} ({100.0 * k / tot:5.1f}%)")
@@ -355,6 +444,7 @@ def main():
                 {
                     "seed": args.seed,
                     "total": len(muts),
+                    "sim_killed": sim_killed_total,
                     "killed": killed_total,
                     "score_pct": round(pct, 2),
                     "by_file": {k: {"killed": v[0], "total": v[1]} for k, v in sorted(by_file.items())},

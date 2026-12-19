@@ -1,0 +1,133 @@
+; Deep architectural stress for mtr_lane.v (runs symmetrically on both Lane 0 and Lane 1)
+; Input TX FIFO (4 words):
+;   W0 = 0xFFFFE000  (triggers upper-19-bit wrap-to-zero on +0x1FFF/+1 and borrow-from-zero on -1)
+;   W1 = 0x00000001  (triggers borrow from bit 13 -> 0xFFFFFFFF and CMP Z/C edges)
+;   W2 = 0xA5C35A3C  (tests barrel rotator across bit_cnt 1,2,4,8,16,21 and MOV PINS)
+;   W3 = 0x13579BDF  (tests CALL/RET 4-deep + stk_ovf + stk_udf + WAIT TMO + XLANE IRQ)
+
+start:
+    ; Pull W0 -> X, W1 -> Y
+    FIFO PULL_BLK
+    OUT  X, 0
+    FIFO PULL_BLK
+    OUT  Y, 0
+
+    ; 1. Upper-19-bit ALU carry-wrap to zero (X = 0xFFFFE000 + 0x1FFF + 1 = 0x00000000, Z=1, C=1)
+    ALU  ADD, X, 0x1FFF
+    ALU  ADD, X, 1
+    JMP  ALU_Z, x_wrap_ok
+    JMP  fail_trap
+x_wrap_ok:
+    JMP  ALU_C, x_carry_ok
+    JMP  fail_trap
+x_carry_ok:
+    ; Borrow-from-zero on X (0 - 1 = 0xFFFFFFFF) and Y (1 - 2 = 0xFFFFFFFF)
+    ALU  SUB, X, 1
+    ALU  SUB, Y, 2
+    ALU  CMP, X, Y          ; 0xFFFFFFFF == 0xFFFFFFFF -> Z=1
+    JMP  ALU_Z, eq_ok
+    JMP  fail_trap
+eq_ok:
+    ; Test Y upper-19-bit carry-wrap to zero (Y = 0xFFFFFFFF + 1 = 0x00000000)
+    ALU  ADD, Y, 1
+    JMP  ALU_Z, y_wrap_ok
+    JMP  fail_trap
+y_wrap_ok:
+    ; Test reg-reg SUB (X-Y and Y-X), ADD, AND, OR, XOR, SHL, SHR
+    ALU  SUB, Y, X          ; 0 - 0xFFFFFFFF = 1
+    ALU  SUB, X, Y          ; 0xFFFFFFFF - 1 = 0xFFFFFFFE
+    ALU  ADD, X, Y          ; 0xFFFFFFFF
+    ALU  AND, X, 0x0F0F     ; 0x00000F0F
+    ALU  OR,  Y, 0x1550     ; 0x00001551
+    ALU  XOR, X, Y          ; 0x00001A5E
+    ALU  SHL, X, 7          ; 0x000D2F00
+    ALU  SHR, X, 4          ; 0x0000D2F0
+    IN   X, 0
+    FIFO PUSH_BLK           ; RX[0] = 0x0000D2F0
+
+    ; 2. 4-deep hardware CALL/RET stack + stack overflow (5th CALL) + underflow (extra RET)
+    SET  Y, 0
+    CALL depth1
+    ; Check stk_ovf bit (bit 10 of STATUS)
+    MOV  X, STATUS
+    ; Extra RET to trigger stk_udf (bit 11 of STATUS)
+    RET
+    MOV  OSR, STATUS
+    IN   OSR, 16
+    IN   Y, 16              ; RX[1] = {STATUS[15:0], Y[15:0]}
+    FIFO PUSH_BLK
+
+    ; 3. Pull W2 -> OSR, exercise multi-stage barrel rotator (bit_cnt=1,2,4,8,16), optional side-set, SET/MOV PINS
+    FIFO PULL_BLK
+    SET  PINDIRS, 0x0F side 0xF
+    OUT  PINS, 1 side 0x8   ; side-set opt bit3=1 -> drives side pins = 0
+    OUT  PINS, 2 side 0x0   ; side-set opt bit3=0 -> skips side-set
+    OUT  PINS, 4 side 0xD   ; side-set opt bit3=1 -> drives side pins = 5
+    OUT  PINS, 8
+    OUT  PINS, 16
+    NOP  rep 2
+    IN   PINS, 8
+    ; Also exercise SET FLAGS, JMP FLAG_HI / FLAG_LO, WAIT TMO
+    SET  FLAGS, 0x05
+    JMP  FLAG_HI, 0, flg_hi_ok
+    JMP  fail_trap
+flg_hi_ok:
+    JMP  FLAG_LO, 1, flg_lo_ok
+    JMP  fail_trap
+flg_lo_ok:
+    ; WAIT on FLAG bit 7 (which is 0) with TMO after 3-cycle timer
+    SET  TIMER, 3
+    WAIT 1, FLAG, 7, TMO
+    JMP  TMO, tmo_ok
+    JMP  fail_trap
+tmo_ok:
+    ; Exercise X_DEC_NZ & Y_DEC_NZ loops
+    SET  X, 3
+lp_x:
+    JMP  X_DEC_NZ, lp_x
+    JMP  X_ZERO, x_zero_ok
+    JMP  fail_trap
+x_zero_ok:
+    ; Exercise XLANE IRQ SET / WAIT / CLR + TRACE_MARK
+    XLANE IRQ_SET, 3
+    WAIT  1, XLANE_IRQ, 3
+    SYS   TRACE_MARK, 5
+    XLANE IRQ_CLR, 3
+    ; Pull W3, MOV INV/BITREV/PINS/NULL
+    FIFO PULL_BLK
+    OUT  X, 11
+    OUT  Y, 21
+    IN   X, 11
+    IN   Y, 21
+    FIFO PUSH_BLK           ; RX[2] = W3 reconstructed across 11+21 split
+    ; Push final signature
+    SET  X, 0x5A5A
+    IN   X, 0
+    FIFO PUSH_BLK           ; RX[3] = 0x00005A5A
+    SYS  HALT, 0
+
+depth1:
+    ALU  ADD, Y, 1
+    CALL depth2
+    RET
+depth2:
+    ALU  ADD, Y, 2
+    CALL depth3
+    RET
+depth3:
+    ALU  ADD, Y, 4
+    CALL depth4
+    RET
+depth4:
+    ALU  ADD, Y, 8
+    CALL depth5_ovf         ; 5th nested CALL sets stk_ovf and does not push
+    RET
+depth5_ovf:
+    ALU  ADD, Y, 16
+    RET
+
+fail_trap:
+    SET  X, 0xDEAD
+    IN   X, 0
+    FIFO PUSH_BLK
+    SYS  HALT, 0

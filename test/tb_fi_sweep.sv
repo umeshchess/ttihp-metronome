@@ -110,10 +110,11 @@ module tb_fi_sweep;
         repeat (6) @(posedge clk);
     endtask
 
-    task automatic setup_can_run();
+    task automatic setup_can_run(input logic filt_p0);
         chip_reset();
         load_hex(16'h4000, "firmware/can_tx_fi_lead.hex");
         load_hex(16'h5000, "firmware/can_rx.hex");
+        wr32(16'h0002, {11'd0, 12'd0, filt_p0, 8'h00}); // bit 8 = 3-tap glitch filter on P0
         wr32(16'h0003, 32'h0000_0000);
         wr32(16'h1000, mk_pincfg(4'd0, 4'd1, 4'd0, 4'd1, 4'd0, 4'd0, 3'd0, 1'b0, 1'b0, 1'b0));
         wr32(16'h1100, mk_pincfg(4'd4, 4'd1, 4'd4, 4'd1, 4'd0, 4'd0, 3'd0, 1'b0, 1'b0, 1'b0));
@@ -126,16 +127,15 @@ module tb_fi_sweep;
         wr32(16'h100C, 32'h0); wr32(16'h110C, 32'h0);
         wr32(16'h100D, 32'hF); wr32(16'h110D, 32'hF);
         wr32(16'h1002, 32'h1230_4000); // SOF(0)+ID(0x123)+CTRL+DLC(2)
-        wr32(16'h1002, 32'hA500_0000); // DATA 0xA5, 0x00 (triggers CAN 5-bit stuffing)
-        // Arm TAPE: immediate trigger, post_cnt=250
-        wr32(16'h0010, 32'h0000_0002); // clear
-        wr32(16'h0010, {19'd0, 9'd250, 2'd0, 1'b0, 1'b1}); // arm
+        wr32(16'h1002, 32'hA500_0000); // DATA 0xA5, 0x00 (triggers 2 HW stuff bits)
+        wr32(16'h0010, 32'h0000_0002); // clear TAPE
+        wr32(16'h0010, {19'd0, 9'd250, 2'd0, 1'b0, 1'b1}); // arm TAPE
     endtask
 
     task automatic dump_tape(input string path);
         logic [31:0] st, w;
         int nrec, fd;
-        wr32(16'h0010, 32'h0000_0000); // disarm
+        wr32(16'h0010, 32'h0000_0000);
         rd32(16'h0013, st);
         nrec = st[16:8];
         if (st[2]) nrec = 512;
@@ -148,94 +148,179 @@ module tb_fi_sweep;
     endtask
 
     initial begin
-        longint unsigned t_start, t_sof_rel, t_wr_start, t_wr_len;
-        longint unsigned t_fire_wait, t_now;
-        int fd_log, wire_bits, rx_halted;
+        longint unsigned t_start, t_sof_rel, t_flt_lat, t0, t_fire_wait, t_fire2;
+        int fd_log, fd_wp, fd_burst, wire_bits;
         logic [31:0] st, gstat, r0, r1, r2, flt_word;
         logic [63:0] clean_wire;
         string dump_path;
 
-        // Measure exact cycle duration of one wr32() call (from call to bus_wr strobe)
-        setup_can_run();
-        t_wr_start = cyc;
-        wr32(16'h0004, 32'h0000_0000);
-        t_wr_len = cyc - t_wr_start;
+        // Calibrate exact cycle latency from wr32(0x0004) call to P0 pad flip
+        setup_can_run(1'b0);
+        wr32(16'h0001, 32'h3);
+        repeat (40) @(posedge clk); // P0 is driven recessive 1 during idle lead-in
+        fork
+            begin
+                t0 = cyc;
+                wr32(16'h0004, (32'd1 << 24) | (32'd6 << 15) | (32'd0 << 11) | (32'd1 << 9));
+            end
+            begin
+                while (tif.uio_in[0] === 1'b1) @(posedge clk);
+                t_flt_lat = cyc - t0;
+            end
+        join
 
         // ---------------------------------------------------------------------
-        // Pass 0: Clean baseline — measure exact SOF offset & sample clean wire bits
+        // Pass 0: Clean baseline
         // ---------------------------------------------------------------------
-        setup_can_run();
+        setup_can_run(1'b0);
         wr32(16'h0001, 32'h3);
         t_start = cyc;
         while (tif.uio_in[0] === 1'b1 && (cyc - t_start) < 2000) @(posedge clk);
         t_sof_rel = cyc - t_start;
-        // Sample 64 physical wire bit periods centered at +30 cycles
         clean_wire = 64'd0;
         repeat (30) @(posedge clk);
         for (int b = 0; b < 64; b++) begin
             clean_wire[b] = tif.uio_in[0];
             repeat (60) @(posedge clk);
         end
-        // Wait for both lanes to halt
         repeat (1000) @(posedge clk);
         rd32(16'h0005, gstat);
         rd32(16'h1104, st);
         rd32(16'h1103, r0); rd32(16'h1103, r1); rd32(16'h1103, r2);
         dump_tape("/tmp/fi_sweep/bit_clean.hex");
 
-        // Count active wire bits up to CRC delimiter (last dominant bit + 1 delimiter)
-        // Expected: 50 logical bits (19 hdr + 16 data + 15 crc) + stuff bits + 1 CRC delim
-        // Find last 0 bit within first 62 bits; frame ends right after CRC15 (followed by 10 recessive 1s)
-        wire_bits = 54;
+        wire_bits = 53;
         for (int b = 61; b >= 45; b--) begin
             if (clean_wire[b] == 1'b0) begin
-                wire_bits = b + 2; // include CRC delimiter right after last dominant bit
+                wire_bits = b + 2;
                 break;
             end
         end
 
         fd_log = $fopen("/tmp/fi_sweep/results.csv", "w");
-        $fwrite(fd_log, "bit_idx,clean_val,l0_halt,l1_halt,crc_ok,btu_rxerr,hdr_hex,dat_hex,crc_hex,t_sof_rel,t_wr_len\n");
+        $fwrite(fd_log, "bit_idx,clean_val,l0_halt,l1_halt,crc_ok,btu_rxerr,hdr_hex,dat_hex,crc_hex,t_sof_rel,t_flt_lat\n");
         $fwrite(fd_log, "-1,1,%0d,%0d,%0d,%0d,%05x,%04x,%04x,%0d,%0d\n",
-                gstat[14], gstat[15], st[23], st[24], r0[18:0], r1[15:0], r2[14:0], t_sof_rel, t_wr_len);
-        $display("[FI-SWEEP] Baseline clean: t_sof_rel=%0d t_wr_len=%0d wire_bits=%0d crc_ok=%0d rxerr=%0d hdr=%05h dat=%04h crc=%04h",
-                 t_sof_rel, t_wr_len, wire_bits, st[23], st[24], r0[18:0], r1[15:0], r2[14:0]);
+                gstat[14], gstat[15], st[23], st[24], r0[18:0], r1[15:0], r2[14:0], t_sof_rel, t_flt_lat);
+        $display("[FI-SWEEP] Calibrated: t_sof_rel=%0d t_flt_lat=%0d wire_bits=%0d", t_sof_rel, t_flt_lat, wire_bits);
 
         // ---------------------------------------------------------------------
-        // Pass 1..wire_bits: Inject 54-cycle bit-flip centered on EVERY wire bit
+        // Exp A: Single-bit full-frame sweep (53 wire bits, dur=54, phase=+3)
         // ---------------------------------------------------------------------
-        // REG 0x0004: flt_mode=01(flip), flt_pin=0, flt_dur=54 (bits [22:15]), host_fault_fire=1 (bit 24)
         flt_word = (32'd1 << 24) | (32'd54 << 15) | (32'd0 << 11) | (32'd1 << 9);
-
         for (int b = 0; b < wire_bits; b++) begin
-            setup_can_run();
+            setup_can_run(1'b0);
             wr32(16'h0001, 32'h3);
             t_start = cyc;
-
-            // Target fault_fire to land 3 cycles into wire bit `b` (covers cyc +3..+57 of the 60-cyc bit)
-            // wr32 bus_wr triggers ~12 cycles before wr32 returns (after last SPI byte + 4 cyc CS hold + 4 cyc gap)
-            t_fire_wait = (t_sof_rel + longint'(b) * 60 + 15) - t_wr_len;
+            t_fire_wait = (t_sof_rel + longint'(b) * 60 + 3) - t_flt_lat;
             while ((cyc - t_start) < t_fire_wait) @(posedge clk);
             wr32(16'h0004, flt_word);
-
-            // Wait for frame to finish (up to 4800 cycles after start)
             while ((cyc - t_start) < 4800) @(posedge clk);
             rd32(16'h0005, gstat);
             rd32(16'h1104, st);
-            r0 = 32'd0; r1 = 32'd0; r2 = 32'd0;
-            if (gstat[15]) begin
-                rd32(16'h1103, r0);
-                rd32(16'h1103, r1);
-                rd32(16'h1103, r2);
-            end
+            r0 = 0; r1 = 0; r2 = 0;
+            if (gstat[15]) begin rd32(16'h1103, r0); rd32(16'h1103, r1); rd32(16'h1103, r2); end
             $sformat(dump_path, "/tmp/fi_sweep/bit_%02d.hex", b);
             dump_tape(dump_path);
             $fwrite(fd_log, "%0d,%0d,%0d,%0d,%0d,%0d,%05x,%04x,%04x,%0d,%0d\n",
-                    b, clean_wire[b], gstat[14], gstat[15], st[23], st[24], r0[18:0], r1[15:0], r2[14:0], t_sof_rel, t_wr_len);
+                    b, clean_wire[b], gstat[14], gstat[15], st[23], st[24], r0[18:0], r1[15:0], r2[14:0], t_sof_rel, t_flt_lat);
+        end
+        $fclose(fd_log);
+
+        // ---------------------------------------------------------------------
+        // Exp B: Pulse Width x Phase Sweep around DPLL sample point (bit 20, DATA)
+        //        Comparing 3-tap majority glitch filter OFF (0) vs ON (1)
+        // ---------------------------------------------------------------------
+        begin
+            static int widths[7] = '{1, 2, 3, 5, 10, 20, 40};
+            static int phases[11] = '{0, 10, 20, 26, 28, 30, 32, 34, 38, 45, 52};
+            int dur, ph;
+            fd_wp = $fopen("/tmp/fi_sweep/width_phase.csv", "w");
+            $fwrite(fd_wp, "filt_en,dur_cyc,phase_cyc,l1_halt,crc_ok,btu_rxerr,dat_hex\n");
+            for (int flt = 0; flt < 2; flt++) begin
+                for (int wi = 0; wi < 7; wi++) begin
+                    for (int pi = 0; pi < 11; pi++) begin
+                        dur = widths[wi];
+                        ph  = phases[pi];
+                        setup_can_run(flt[0]);
+                        wr32(16'h0001, 32'h3);
+                        t_start = cyc;
+                        t_fire_wait = (t_sof_rel + 20 * 60 + ph) - t_flt_lat;
+                        while ((cyc - t_start) < t_fire_wait) @(posedge clk);
+                        wr32(16'h0004, (32'd1 << 24) | (dur[7:0] << 15) | (32'd0 << 11) | (32'd1 << 9));
+                        while ((cyc - t_start) < 4800) @(posedge clk);
+                        rd32(16'h0005, gstat);
+                        rd32(16'h1104, st);
+                        r0 = 0; r1 = 0;
+                        if (gstat[15]) begin rd32(16'h1103, r0); rd32(16'h1103, r1); end
+                        $fwrite(fd_wp, "%0d,%0d,%0d,%0d,%0d,%0d,%04x\n",
+                                flt, dur, ph, gstat[15], st[23], st[24], r1[15:0]);
+                    end
+                end
+            end
+            $fclose(fd_wp);
         end
 
-        $fclose(fd_log);
-        $display("[FI-SWEEP] Completed %0d single-bit hardware fault injections + baseline.", wire_bits);
+        // ---------------------------------------------------------------------
+        // Exp C: Multi-Bit Contiguous Bursts (2/3/4 bits) + Separated 2-Bit Faults
+        // ---------------------------------------------------------------------
+        begin
+            static int b_durs[3] = '{114, 174, 234};
+            static int b1_list[4] = '{2, 8, 17, 22};
+            static int d_list[5]  = '{12, 15, 18, 22, 26};
+            int dur, nbits, b1, b2;
+            fd_burst = $fopen("/tmp/fi_sweep/burst_2bit.csv", "w");
+            $fwrite(fd_burst, "kind,start_bit,param,l1_halt,crc_ok,btu_rxerr,hdr_hex,dat_hex\n");
+
+            // Contiguous bursts across frame (every bit 0..48 for 2-bit, 3-bit, 4-bit -> 147 runs)
+            for (int di = 0; di < 3; di++) begin
+                dur = b_durs[di];
+                nbits = di + 2;
+                for (int b = 0; b <= 48; b++) begin
+                    setup_can_run(1'b0);
+                    wr32(16'h0001, 32'h3);
+                    t_start = cyc;
+                    t_fire_wait = (t_sof_rel + longint'(b) * 60 + 3) - t_flt_lat;
+                    while ((cyc - t_start) < t_fire_wait) @(posedge clk);
+                    wr32(16'h0004, (32'd1 << 24) | (dur[7:0] << 15) | (32'd0 << 11) | (32'd1 << 9));
+                    while ((cyc - t_start) < 4800) @(posedge clk);
+                    rd32(16'h0005, gstat);
+                    rd32(16'h1104, st);
+                    r0 = 0; r1 = 0;
+                    if (gstat[15]) begin rd32(16'h1103, r0); rd32(16'h1103, r1); end
+                    $fwrite(fd_burst, "burst,%0d,%0d,%0d,%0d,%0d,%05x,%04x\n",
+                            b, nbits, gstat[15], st[23], st[24], r0[18:0], r1[15:0]);
+                end
+            end
+
+            // Separated 2-bit faults (20 pairs)
+            for (int i = 0; i < 4; i++) begin
+                for (int j = 0; j < 5; j++) begin
+                    b1 = b1_list[i];
+                    b2 = b1 + d_list[j];
+                    if (b2 < 52) begin
+                        setup_can_run(1'b0);
+                        wr32(16'h0001, 32'h3);
+                        t_start = cyc;
+                        t_fire_wait = (t_sof_rel + longint'(b1) * 60 + 3) - t_flt_lat;
+                        while ((cyc - t_start) < t_fire_wait) @(posedge clk);
+                        wr32(16'h0004, (32'd1 << 24) | (32'd54 << 15) | (32'd0 << 11) | (32'd1 << 9));
+                        t_fire2 = (t_sof_rel + longint'(b2) * 60 + 3) - t_flt_lat;
+                        while ((cyc - t_start) < t_fire2) @(posedge clk);
+                        wr32(16'h0004, (32'd1 << 24) | (32'd54 << 15) | (32'd0 << 11) | (32'd1 << 9));
+                        while ((cyc - t_start) < 4800) @(posedge clk);
+                        rd32(16'h0005, gstat);
+                        rd32(16'h1104, st);
+                        r0 = 0; r1 = 0;
+                        if (gstat[15]) begin rd32(16'h1103, r0); rd32(16'h1103, r1); end
+                        $fwrite(fd_burst, "dual_bit,%0d,%0d,%0d,%0d,%0d,%05x,%04x\n",
+                                b1, b2, gstat[15], st[23], st[24], r0[18:0], r1[15:0]);
+                    end
+                end
+            end
+            $fclose(fd_burst);
+        end
+
+        $display("[FI-SWEEP] All 3 experiments completed (Exp A: %0d bits, Exp B: 154 width/phase, Exp C: 167 burst/2-bit).", wire_bits);
         $finish;
     end
 endmodule

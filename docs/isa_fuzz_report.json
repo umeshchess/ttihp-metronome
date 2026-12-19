@@ -16,7 +16,7 @@
   "total_programs": 10000,
   "total_cycles": 1500000,
   "mismatches": 0,
-  "elapsed_sec": 8.23,
+  "elapsed_sec": 4.76,
   "opcodes_generated": {
     "ALU": 36651,
     "CALL": 18397,
@@ -60,56 +60,103 @@
     "WAIT": 9922,
     "XLANE": 10670
   },
-  "state_coverage": {
-    "jmp_conds_taken": 20,
-    "jmp_conds_not_taken": 19,
-    "wait_srcs_matched": 8,
-    "wait_srcs_timed_out": 7,
-    "alu_ops_retired": 8,
-    "alu_z_hits": 24365,
-    "alu_c_hits": 3988,
-    "fifo_push_retired": 7171,
-    "fifo_pull_retired": 6868,
-    "fifo_full_seen": 14550,
-    "fifo_empty_seen": 74843,
+  "scope_note": "Standalone mtr_lane.v ISA differential fuzzer with randomized external coprocessor signals (crc_ok, btu_rxerr, btu_eop, txb_ready, rxb_valid). CRC widths/polynomials, BTU line-coding/stuffing modes, and pinfab fault modes are randomized separately in docs/coproc_fuzz_report.json.",
+  "state_coverage_bins": {
+    "opcodes_retired": {
+      "hit": 16,
+      "total": 16
+    },
+    "jmp_conds_taken": {
+      "hit": 20,
+      "total": 20
+    },
+    "jmp_conds_not_taken": {
+      "hit": 19,
+      "total": 19,
+      "note": "ALWAYS (cond=0) is never not-taken"
+    },
+    "wait_srcs_matched": {
+      "hit": 8,
+      "total": 8
+    },
+    "wait_srcs_timed_out": {
+      "hit": 7,
+      "total": 7,
+      "note": "TIMER (src=6) matches immediately when timer==0"
+    },
+    "alu_ops_retired": {
+      "hit": 8,
+      "total": 8
+    },
     "crc_subs_retired": {
-      "0": 3921,
-      "1": 4578,
-      "2": 4370,
-      "3": 4373,
-      "4": 4400
+      "hit": 5,
+      "total": 5,
+      "counts": {
+        "0": 3921,
+        "1": 4578,
+        "2": 4370,
+        "3": 4373,
+        "4": 4400
+      }
     },
     "txb_srcs_retired": {
-      "0": 2736,
-      "1": 2486,
-      "2": 2453,
-      "3": 2698,
-      "4": 2745,
-      "5": 2539,
-      "6": 2509,
-      "7": 2615
+      "hit": 8,
+      "total": 8,
+      "counts": {
+        "0": 2736,
+        "1": 2486,
+        "2": 2453,
+        "3": 2698,
+        "4": 2745,
+        "5": 2539,
+        "6": 2509,
+        "7": 2615
+      }
     },
     "rxb_dsts_retired": {
-      "0": 9997,
-      "1": 10544
+      "hit": 2,
+      "total": 2,
+      "counts": {
+        "0": 9997,
+        "1": 10544
+      }
     },
     "xlane_kinds_retired": {
-      "0": 5310,
-      "1": 5357,
-      "2": 5207,
-      "3": 5625
+      "hit": 4,
+      "total": 4,
+      "counts": {
+        "0": 5310,
+        "1": 5357,
+        "2": 5207,
+        "3": 5625
+      }
     },
     "sys_subs_retired": {
-      "0": 5333,
-      "1": 3086,
-      "2": 5162,
-      "3": 5365,
-      "4": 6505
+      "hit": 5,
+      "total": 5,
+      "counts": {
+        "0": 5333,
+        "1": 3086,
+        "2": 5162,
+        "3": 5365,
+        "4": 6505
+      }
     },
-    "max_call_stack_depth": 4,
-    "stack_overflow_hits": 59867,
-    "stack_underflow_hits": 12277,
-    "side_set_applied": 268190,
-    "rep_hold_cycles": 355556
+    "call_stack_depth_max": {
+      "hit": 4,
+      "total": 4
+    },
+    "event_hits": {
+      "alu_z_hits": 24365,
+      "alu_c_hits": 3988,
+      "fifo_push_retired": 7171,
+      "fifo_pull_retired": 6868,
+      "fifo_full_seen": 14550,
+      "fifo_empty_seen": 74843,
+      "stack_overflow_hits": 59867,
+      "stack_underflow_hits": 12277,
+      "side_set_applied": 268190,
+      "rep_hold_cycles": 355556
+    }
   }
 }

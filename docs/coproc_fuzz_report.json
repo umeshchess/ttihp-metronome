@@ -1,0 +1,44 @@
+{
+  "mismatches": 0,
+  "crc_fuzzer": {
+    "cases": 500,
+    "widths_1_to_32": {
+      "hit": 32,
+      "total": 32
+    },
+    "reflect_modes": {
+      "hit": 2,
+      "total": 2
+    }
+  },
+  "pinfab_fault_fuzzer": {
+    "cases": 200,
+    "fault_modes_x_od": {
+      "hit": 8,
+      "total": 8
+    }
+  },
+  "btu_fuzzer": {
+    "cases": 36,
+    "line_codes_nrz_nrzi_manch": {
+      "hit": 3,
+      "total": 3
+    },
+    "stuffing_modes_off_usb_can": {
+      "hit": 3,
+      "total": 3
+    },
+    "polarities": {
+      "hit": 2,
+      "total": 2
+    },
+    "diff_modes": {
+      "hit": 2,
+      "total": 2
+    },
+    "frac_baud_modes": {
+      "hit": 2,
+      "total": 2
+    }
+  }
+}

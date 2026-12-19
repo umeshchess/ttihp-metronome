@@ -1,14 +1,14 @@
-![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg)
+![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/verify/badge.svg)
 
 # METRONOME-FI
 
-**Deterministic 2-Lane Microcoded Protocol Emulator, Inline Silicon Fault Injector & 60 MHz Logic Analyzer ASIC**  
+**Deterministic 2-Lane Microcoded Protocol Emulator, Inline Hardware Fault Injector & 60 MHz Logic Analyzer ASIC**  
 *Target: Tiny Tapeout IHP 130 nm CMOS5L (`ihp-sg13cmos5l`, 8×4 tiles) · Top Module: `tt_um_umeshchess_metronome`*
 
-- [Architecture & 60 MHz Physical Design (`docs/ARCHITECTURE.md`)](docs/ARCHITECTURE.md)
-- [Verification, Formal Proofs & Mutation Audit (`docs/VERIFICATION.md`)](docs/VERIFICATION.md)
+- [Architecture, PIO/PRU Comparison & ISA Limits (`docs/ARCHITECTURE.md`)](docs/ARCHITECTURE.md)
+- [Verification, Formal Proofs & Mutation Triage (`docs/VERIFICATION.md`)](docs/VERIFICATION.md)
 - [Programming Guide: New Protocol in 15 Lines (`docs/PROGRAMMING_GUIDE.md`)](docs/PROGRAMMING_GUIDE.md)
-- [Tiny Tapeout Datasheet (`docs/info.md`)](docs/info.md) · [ISA Spec (`spec/isa.yaml`)](spec/isa.yaml) · [Blind Pool (`docs/blind_protocols.txt`)](docs/blind_protocols.txt) · [RP2350 Driver (`host/metronome_rp2350.py`)](host/metronome_rp2350.py)
+- [AI Tooling Disclosure (`docs/AI_USE.md`)](docs/AI_USE.md) · [Datasheet (`docs/info.md`)](docs/info.md) · [ISA Spec (`spec/isa.yaml`)](spec/isa.yaml) · [Blind Pool (`docs/blind_protocols.txt`)](docs/blind_protocols.txt) · [RP2350 Driver (`host/metronome_rp2350.py`)](host/metronome_rp2350.py)
 
 ![METRONOME-FI Top-Level Architecture](docs/img/architecture.svg)
 
@@ -29,27 +29,25 @@
 
 ![METRONOME-FI GDS Layout](docs/img/gds_layout.png)
 
-Measured from LibreLane signoff run `final_signoff_60mhz_v9` (`v1.0-silicon-signed-off`):
+Measured directly from CI signoff run **`50403208415`** (commit `74d87a4`, current RTL including the `pulse_clear` BTU hot-swap fix; `gds`, `precheck`, `viewer`, and `gl_test` all green):
 
 | Metric | Value | Notes |
 |---|---|---|
 | **Footprint / Die Area** | 8×4 TT tiles · **1,225,260 µm²** | Core area: 1,208,170 µm² |
-| **Standard Cells** | **38,538 cells** (501,634 µm²) | Core utilization: **61.3%** |
+| **Standard Cells** | **38,594 cells** (500,920 µm²) | Core utilization: **61.26%** (`2,336` sequential cells) |
 | **Hardened SRAM Macros** | **3× `RM_IHPSG13_1P_512x32_c2_bm_bist`** | 239,160 µm² total (Lane 0, Lane 1, TAPE) |
 | **Clock Target** | **60.0 MHz** (16.67 ns period) | Single synchronous clock domain (`clk`) |
-| **Worst Setup Slack (Slow)** | **+1.372 ns** (`1.08 V, 125 °C`) | 0 setup violations (`WNS = 0`) |
-| **Typical Setup Slack** | **+7.104 ns** (`1.20 V, 25 °C`) | ~104 MHz typical Fmax |
-| **Fast Setup Slack** | **+10.394 ns** (`1.32 V, -40 °C`) | 0 setup violations |
-| **Worst Hold Slack** | **+0.110 ns** (all corners) | 0 hold violations |
+| **Worst Setup Slack (Slow)** | **+1.543 ns** (`1.08 V, 125 °C`) | **66.11 MHz** worst-case Fmax (`WNS = 0`, 0 violations) |
+| **Typical Setup Slack** | **+7.200 ns** (`1.20 V, 25 °C`) | **105.59 MHz** typical Fmax |
+| **Fast Setup Slack** | **+10.367 ns** (`1.32 V, -40 °C`) | **158.66 MHz** fast Fmax |
+| **Worst Hold Slack** | **+0.105 ns** (all corners) | 0 hold violations |
 | **Physical Signoff** | **0 DRC · 0 LVS · 0 Antenna** | KLayout DRC + Netgen LVS + TT Precheck clean |
-
-*(Note: After `v1.0-silicon-signed-off`, a 4-line hot-swap fix was applied to `src/project.v` so soft lane clear `pulse_clear` also resets BTU `tx_drive_en`; CI `gds` + `precheck` + `gl_test` rebuild and re-verify the final GDS on every push.)*
 
 ---
 
 ## 12 Verified Protocols (Including 5/5 Blind Protocols & Target Roles)
 
-Five blind protocols were pre-committed in [`docs/blind_protocols.txt`](docs/blind_protocols.txt) on **Dec 15, 2026** (commit `13f4e31`, before RTL implementation) and implemented purely in `.mtr` assembly after silicon freeze. In addition to initiator/master modes, UART, SPI, and I2C are also verified in **target/slave roles** via concurrent 2-lane loopback, and 12 protocol captures are independently decoded from TAPE SRAM by third-party **`sigrok-cli`** protocol decoders.
+Five blind protocols were pre-committed in [`docs/blind_protocols.txt`](docs/blind_protocols.txt) on **Dec 15, 2026** (commit `13f4e31`, before RTL implementation) and implemented purely in `.mtr` assembly with zero protocol-specific ISA changes (only one subsequent 4-line `pulse_clear` bug fix in `src/project.v` for BTU hot-swapping, after which GDS/STA/precheck/GL were re-run). In addition to initiator/master modes, UART, SPI, and I2C are also verified in **target/slave roles** via concurrent 2-lane loopback, and 12 protocol captures are independently decoded from TAPE SRAM by third-party **`sigrok-cli`** protocol decoders.
 
 | # | Protocol | Firmware | Size | Independent Verification (Pin BFM + `sigrok-cli` / GL) |
 |---|---|---|---:|---|
@@ -76,13 +74,13 @@ Five blind protocols were pre-committed in [`docs/blind_protocols.txt`](docs/bli
 
 | Layer | Suite / Command | Result | What It Proves |
 |---|---|---|---|
-| **Formal Proofs (SymbiYosys + Z3)** | `formal/{pinfab_safety,lane_tc1,fifo_integrity,tape_safety}.sby` | **4/4 PASS** (k-induction) | Reset safety, open-drain contention freedom (`!(oe && out)`), non-blocking TC1 determinism, FIFO overflow/underflow bounds, TAPE disarmed write safety |
-| **Differential ISA Fuzzing** | `python3 tools/run_isa_fuzz.py` | **105k cycles PASS** | Random instruction streams matched cycle-for-cycle against golden Python ISS (`tools/mtr_iss.py`) |
-| **Third-Party Protocol Decoders** | `python3 tools/run_sigrok_verify.py` | **12/12 PASS** | On-chip TAPE SRAM dumps exported to VCD and decoded cleanly by upstream `sigrok-cli` |
-| **Targeted Formal+SV Mutation** | `python3 tools/run_mutation.py` | **5/5 KILLED (100%)** | Hand-crafted safety/timing bugs in `mtr_pinfab`, `mtr_lane`, `mtr_fifo`, `mtr_tape`, `mtr_crc` |
-| **Whole-RTL Yosys Mutation** | `python3 tools/run_yosys_mutate.py --count 200 --seed 20261219` | **28.0% → 52.5% (105/200)** | Automated 200-mutant campaign surfaced L1/BTU-RX/CSR symmetry gaps; adding `tb_mut_killer.sv` nearly doubled kill rate (`mtr_fifo` 100%, `mtr_crc` 83.3%, `mtr_btu` 70.4%); all 95 survivors audited in `docs/yosys_mutation_200.json` |
-| **Verilator SV Suites** | `bash tools/run_verify.sh` | **8/8 PASS** | Generic CRC, BTU loopback, Top/SRAM/UART-FI, SPI/I2C/USB+TAPE, Rubric targets/CAN/SWD, Dual-lane symmetry/CSR killer, 10BASE-T + concurrent dual-lane, 5/5 Blind Protocols |
-| **Cocotb RTL & Gate-Level (`gl_test`)** | `cd test && make` / CI `gl_test` | **9/9 PASS** | Post-PnR gate-level verification of 3× SRAMs, UART+FI/RX, SPI Master/Slave, I2C+stretch, USB+TAPE, 10BASE-T, WS2812B, JTAG, PS/2, 1-Wire, NEC 38 kHz carrier, CAN 2.0A, and `pulse_clear` hot-swap into ARM SWD |
+| **Formal Proofs (SymbiYosys + Z3)** | `formal/{pinfab_safety,lane_tc1,fifo_integrity,tape_safety}.sby` (CI `verify`) | **4/4 PASS** (k-induction) | Unbounded basecase + k-induction proofs: reset safety, open-drain contention freedom (`!(oe && out)`), TC1 determinism, FIFO bounds, TAPE disarmed write safety |
+| **Differential ISA Fuzzing** | `python3 tools/run_isa_fuzz.py 1000 20261219 --seeds 10` (CI `verify`) | **1,500,000 cycles PASS** | 10,000 programs across 10 seeds covering **all 16 opcodes** (incl. `CRC`, `TXB`, `RXB`, `XLANE`, `SYS FAULT`) + sideband command outputs vs. golden Python ISS (`docs/isa_fuzz_report.json`) |
+| **Third-Party Protocol Decoders** | `python3 tools/run_sigrok_verify.py` (CI `verify`) | **12/12 PASS** | On-chip TAPE SRAM dumps exported to VCD and decoded cleanly by upstream `sigrok-cli` |
+| **Targeted Formal+SV Mutation** | `python3 tools/run_mutation.py` (CI `verify`) | **5/5 KILLED (100%)** | Hand-crafted safety/timing bugs in `mtr_pinfab`, `mtr_lane`, `mtr_fifo`, `mtr_tape`, `mtr_crc` |
+| **Whole-RTL Yosys Mutation + Equivalence Triage** | `tools/run_yosys_mutate.py` + `tools/triage_survivors.py` (CI nightly) | **52.5% raw (105/200)** · **62.9% excl. equiv (105/167)** | Baseline 28.0% → 52.5% after `tb_mut_killer.sv`; Yosys `equiv_make`/`equiv_induct` triaged all 95 survivors (0 timeouts) into **33 `proven_equivalent`** and **62 `non_equivalent_test_gap`** (`docs/yosys_mutation_200.json`) |
+| **Verilator SV Suites** | `bash tools/run_verify.sh` (CI `verify`) | **8/8 PASS** | Generic CRC, BTU loopback, Top/SRAM/UART-FI, SPI/I2C/USB+TAPE, Rubric targets/CAN/SWD, Dual-lane symmetry/CSR killer, 10BASE-T + concurrent dual-lane, 5/5 Blind Protocols |
+| **Cocotb RTL & Gate-Level (`gl_test`)** | `cd test && make` / CI `gds` (`gl_test`) | **9/9 PASS** | Post-PnR gate-level verification of 3× SRAMs, UART+FI/RX, SPI Master/Slave, I2C+stretch, USB+TAPE, 10BASE-T, WS2812B, JTAG, PS/2, 1-Wire, NEC 38 kHz carrier, CAN 2.0A, and `pulse_clear` hot-swap into ARM SWD |
 
 ---
 
@@ -109,17 +107,20 @@ Host interface is **Mode-0 SPI** (`ui_in[0]=CS_N`, `ui_in[1]=SCK <= 5 MHz`, `ui_
 
 ```bash
 bash tools/run_verify.sh                                        # 4/4 Formal + 8/8 Verilator + 5/5 Mutation + ISA Fuzz
+python3 tools/run_sigrok_verify.py                              # 12/12 independent sigrok-cli TAPE decodes
+python3 tools/run_isa_fuzz.py 1000 20261219 --seeds 10          # 1.5M-cycle all-16-opcode differential fuzzer
 (cd test && make clean && make)                                 # 9/9 cocotb RTL/GL suite
 python3 tools/run_yosys_mutate.py --count 200 --seed 20261219   # Whole-RTL 200-mutant Yosys campaign
 ```
 
-### 2. Assemble Any Protocol Firmware with Pad-Aware Timing Report
+### 2. Assemble & Simulate Any Protocol Firmware
 
 ```bash
 python3 tools/mtr_asm.py firmware/ws2812b_tx.mtr
+python3 tools/mtr_run.py firmware/spi_master.mtr --tx 0xA5000000 --set-cnt 3 --ss-base 1 --ss-cnt 1 --pins 0,1,2
 ```
 
-### 3. Day-1 Silicon Bring-Up on the Tiny Tapeout RP2350 Demo Board
+### 3. Day-1 Hardware Bring-Up on the Tiny Tapeout RP2350 Demo Board
 
 Copy `host/metronome_rp2350.py` and `firmware/*.hex` onto the RP2350 board, then run on the MicroPython REPL:
 
@@ -144,13 +145,14 @@ gtkwave usb.vcd
 
 ## Known Limits & Design Trade-Offs
 
-- **Tiny Tapeout Mux & Pad Round-Trip (~10 ns):** External I/O traverses the TT multiplexer and IHP pads (~10 ns round-trip), plus 1 registered output flop and 2-FF input synchronizer (+3 cycles total internal latency). High-speed synchronous slave/master protocols account for this via the pad-aware report in `tools/mtr_asm.py` (e.g., 5 MHz SPI samples MISO cleanly after settling).
-- **Single Clock Domain & 4-Deep Call Stack:** Both lanes, host SPI (oversampled at `<= 5 MHz`), and TAPE share one 60 MHz clock domain to guarantee lockstep determinism and avoid CDC metastability. Hardware `CALL`/`RET` nesting is bounded to 4 levels (overflow/underflow flagged in lane status).
-- **Gate-Level NEC IR Duration:** Full-frame 68 ms NEC IR decoding (~4.05M cycles) runs in Verilator (`tb_blind_protocols.sv`), while the Icarus Verilog gate-level test (`test_gl_nec_ir_38khz_carrier`) validates exact 38.02 kHz / 33.3% duty carrier synthesis with 0-cycle jitter on the unmodified `nec_ir_tx.hex` binary to keep CI `gl_test` runtime compact.
-- **External Analog / Electrical Front-Ends:** Digital 3.3 V CMOS pads require standard external Pmod passives for analog or open-drain electrical compliance (4.7 kΩ pull-ups for I2C/1-Wire/PS/2, 1.5 kΩ + 22 Ω series resistors for Low-Speed USB, CAN transceiver for differential CAN, transformer/comparator for 10BASE-T Ethernet).
+See [Section 4 of `docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md#4-what-this-isa-cannot-do-architectural-limits) for the full breakdown. In short:
+- **Pad & TT Mux Round-Trip (~10 ns + 3 internal cycles):** Caps synchronous slave turnaround clocks (5 MHz SPI closes cleanly; 25 MHz single-edge SPI slave does not).
+- **4-Deep Call Stack & 512 Instructions/Lane:** No recursion, no general-purpose data RAM, and host SPI is capped at `<= 5 MHz` (frame-level protocol/FI lab, not a bulk DMA streaming engine).
+- **External Electrical Front-Ends:** Digital 3.3 V CMOS pads require standard external Pmod passives/transceivers for open-drain (4.7 kΩ pull-ups), Low-Speed USB, CAN, 10BASE-T Ethernet, and 5 V WS2812B/IR LEDs.
+- **Gate-Level NEC IR Duration:** Full 68 ms frame (~4.05M cycles) is verified in Verilator (`tb_blind_protocols.sv`), while Icarus gate-level (`test_gl_nec_ir_38khz_carrier`) validates exact 38.02 kHz / 33.3% duty carrier synthesis on unmodified `nec_ir_tx.hex` to keep CI `gl_test` runtime compact.
 
 ---
 
 ## Transparency & AI Tooling Disclosure
 
-Architecture design, ISA definition, RTL authoring, formal assertion design, physical floorplanning/timing closure on IHP CMOS5L, and protocol firmware engineering were directed and verified by the author using open-source EDA tooling (Yosys, SymbiYosys/Z3, Verilator, Icarus Verilog, cocotb, sigrok-cli, LibreLane, OpenROAD, KLayout). LLM assistance was used iteratively for testbench scaffolding, documentation editing, and debugging physical design and verification scripts; every claim, timing metric, formal proof, mutation score, and protocol test in this repository is backed by reproducible automated checks executed against the RTL and gate-level netlist.
+See [`docs/AI_USE.md`](docs/AI_USE.md) for a detailed breakdown of what was generated with LLM assistance, what was hand-directed and verified, and the concrete bugs (including the `pulse_clear` BTU hot-swap bug and the 28%→52.5% mutation test blind spots) that independent verification caught.

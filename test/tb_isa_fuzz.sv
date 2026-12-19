@@ -33,6 +33,25 @@ module tb_isa_fuzz;
     logic [2:0]  tx_fifo_level, rx_fifo_level;
 
     logic [7:0]  xlane_irq_in;
+    logic        xlane_sync_go;
+    logic        xlane_irq_set_en, xlane_irq_clr_en, xlane_sync_req;
+    logic [2:0]  xlane_irq_idx, xlane_sync_idx;
+
+    logic        crc_cmd_en;
+    logic [2:0]  crc_cmd_sub;
+    logic [31:0] crc_feed_data, crc_value;
+    logic        crc_ok;
+
+    logic        txb_req, txb_osr_bit, txb_ready;
+    logic [2:0]  txb_src;
+    logic [3:0]  txb_mods;
+    logic        rxb_req, rxb_valid, rxb_bit;
+    logic [3:0]  rxb_mods;
+
+    logic        btu_tick, btu_rxerr, btu_eop;
+    logic        btu_ctl_en, fault_fire, trace_mark;
+    logic [3:0]  btu_ctl_act, trace_mark_val;
+
     logic [8:0]  dbg_pc;
     logic [31:0] dbg_x, dbg_y;
     logic [7:0]  dbg_flags;
@@ -55,29 +74,57 @@ module tb_isa_fuzz;
         .tx_fifo_full(tx_fifo_full), .tx_fifo_empty(tx_fifo_empty), .tx_fifo_level(tx_fifo_level),
         .host_rx_rd(host_rx_rd), .host_rx_data(host_rx_data),
         .rx_fifo_full(rx_fifo_full), .rx_fifo_empty(rx_fifo_empty), .rx_fifo_level(rx_fifo_level),
-        .xlane_irq_in(xlane_irq_in), .xlane_sync_go(1'b0),
-        .xlane_irq_set_en(), .xlane_irq_clr_en(), .xlane_irq_idx(),
-        .xlane_sync_req(), .xlane_sync_idx(),
-        .crc_cmd_en(), .crc_cmd_sub(), .crc_feed_data(),
-        .crc_value(32'd0), .crc_ok(1'b0),
-        .txb_req(), .txb_src(), .txb_mods(), .txb_osr_bit(), .txb_ready(1'b0),
-        .rxb_req(), .rxb_mods(), .rxb_valid(1'b0), .rxb_bit(1'b0),
-        .btu_tick(1'b0), .btu_rxerr(1'b0), .btu_eop(1'b0),
-        .btu_ctl_en(), .btu_ctl_act(),
-        .fault_fire(), .trace_mark(), .trace_mark_val(),
+        .xlane_irq_in(xlane_irq_in), .xlane_sync_go(xlane_sync_go),
+        .xlane_irq_set_en(xlane_irq_set_en), .xlane_irq_clr_en(xlane_irq_clr_en),
+        .xlane_irq_idx(xlane_irq_idx),
+        .xlane_sync_req(xlane_sync_req), .xlane_sync_idx(xlane_sync_idx),
+        .crc_cmd_en(crc_cmd_en), .crc_cmd_sub(crc_cmd_sub), .crc_feed_data(crc_feed_data),
+        .crc_value(crc_value), .crc_ok(crc_ok),
+        .txb_req(txb_req), .txb_src(txb_src), .txb_mods(txb_mods),
+        .txb_osr_bit(txb_osr_bit), .txb_ready(txb_ready),
+        .rxb_req(rxb_req), .rxb_mods(rxb_mods), .rxb_valid(rxb_valid), .rxb_bit(rxb_bit),
+        .btu_tick(btu_tick), .btu_rxerr(btu_rxerr), .btu_eop(btu_eop),
+        .btu_ctl_en(btu_ctl_en), .btu_ctl_act(btu_ctl_act),
+        .fault_fire(fault_fire), .trace_mark(trace_mark), .trace_mark_val(trace_mark_val),
         .dbg_pc(dbg_pc), .dbg_x(dbg_x), .dbg_y(dbg_y),
         .dbg_flags(dbg_flags), .dbg_stalled(dbg_stalled)
     );
 
+    wire [34:0] sideband_pack = {
+        (trace_mark ? trace_mark_val : 4'd0),
+        trace_mark,
+        fault_fire,
+        (btu_ctl_en ? btu_ctl_act : 4'd0),
+        btu_ctl_en,
+        (rxb_req ? rxb_mods : 4'd0),
+        rxb_req,
+        (txb_req ? txb_osr_bit : 1'b0),
+        (txb_req ? txb_mods : 4'd0),
+        (txb_req ? txb_src : 3'd0),
+        txb_req,
+        (crc_cmd_en ? crc_cmd_sub : 3'd0),
+        crc_cmd_en,
+        ((xlane_irq_set_en || xlane_irq_clr_en || xlane_sync_req) ? xlane_irq_idx : 3'd0),
+        xlane_sync_req,
+        xlane_irq_clr_en,
+        xlane_irq_set_en
+    };
+
     initial begin
+        string in_path, out_path;
         int fin, fout, n_progs, n_ins, n_tx, n_cyc, rc;
-        logic [31:0] w;
+        logic [31:0] w, cv;
         logic [12:0] ps, pr, pf;
         logic [7:0]  xi;
+        logic [7:0]  ext_bits;
+        logic [34:0] sb_pre;
         int c_ep, c_ob, c_oc, c_sb, c_sc, c_ib, c_ssb, c_ssc, c_sso, c_or, c_ir, c_pt, c_pht;
 
-        fin  = $fopen("/tmp/fuzz_in.txt", "r");
-        fout = $fopen("/tmp/fuzz_out.txt", "w");
+        if (!$value$plusargs("IN=%s", in_path))   in_path  = "/tmp/fuzz_in.txt";
+        if (!$value$plusargs("OUT=%s", out_path)) out_path = "/tmp/fuzz_out.txt";
+
+        fin  = $fopen(in_path, "r");
+        fout = $fopen(out_path, "w");
         if (fin == 0 || fout == 0) $fatal(1, "Failed to open fuzz I/O files");
 
         rc = $fscanf(fin, "%d\n", n_progs);
@@ -99,10 +146,12 @@ module tb_isa_fuzz;
                 imem[i] = w;
             end
 
-            // Reset & clear lane
             rst_n = 1'b0; ctrl_run = 1'b0; ctrl_step = 1'b0; ctrl_clear = 1'b0;
             host_tx_wr = 1'b0; host_tx_data = 32'd0; host_rx_rd = 1'b0;
             pin_sync = 13'd0; pin_rise = 13'd0; pin_fall = 13'd0; xlane_irq_in = 8'd0;
+            xlane_sync_go = 1'b0; crc_value = 32'd0; crc_ok = 1'b0;
+            txb_ready = 1'b0; rxb_valid = 1'b0; rxb_bit = 1'b0;
+            btu_tick = 1'b0; btu_rxerr = 1'b0; btu_eop = 1'b0;
             sram_dout = 32'd0;
             repeat (2) @(posedge clk);
             rst_n = 1'b1;
@@ -112,7 +161,6 @@ module tb_isa_fuzz;
             @(negedge clk);
             ctrl_clear = 1'b0;
 
-            // Preload TX FIFO
             for (int i = 0; i < n_tx; i++) begin
                 rc = $fscanf(fin, "%h\n", w);
                 host_tx_wr = 1'b1; host_tx_data = w;
@@ -121,21 +169,33 @@ module tb_isa_fuzz;
             end
             host_tx_wr = 1'b0;
 
-            // Execute n_cyc cycles with per-cycle stimulus
             ctrl_run = 1'b1;
             for (int c = 0; c < n_cyc; c++) begin
-                rc = $fscanf(fin, "%h %h %h %h\n", ps, pr, pf, xi);
-                pin_sync = ps; pin_rise = pr; pin_fall = pf; xlane_irq_in = xi;
+                rc = $fscanf(fin, "%h %h %h %h %h %h\n", ps, pr, pf, xi, ext_bits, cv);
+                pin_sync      = ps;
+                pin_rise      = pr;
+                pin_fall      = pf;
+                xlane_irq_in  = xi;
+                xlane_sync_go = ext_bits[0];
+                crc_ok        = ext_bits[1];
+                txb_ready     = ext_bits[2];
+                rxb_valid     = ext_bits[3];
+                rxb_bit       = ext_bits[4];
+                btu_tick      = ext_bits[5];
+                btu_rxerr     = ext_bits[6];
+                btu_eop       = ext_bits[7];
+                crc_value     = cv;
+                #1;
+                sb_pre = sideband_pack;
                 @(posedge clk);
                 #1;
-                $fwrite(fout, "%03x %08x %08x %08x %08x %04x %04x %02x %08x %01x\n",
+                $fwrite(fout, "%03x %08x %08x %08x %08x %04x %04x %02x %08x %01x %09x\n",
                         dbg_pc, dbg_x, dbg_y, dut.reg_osr, dut.reg_isr,
-                        lane_out, lane_oe, dbg_flags, dut.status_word, halted_by_sys);
+                        lane_out, lane_oe, dbg_flags, dut.status_word, halted_by_sys, sb_pre);
                 @(negedge clk);
             end
             ctrl_run = 1'b0;
 
-            // Drain RX FIFO
             $fwrite(fout, "RX %0d", rx_fifo_level);
             while (!rx_fifo_empty) begin
                 $fwrite(fout, " %08x", host_rx_data);

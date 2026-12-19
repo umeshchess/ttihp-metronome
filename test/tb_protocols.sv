@@ -333,7 +333,7 @@ module tb_protocols;
         $display("[PASS] TAPE 60 MHz Logic Analyzer: trig_ptr=%0d wr_ptr=%0d rec[trig]={d=%0d,pins=0x%05h} rec[trig+2]={d=%0d,pins=0x%05h}",
                  tptr, wptr, tape_w0[31:19], tape_w0[18:0], tape_w1[31:19], tape_w1[18:0]);
 
-        $display("=== ALL 3 PROTOCOLS + CONCURRENT 2-LANE USB + TAPE LOGIC ANALYZER PASSED ON UNMODIFIED SILICON ===");
+        $display("=== ALL 3 PROTOCOLS + CONCURRENT 2-LANE USB + TAPE LOGIC ANALYZER PASSED ON UNMODIFIED RTL ===");
         $finish;
     end
 endmodule

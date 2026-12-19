@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Standalone Cycle-Accurate Golden Reference ISS for METRONOME-FI (driven by spec/isa.yaml)."""
-from dataclasses import dataclass, field
+"""Standalone Cycle-Accurate Golden Reference ISS for METRONOME-FI (all 16 opcodes, driven by spec/isa.yaml)."""
+from dataclasses import dataclass
 from pathlib import Path
 import yaml
 
@@ -59,6 +59,9 @@ class MetronomeLaneISS:
         self.MOV_R = ins["MOV"]["regs"]
         self.ALU_A = ins["ALU"]["aops"]
         self.FIFO_K = ins["FIFO"]["kinds"]
+        self.TXB_S = ins["TXB"]["srcs"]
+        self.RXB_D = ins["RXB"]["dsts"]
+        self.XLANE_K = ins["XLANE"]["kinds"]
         self.SYS_S = ins["SYS"]["subs"]
 
         self.imem = (imem + [0xF0000000] * 512)[:512]
@@ -92,6 +95,14 @@ class MetronomeLaneISS:
         self.stk_ovf = 0
         self.stk_udf = 0
 
+        # Latched external status inputs (for status_word snapshot)
+        self._crc_ok = 0
+        self._btu_rxerr = 0
+        self._btu_eop = 0
+
+        # Pre-clock combinational sideband command outputs captured on last step()
+        self.last_sideband = 0
+
     def _osr_empty(self) -> int:
         th = 32 if self.cfg.pull_thresh == 0 else self.cfg.pull_thresh
         return int(self.osr_cnt >= th)
@@ -100,25 +111,49 @@ class MetronomeLaneISS:
         th = 32 if self.cfg.push_thresh == 0 else self.cfg.push_thresh
         return int(self.isr_cnt >= th)
 
-    def status_word(self) -> int:
+    def status_word(self, crc_ok: int | None = None, btu_rxerr: int | None = None, btu_eop: int | None = None) -> int:
+        co = self._crc_ok if crc_ok is None else (crc_ok & 1)
+        re = self._btu_rxerr if btu_rxerr is None else (btu_rxerr & 1)
+        eo = self._btu_eop if btu_eop is None else (btu_eop & 1)
         return (
             (self.stk_udf << 11) | (self.stk_ovf << 10) | (self.flag_tmo << 9) |
             (self.alu_c << 8) | (self.alu_z << 7) |
             (int(len(self.rx_fifo) >= 4) << 6) | (int(len(self.tx_fifo) == 0) << 5) |
-            (self._isr_full() << 4) | (self._osr_empty() << 3)
+            (self._isr_full() << 4) | (self._osr_empty() << 3) |
+            (eo << 2) | (re << 1) | co
         )
 
     def snapshot(self) -> tuple:
         return (
             self.pc, self.x, self.y, self.osr, self.isr,
-            self.lane_out, self.lane_oe, self.flags, self.status_word(), self.halted_by_sys
+            self.lane_out, self.lane_oe, self.flags, self.status_word(), self.halted_by_sys,
+            self.last_sideband,
         )
 
-    def step(self, pin_sync: int, pin_rise: int, pin_fall: int, xlane_irq: int = 0) -> None:
+    def step(
+        self,
+        pin_sync: int,
+        pin_rise: int,
+        pin_fall: int,
+        xlane_irq: int = 0,
+        xlane_sync_go: int = 0,
+        crc_value: int = 0,
+        crc_ok: int = 0,
+        txb_ready: int = 0,
+        rxb_valid: int = 0,
+        rxb_bit: int = 0,
+        btu_tick: int = 0,
+        btu_rxerr: int = 0,
+        btu_eop: int = 0,
+    ) -> None:
+        self._crc_ok = crc_ok & 1
+        self._btu_rxerr = btu_rxerr & 1
+        self._btu_eop = btu_eop & 1
+
         if self.halted_by_sys:
+            self.last_sideband = 0
             return
 
-        # Combinatorial decode of current sram_dout
         w = self.sram_dout
         op       = (w >> 28) & 0xF
         rep      = (w >> 23) & 0x1F
@@ -133,19 +168,53 @@ class MetronomeLaneISS:
         sub3     = (w >> 16) & 0x7
         imm16    = w & 0xFFFF
         bit_cnt  = (w >> 11) & 0x1F
+        mods     = (w >> 12) & 0xF
         alu_op   = (w >> 15) & 0xF
         alu_dst  = (w >> 14) & 1
         alu_bsel = (w >> 13) & 1
         alu_b    = w & 0x1FFF
         mov_mop  = (w >> 13) & 0x7
         mov_src  = (w >> 10) & 0x7
+        xl_idx   = (w >> 13) & 0x7
 
         exec_phase = (self.primed == 1) and (self.rep_cnt == 0)
         hold_phase = (self.primed == 1) and (self.rep_cnt != 0)
 
+        # Pack pre-clock combinational sideband commands (must match mtr_lane outputs before posedge)
+        xl_set    = int(exec_phase and op == self.OP["XLANE"] and sub3 == self.XLANE_K["IRQ_SET"])
+        xl_clr    = int(exec_phase and op == self.OP["XLANE"] and sub3 == self.XLANE_K["IRQ_CLR"])
+        xl_sync   = int(exec_phase and op == self.OP["XLANE"] and sub3 == self.XLANE_K["SYNC"])
+        crc_en    = int(exec_phase and op == self.OP["CRC"])
+        txb_req   = int(exec_phase and op == self.OP["TXB"])
+        txb_obit  = (self.osr & 1) if self.cfg.out_right else ((self.osr >> 31) & 1)
+        rxb_req   = int(exec_phase and op == self.OP["RXB"])
+        btu_en    = int(exec_phase and op == self.OP["SYS"] and sub3 == self.SYS_S["BTU_CTL"])
+        flt_fire  = int(exec_phase and op == self.OP["SYS"] and sub3 == self.SYS_S["FAULT"])
+        tmark     = int(exec_phase and op == self.OP["SYS"] and sub3 == self.SYS_S["TRACE_MARK"])
+
+        self.last_sideband = (
+            (xl_set << 0)
+            | (xl_clr << 1)
+            | (xl_sync << 2)
+            | ((xl_idx if (xl_set or xl_clr or xl_sync) else 0) << 3)
+            | (crc_en << 6)
+            | ((sub3 if crc_en else 0) << 7)
+            | (txb_req << 10)
+            | ((sub3 if txb_req else 0) << 11)
+            | ((mods if txb_req else 0) << 14)
+            | ((txb_obit if txb_req else 0) << 18)
+            | (rxb_req << 19)
+            | ((mods if rxb_req else 0) << 20)
+            | (btu_en << 24)
+            | ((mods if btu_en else 0) << 25)
+            | (flt_fire << 29)
+            | (tmark << 30)
+            | ((mods if tmark else 0) << 31)
+        )
+
         # Blocking condition evaluation
         fifo_blk = (op == self.OP["FIFO"]) and (sub3 in (self.FIFO_K["PUSH_BLK"], self.FIFO_K["PULL_BLK"]))
-        xl_blk   = (op == self.OP["XLANE"]) and (sub3 in (2, 3))
+        xl_blk   = (op == self.OP["XLANE"]) and (sub3 in (self.XLANE_K["IRQ_WAIT"], self.XLANE_K["SYNC"]))
         is_blocking = (op in (self.OP["WAIT"], self.OP["TXB"], self.OP["RXB"])) or fifo_blk or xl_blk
 
         # WAIT evaluation
@@ -161,8 +230,10 @@ class MetronomeLaneISS:
             wait_cond_met = int(wait_byte_bit == wait_pol)
         elif wait_src == self.WAIT_S["TIMER"]:
             wait_cond_met = int(self.timer == 0)
+        elif wait_src == self.WAIT_S["BTU_TICK"]:
+            wait_cond_met = int(btu_tick & 1)
         else:
-            wait_cond_met = 0
+            wait_cond_met = 1
         wait_timed_out = int((op == self.OP["WAIT"]) and wait_tmo and (self.timer == 0) and not wait_cond_met)
         wait_stall = int((not wait_cond_met) and (not wait_timed_out))
 
@@ -175,9 +246,15 @@ class MetronomeLaneISS:
                     (sub3 == self.FIFO_K["PUSH_BLK"] and len(self.rx_fifo) >= 4) or
                     (sub3 == self.FIFO_K["PULL_BLK"] and len(self.tx_fifo) == 0)
                 )
+            elif op == self.OP["TXB"]:
+                instr_stall = int(not (txb_ready & 1))
+            elif op == self.OP["RXB"]:
+                instr_stall = int(not (rxb_valid & 1))
             elif op == self.OP["XLANE"]:
-                xl_idx = (w >> 13) & 7
-                instr_stall = int((sub3 == 2 and not ((xlane_irq >> xl_idx) & 1)) or (sub3 == 3))
+                instr_stall = int(
+                    (sub3 == self.XLANE_K["IRQ_WAIT"] and not ((xlane_irq >> xl_idx) & 1)) or
+                    (sub3 == self.XLANE_K["SYNC"] and not (xlane_sync_go & 1))
+                )
 
         instr_retire = exec_phase and (not instr_stall)
 
@@ -203,6 +280,9 @@ class MetronomeLaneISS:
             self.JMP_C["ALU_Z"]: self.alu_z,
             self.JMP_C["ALU_C"]: self.alu_c,
             self.JMP_C["TMO"]: self.flag_tmo,
+            self.JMP_C["CRC_OK"]: crc_ok & 1,
+            self.JMP_C["RXERR"]: btu_rxerr & 1,
+            self.JMP_C["EOP"]: btu_eop & 1,
         }
         jmp_taken = jmp_map.get(jmp_cond, 0)
         next_pc = pc_plus_1
@@ -225,7 +305,7 @@ class MetronomeLaneISS:
         next_sram_dout = self.imem[sram_addr]
 
         # Capture current status before sequential updates
-        cur_status = self.status_word()
+        cur_status = self.status_word(crc_ok, btu_rxerr, btu_eop)
         cur_timer = self.timer
         pin_sync_shf = (pin_sync >> self.cfg.in_base) & M13
         eff_cnt = 32 if bit_cnt == 0 else bit_cnt
@@ -244,7 +324,6 @@ class MetronomeLaneISS:
                 self.pc = self.saved_next_pc
                 self.first_cyc = 1
         else:
-            # Side-set on first_cyc
             ss_do = (self.first_cyc == 1) and (self.cfg.ss_cnt != 0) and ((not self.cfg.ss_opt) or bool((ss >> 3) & 1))
             ss_bits = (ss & 0x7) if self.cfg.ss_opt else ss
             ss_mask = pin_mask14(self.cfg.ss_base, self.cfg.ss_cnt)
@@ -324,7 +403,7 @@ class MetronomeLaneISS:
                     self.IN_S["Y"]: self.y,
                     self.IN_S["NULL"]: 0,
                     self.IN_S["OSR"]: self.osr,
-                    self.IN_S["CRC"]: 0,
+                    self.IN_S["CRC"]: crc_value & M32,
                     self.IN_S["RXSTAT"]: cur_status,
                 }
                 in_raw = in_map.get(sub3, 0)
@@ -373,13 +452,9 @@ class MetronomeLaneISS:
                 b = (self.x if alu_dst else self.y) if alu_bsel else alu_b
                 sh = b & 31
                 if alu_op == self.ALU_A["ADD"]:
-                    res = a + b
-                    c = (res >> 32) & 1
-                    r32 = res & M32
+                    res = a + b; c = (res >> 32) & 1; r32 = res & M32
                 elif alu_op in (self.ALU_A["SUB"], self.ALU_A["CMP"]):
-                    res = (a - b) & 0x1FFFFFFFF
-                    c = (res >> 32) & 1
-                    r32 = res & M32
+                    res = (a - b) & 0x1FFFFFFFF; c = (res >> 32) & 1; r32 = res & M32
                 elif alu_op == self.ALU_A["AND"]:
                     c = 0; r32 = a & b
                 elif alu_op == self.ALU_A["OR"]:
@@ -420,6 +495,19 @@ class MetronomeLaneISS:
                     else:
                         self.osr = 0
                     self.osr_cnt = 0
+
+            elif op == self.OP["TXB"]:
+                if (txb_ready & 1) and (sub3 == self.TXB_S["OSR"]):
+                    self.osr = (self.osr >> 1) if self.cfg.out_right else ((self.osr << 1) & M32)
+                    if self.osr_cnt < 32:
+                        self.osr_cnt += 1
+
+            elif op == self.OP["RXB"]:
+                if (rxb_valid & 1) and (sub3 == self.RXB_D["ISR"]):
+                    rb = rxb_bit & 1
+                    self.isr = ((rb << 31) | (self.isr >> 1)) if self.cfg.in_right else (((self.isr << 1) & M32) | rb)
+                    if self.isr_cnt < 32:
+                        self.isr_cnt += 1
 
             elif op == self.OP["CALL"]:
                 if self.ret_sp < 4:

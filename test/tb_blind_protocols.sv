@@ -486,7 +486,7 @@ module tb_blind_protocols;
             $fatal(1, "JTAG Master fail: IDCODE=0x%08h IR_CAP=0x%01h", r0, r1[31:28]);
         $display("[PASS] Blind #5 — IEEE 1149.1 JTAG TAP: IDCODE=0x%08h, TDI_DR=0xA55A1234, IR_SHIFT=0x5 (CAP=0x%01h)", r0, r1[31:28]);
 
-        $display("=== ALL 5/5 PRE-COMMITTED BLIND PROTOCOLS PASSED ON FROZEN v1.0 SILICON ===");
+        $display("=== ALL 5/5 PRE-COMMITTED BLIND PROTOCOLS PASSED ON LOCKED v1.0 RTL ===");
         $finish;
     end
 endmodule

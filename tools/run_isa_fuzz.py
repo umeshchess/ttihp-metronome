@@ -1,14 +1,28 @@
 #!/usr/bin/env python3
-"""Constrained-random cycle-accurate differential fuzzer: spec/isa.yaml Golden ISS vs Verilator RTL."""
-import random, subprocess, sys
+"""Constrained-random cycle-accurate differential fuzzer: spec/isa.yaml Golden ISS vs Verilator RTL.
+
+Covers ALL 16 opcodes including differentiating coprocessor & FI instructions:
+JMP (all 20 conds), WAIT (incl. BTU_TICK), SET, OUT, IN (incl. CRC), MOV, ALU,
+FIFO, CRC, TXB, RXB, CALL, RET, XLANE (IRQ_SET/CLR/WAIT/SYNC),
+SYS (HALT/SNAPSHOT/TRACE_MARK/BTU_CTL/FAULT), NOP.
+"""
+import argparse, concurrent.futures, json, os, random, subprocess, sys, time
+from collections import Counter
 from pathlib import Path
+
 sys.path.insert(0, str(Path(__file__).parent))
 from mtr_iss import MetronomeLaneISS, LaneConfig, load_isa_spec
+
+ROOT = Path(__file__).resolve().parent.parent
+ALL_KINDS = [
+    "SET", "ALU", "ALU", "OUT", "IN", "MOV", "JMP", "WAIT", "FIFO",
+    "CRC", "TXB", "RXB", "CALL", "RET", "XLANE", "SYS", "NOP",
+]
 
 def enc(op, rep, ss, arg):
     return ((op & 0xF) << 28) | ((rep & 0x1F) << 23) | ((ss & 0xF) << 19) | (arg & 0x7FFFF)
 
-def gen_program(rng: random.Random, prog_len: int) -> tuple[list[int], LaneConfig, list[int], list[tuple]]:
+def gen_program(rng: random.Random, prog_len: int, n_cyc: int, op_hist: Counter):
     cfg = LaneConfig(
         entry_pc=0,
         out_base=rng.randint(0, 10),
@@ -27,74 +41,78 @@ def gen_program(rng: random.Random, prog_len: int) -> tuple[list[int], LaneConfi
     tx_preload = [rng.getrandbits(32) for _ in range(rng.randint(0, 4))]
 
     imem = []
-    # Leave last slot for SYS HALT so programs can terminate cleanly too
-    for pc in range(prog_len - 1):
-        rep = rng.choices([0, 1, 2, 3, 5, 7], weights=[60, 15, 10, 7, 4, 4])[0]
+    for _ in range(prog_len - 1):
+        rep = rng.choices([0, 1, 2, 3, 5, 7], weights=[62, 14, 10, 6, 4, 4])[0]
         ss  = rng.randint(0, 15)
-        kind = rng.choice([
-            "SET", "ALU", "ALU", "OUT", "IN", "MOV", "JMP", "WAIT", "FIFO", "CALL", "RET", "NOP"
-        ])
+        kind = rng.choice(ALL_KINDS)
+        op_hist[kind] += 1
         if kind == "SET":
             dst = rng.choice([0, 1, 2, 3, 4, 5, 6])
-            imm = rng.choice([0, 1, 2, 3, 7, 15, 0xFFFF, rng.randint(0, 65535)])
-            if dst == 5:  # keep timer small so WAIT TIMER doesn't stall forever
-                imm = rng.randint(0, 12)
-            arg = (dst << 16) | imm
-            w = enc(0x2, rep, ss, arg)
+            imm = rng.randint(0, 12) if dst == 5 else rng.choice([0, 1, 2, 3, 7, 15, 0xFFFF, rng.randint(0, 65535)])
+            w = enc(0x2, rep, ss, (dst << 16) | imm)
         elif kind == "ALU":
             aop = rng.randint(0, 7)
             dst = rng.randint(0, 1)
             bsel = rng.randint(0, 1)
             b = rng.choice([0, 1, 31, 32, 0x1FFF, rng.randint(0, 0x1FFF)])
-            arg = (aop << 15) | (dst << 14) | (bsel << 13) | b
-            w = enc(0x6, rep, ss, arg)
+            w = enc(0x6, rep, ss, (aop << 15) | (dst << 14) | (bsel << 13) | b)
         elif kind == "OUT":
             dst = rng.choice([0, 1, 2, 3, 4, 5])
             cnt = rng.choice([0, 1, 2, 4, 8, 13, 16, 31, rng.randint(0, 31)])
-            arg = (dst << 16) | (cnt << 11)
-            w = enc(0x3, rep, ss, arg)
+            w = enc(0x3, rep, ss, (dst << 16) | (cnt << 11))
         elif kind == "IN":
-            src = rng.choice([0, 1, 2, 3, 4, 6])
+            src = rng.choice([0, 1, 2, 3, 4, 5, 6])
             cnt = rng.choice([0, 1, 2, 4, 8, 13, 16, 31, rng.randint(0, 31)])
-            arg = (src << 16) | (cnt << 11)
-            w = enc(0x4, rep, ss, arg)
+            w = enc(0x4, rep, ss, (src << 16) | (cnt << 11))
         elif kind == "MOV":
             dst = rng.choice([0, 1, 2, 3, 4, 5])
             mop = rng.choice([0, 1, 2])
             src = rng.choice([0, 1, 2, 3, 4, 5, 6])
-            arg = (dst << 16) | (mop << 13) | (src << 10)
-            w = enc(0x5, rep, ss, arg)
+            w = enc(0x5, rep, ss, (dst << 16) | (mop << 13) | (src << 10))
         elif kind == "JMP":
-            cond = rng.randint(0, 16)
+            cond = rng.randint(0, 19)
             sel = rng.randint(0, 15)
             tgt = rng.randint(0, prog_len - 1)
-            arg = (cond << 14) | (sel << 9) | tgt
-            w = enc(0x0, rep, ss, arg)
+            w = enc(0x0, rep, ss, (cond << 14) | (sel << 9) | tgt)
         elif kind == "WAIT":
             pol = rng.randint(0, 1)
-            src = rng.choice([0, 1, 2, 3, 4, 5, 6])
+            src = rng.randint(0, 7)
             idx = rng.randint(0, 12)
-            tmo = 1  # enable timeout so random WAITs exercise both match and timeout without livelock
-            arg = (pol << 18) | (src << 15) | (idx << 10) | (tmo << 9)
-            w = enc(0x1, rep, ss, arg)
+            tmo = 1
+            w = enc(0x1, rep, ss, (pol << 18) | (src << 15) | (idx << 10) | (tmo << 9))
         elif kind == "FIFO":
             fk = rng.choice([0, 1, 2, 4, 5, 6])
-            arg = fk << 16
-            w = enc(0x7, rep, ss, arg)
+            w = enc(0x7, rep, ss, fk << 16)
+        elif kind == "CRC":
+            sub = rng.randint(0, 4)
+            arg = rng.randint(0, 31)
+            w = enc(0x8, rep, ss, (sub << 16) | (arg << 10))
+        elif kind == "TXB":
+            src = rng.randint(0, 7)
+            mods = rng.randint(0, 15)
+            w = enc(0x9, rep, ss, (src << 16) | (mods << 12))
+        elif kind == "RXB":
+            dst = rng.choice([0, 1])
+            mods = rng.randint(0, 15)
+            w = enc(0xA, rep, ss, (dst << 16) | (mods << 12))
         elif kind == "CALL":
-            tgt = rng.randint(0, prog_len - 1)
-            w = enc(0xB, rep, ss, tgt)
+            w = enc(0xB, rep, ss, rng.randint(0, prog_len - 1))
         elif kind == "RET":
             w = enc(0xC, rep, ss, 0)
+        elif kind == "XLANE":
+            xk = rng.randint(0, 3)
+            xidx = rng.randint(0, 7)
+            w = enc(0xD, rep, ss, (xk << 16) | (xidx << 13))
+        elif kind == "SYS":
+            sub = rng.choices([0, 1, 2, 3, 4], weights=[5, 15, 25, 25, 30])[0]
+            act = rng.randint(0, 15)
+            w = enc(0xE, rep, ss, (sub << 16) | (act << 12))
         else:
             w = enc(0xF, rep, ss, 0)
         imem.append(w)
 
-    # End with SYS HALT
-    imem.append(enc(0xE, 0, 0, 0))
+    imem.append(enc(0xE, 0, 0, 0))  # SYS HALT sentinel
 
-    # Generate 150 cycles of random pin & xlane_irq stimulus
-    n_cyc = 150
     stim = []
     prev_p = 0
     for _ in range(n_cyc):
@@ -102,98 +120,140 @@ def gen_program(rng: random.Random, prog_len: int) -> tuple[list[int], LaneConfi
         pr = ps & (~prev_p & 0x1FFF)
         pf = (~ps & 0x1FFF) & prev_p
         xi = rng.getrandbits(8)
-        stim.append((ps, pr, pf, xi))
+        ext = rng.getrandbits(8)
+        cv = rng.getrandbits(32)
+        stim.append((ps, pr, pf, xi, ext, cv))
         prev_p = ps
     return imem, cfg, tx_preload, stim
 
-def main(n_progs: int = 200, seed: int = 20261218):
-    spec = load_isa_spec()
-    rng = random.Random(seed)
-    jobs = [gen_program(rng, rng.randint(16, 48)) for _ in range(n_progs)]
-
-    # Write batch input file for Verilator
-    with open("/tmp/fuzz_in.txt", "w") as f:
-        f.write(f"{n_progs}\n")
-        for imem, cfg, tx, stim in jobs:
-            f.write(
-                f"{len(imem)} {len(tx)} {len(stim)} "
-                f"{cfg.entry_pc} {cfg.out_base} {cfg.out_cnt} {cfg.set_base} {cfg.set_cnt} "
-                f"{cfg.in_base} {cfg.ss_base} {cfg.ss_cnt} {cfg.ss_opt} "
-                f"{cfg.out_right} {cfg.in_right} {cfg.pull_thresh} {cfg.push_thresh}\n"
-            )
-            for w in imem:
-                f.write(f"{w:08x}\n")
-            for w in tx:
-                f.write(f"{w:08x}\n")
-            for ps, pr, pf, xi in stim:
-                f.write(f"{ps:04x} {pr:04x} {pf:04x} {xi:02x}\n")
-
-    # Build Verilator RTL binary on demand (clean /tmp or modified RTL)
-    root = Path(__file__).resolve().parent.parent
-    bin_path = Path("/tmp/obj_fuzz/Vtb_isa_fuzz")
+def ensure_binary() -> Path:
+    fuzz_bin = Path("/tmp/obj_fuzz/Vtb_isa_fuzz")
     srcs = [
-        root / "src" / "mtr_lane.v",
-        root / "src" / "mtr_decode.v",
-        root / "src" / "mtr_fifo.v",
-        root / "test" / "tb_isa_fuzz.sv",
+        ROOT / "src/mtr_decode.v",
+        ROOT / "src/mtr_fifo.v",
+        ROOT / "src/mtr_lane.v",
+        ROOT / "test/tb_isa_fuzz.sv",
     ]
-    deps = srcs + [root / "src" / "mtr_isa_defs.vh"]
-    if not bin_path.exists() or any(d.stat().st_mtime > bin_path.stat().st_mtime for d in deps):
+    newest = max(s.stat().st_mtime for s in srcs)
+    if not fuzz_bin.exists() or fuzz_bin.stat().st_mtime < newest:
         subprocess.check_call(
             [
                 "verilator", "-j", "0", "--binary", "--timing", "--timescale", "1ns/1ps",
-                "--x-initial", "unique", "--assert", f"-I{root / 'src'}",
+                "--x-initial", "unique", "--assert", f"-I{ROOT / 'src'}",
                 "-Wno-UNUSEDSIGNAL", "-Wno-UNUSEDPARAM", "-Wno-WIDTHEXPAND", "-Wno-WIDTHTRUNC",
                 "--top-module", "tb_isa_fuzz",
-                *[str(src) for src in srcs],
+                *[str(s) for s in srcs],
                 "-Mdir", "/tmp/obj_fuzz",
             ],
             stdout=subprocess.DEVNULL,
         )
+    return fuzz_bin
 
-    # Run Verilator RTL binary
-    subprocess.check_call([str(bin_path)])
+def run_seed(args):
+    seed, n_progs, n_cyc, fuzz_bin = args
+    spec = load_isa_spec(str(ROOT / "spec/isa.yaml"))
+    rng = random.Random(seed)
+    op_hist = Counter()
+    jobs = [gen_program(rng, rng.randint(16, 48), n_cyc, op_hist) for _ in range(n_progs)]
 
-    # Compare every single cycle + RX FIFO against Golden ISS
-    lines = Path("/tmp/fuzz_out.txt").read_text().splitlines()
+    in_file = Path(f"/tmp/fuzz_in_{seed}.txt")
+    out_file = Path(f"/tmp/fuzz_out_{seed}.txt")
+
+    with in_file.open("w") as f:
+        f.write(f"{len(jobs)}\n")
+        for imem, cfg, tx_pre, stim in jobs:
+            hdr = (
+                f"{len(imem)} {len(tx_pre)} {len(stim)} "
+                f"{cfg.entry_pc} {cfg.out_base} {cfg.out_cnt} {cfg.set_base} {cfg.set_cnt} "
+                f"{cfg.in_base} {cfg.ss_base} {cfg.ss_cnt} {cfg.ss_opt} "
+                f"{cfg.out_right} {cfg.in_right} {cfg.pull_thresh} {cfg.push_thresh}\n"
+            )
+            f.write(hdr)
+            for w in imem:
+                f.write(f"{w:08x}\n")
+            for w in tx_pre:
+                f.write(f"{w:08x}\n")
+            for ps, pr, pf, xi, ext, cv in stim:
+                f.write(f"{ps:04x} {pr:04x} {pf:04x} {xi:02x} {ext:02x} {cv:08x}\n")
+
+    subprocess.check_call([str(fuzz_bin), f"+IN={in_file}", f"+OUT={out_file}"], stdout=subprocess.DEVNULL)
+
+    lines = out_file.read_text().splitlines()
+    in_file.unlink(missing_ok=True)
+    out_file.unlink(missing_ok=True)
+
     li = 0
     total_cycles = 0
-    halted_progs = 0
-    op_counts = [0] * 16
-
-    for pi, (imem, cfg, tx, stim) in enumerate(jobs):
-        for w in imem:
-            op_counts[(w >> 28) & 0xF] += 1
-        iss = MetronomeLaneISS(imem, cfg, tx, spec)
-        for ci, (ps, pr, pf, xi) in enumerate(stim):
-            iss.step(ps, pr, pf, xi)
-            rtl_parts = lines[li].split()
+    for p_idx, (imem, cfg, tx_pre, stim) in enumerate(jobs):
+        iss = MetronomeLaneISS(imem, cfg, tx_preload=tx_pre, spec=spec)
+        for c_idx, (ps, pr, pf, xi, ext, cv) in enumerate(stim):
+            iss.step(
+                ps, pr, pf, xi,
+                xlane_sync_go=(ext >> 0) & 1,
+                crc_value=cv,
+                crc_ok=(ext >> 1) & 1,
+                txb_ready=(ext >> 2) & 1,
+                rxb_valid=(ext >> 3) & 1,
+                rxb_bit=(ext >> 4) & 1,
+                btu_tick=(ext >> 5) & 1,
+                btu_rxerr=(ext >> 6) & 1,
+                btu_eop=(ext >> 7) & 1,
+            )
+            got = tuple(int(tok, 16) for tok in lines[li].split())
             li += 1
-            rtl_snap = tuple(int(x, 16) for x in rtl_parts)
-            iss_snap = iss.snapshot()
+            exp = iss.snapshot()
             total_cycles += 1
-            if rtl_snap != iss_snap:
-                fields = ["pc", "x", "y", "osr", "isr", "out", "oe", "flags", "status", "halt"]
-                diffs = [f"{k}: RTL=0x{r:x} ISS=0x{g:x}" for k, r, g in zip(fields, rtl_snap, iss_snap) if r != g]
-                sys.exit(
-                    f"[FAIL] Mismatch in prog #{pi} cycle #{ci}: {', '.join(diffs)}\n"
-                    f"  cfg={cfg}\n  imem[pc]=0x{imem[iss.pc] if iss.pc < len(imem) else 0:08x}"
-                )
-        if iss.halted_by_sys:
-            halted_progs += 1
+            if got != exp:
+                fields = ["PC", "X", "Y", "OSR", "ISR", "OUT", "OE", "FLAGS", "STATUS", "HALT", "SIDEBAND"]
+                diffs = [f"{fn}: RTL=0x{g:x} ISS=0x{e:x}" for fn, g, e in zip(fields, got, exp) if g != e]
+                raise RuntimeError(f"MISMATCH seed={seed} prog={p_idx} cyc={c_idx} cfg={cfg} :: " + ", ".join(diffs))
 
-        rx_parts = lines[li].split()
+        rx_toks = lines[li].split()
         li += 1
-        assert rx_parts[0] == "RX"
-        rtl_rx = [int(x, 16) for x in rx_parts[2:]]
+        assert rx_toks[0] == "RX"
+        rtl_rx = [int(x, 16) for x in rx_toks[2:]]
         if rtl_rx != iss.rx_fifo:
-            sys.exit(f"[FAIL] RX FIFO mismatch in prog #{pi}: RTL={rtl_rx} ISS={iss.rx_fifo}")
+            raise RuntimeError(f"RX_FIFO MISMATCH seed={seed} prog={p_idx}: RTL={[hex(x) for x in rtl_rx]} ISS={[hex(x) for x in iss.rx_fifo]}")
 
-    print(f"[PASS] ISA Differential Fuzzer: {n_progs}/{n_progs} random programs, "
-          f"{total_cycles:,} cycles, 0 mismatches (seed={seed}, halted={halted_progs})")
-    print(f"       Opcode mix exercised: SET={op_counts[2]} OUT={op_counts[3]} IN={op_counts[4]} "
-          f"MOV={op_counts[5]} ALU={op_counts[6]} JMP={op_counts[0]} WAIT={op_counts[1]} "
-          f"FIFO={op_counts[7]} CALL={op_counts[11]} RET={op_counts[12]} SYS={op_counts[14]} NOP={op_counts[15]}")
+    return seed, n_progs, total_cycles, dict(op_hist)
+
+def main():
+    ap = argparse.ArgumentParser(description="All-16-opcode cycle-accurate ISA differential fuzzer")
+    ap.add_argument("n_progs", nargs="?", type=int, default=200, help="Programs per seed")
+    ap.add_argument("seed", nargs="?", type=int, default=20261218, help="Starting PRNG seed")
+    ap.add_argument("--seeds", type=int, default=1, help="Number of consecutive seeds to run in parallel")
+    ap.add_argument("--cycles", type=int, default=150, help="Cycles per program")
+    ap.add_argument("--jobs", type=int, default=min(8, os.cpu_count() or 4))
+    ap.add_argument("--json-out", type=Path, default=None)
+    args = ap.parse_args()
+
+    t0 = time.time()
+    fuzz_bin = ensure_binary()
+    tasks = [(args.seed + i, args.n_progs, args.cycles, fuzz_bin) for i in range(args.seeds)]
+
+    total_progs = 0
+    total_cycles = 0
+    agg_ops = Counter()
+    with concurrent.futures.ProcessPoolExecutor(max_workers=min(args.jobs, len(tasks))) as ex:
+        for seed, np, nc, hist in ex.map(run_seed, tasks):
+            total_progs += np
+            total_cycles += nc
+            agg_ops.update(hist)
+
+    elapsed = time.time() - t0
+    print(f"[PASS] ISA Differential Fuzzer: {total_progs} programs ({args.seeds} seeds), "
+          f"{total_cycles:,} cycles, ALL 16 opcodes + sidebands — 0 mismatches ({elapsed:.2f}s)")
+    if args.json_out:
+        args.json_out.write_text(json.dumps({
+            "seeds": [args.seed + i for i in range(args.seeds)],
+            "programs_per_seed": args.n_progs,
+            "cycles_per_program": args.cycles,
+            "total_programs": total_progs,
+            "total_cycles": total_cycles,
+            "mismatches": 0,
+            "elapsed_sec": round(elapsed, 2),
+            "opcodes_generated": dict(sorted(agg_ops.items())),
+        }, indent=2) + "\n")
 
 if __name__ == "__main__":
     main()

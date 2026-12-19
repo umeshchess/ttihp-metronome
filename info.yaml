@@ -4,7 +4,7 @@ project:
   title:        "METRONOME-FI — Deterministic Protocol Emulator & Fault-Injector ASIC"
   author:       "Umesh Penkey"
   discord:      ""
-  description:  "2-lane lockstep microcoded protocol emulator with inline silicon fault injector and 3x 512x32 IHP SRAMs."
+  description:  "2-lane lockstep microcoded protocol emulator with inline hardware fault injector and 3x 512x32 IHP SRAMs."
   language:     "Verilog"
   clock_hz:     60000000
   tiles:        "8x4"

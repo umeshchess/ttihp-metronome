@@ -1,0 +1,71 @@
+name: verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 3 * * *'
+
+jobs:
+  formal-verilator-sigrok-fuzz:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Install sigrok-cli and Python YAML
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y sigrok-cli python3-yaml curl xz-utils
+
+      - name: Install OSS CAD Suite (yosys, sby, z3, verilator)
+        run: |
+          LATEST_URL=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/YosysHQ/oss-cad-suite-build/releases/latest)
+          TAG="${LATEST_URL##*/}"
+          VER="${TAG//-/}"
+          curl -fsSL "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/${TAG}/oss-cad-suite-linux-x64-${VER}.tgz" -o /tmp/oss-cad-suite.tgz
+          tar -xzf /tmp/oss-cad-suite.tgz -C /tmp
+          echo "/tmp/oss-cad-suite/bin" >> "$GITHUB_PATH"
+
+      - name: Run 4/4 SymbiYosys k-Induction Proofs + 8/8 Verilator Suites + 5/5 Targeted Mutations
+        run: |
+          bash tools/run_verify.sh
+
+      - name: Run 12/12 Independent sigrok-cli TAPE Protocol Decodes
+        run: |
+          python3 tools/run_sigrok_verify.py
+
+      - name: Run 1,500,000-Cycle All-16-Opcode ISA Differential Fuzzer (10 seeds)
+        run: |
+          python3 tools/run_isa_fuzz.py 1000 20261219 --seeds 10 --cycles 150 --jobs 4
+
+  nightly-yosys-mutation:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Install Python YAML and OSS CAD Suite
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-yaml curl xz-utils
+          LATEST_URL=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/YosysHQ/oss-cad-suite-build/releases/latest)
+          TAG="${LATEST_URL##*/}"
+          VER="${TAG//-/}"
+          curl -fsSL "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/${TAG}/oss-cad-suite-linux-x64-${VER}.tgz" -o /tmp/oss-cad-suite.tgz
+          tar -xzf /tmp/oss-cad-suite.tgz -C /tmp
+          echo "/tmp/oss-cad-suite/bin" >> "$GITHUB_PATH"
+
+      - name: Run 200-Mutant Whole-RTL Yosys Mutation Campaign
+        run: |
+          python3 tools/run_yosys_mutate.py --count 200 --seed 20261219 --jobs 4 --json-out /tmp/yosys_mutation_ci.json
+
+      - name: Upload Mutation Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: yosys-mutation-report
+          path: /tmp/yosys_mutation_ci.json

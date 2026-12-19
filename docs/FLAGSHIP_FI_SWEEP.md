@@ -2,7 +2,7 @@
 
 ![CAN 2.0A Single-Bit Hardware Fault-Injection Sweep](img/fi_sweep.svg)
 
-## Why Only METRONOME-FI Can Run This Experiment on One Chip
+## Single-Chip Closed-Loop Experimental Setup
 
 Standard protocol emulators (RP2040 PIO, SPI/I2C bridges) generate clean traffic; external fault injectors require separate FPGAs and external logic analyzers. **METRONOME-FI** executes the **entire closed-loop security & compliance experiment inside one 60 MHz ASIC**:
 
@@ -36,3 +36,25 @@ python3 tools/run_fi_sweep.py
 ```
 
 Runs the full 54-pass Verilator chip simulation (~2.4 s), exports 54 TAPE VCDs, invokes `sigrok-cli -P can` on every capture, asserts 100% protected-bit detection, and regenerates `docs/fi_sweep_can.json` and `docs/img/fi_sweep.svg` (also executed automatically on every push in `.github/workflows/verify.yaml`).
+
+---
+
+## Experiment B: Fault Width × Sample-Point Phase Sweep (`154 points`)
+
+Varying inline fault pulse width and phase offset across a target CAN 2.0A bit cell compares `mtr_pinfab` with the 3-tap majority glitch filter disabled vs. enabled (`77` points per mode):
+
+| Mode | Total Points | Faults Caught | 1-Cycle Glitch Hits | Takeaway |
+|---|---:|---:|---:|---|
+| **3-Tap Filter OFF** | 77 | 24 | **1** | Single-cycle (16.7 ns) glitch at the DPLL sample point propagates into Lane 1 |
+| **3-Tap Filter ON** | 77 | 23 | **0** | Hardware 3-tap majority filter suppresses 1-cycle glitches cleanly |
+
+---
+
+## Experiment C: Multi-Bit Burst & Dual-Bit Fault Sweep (`167 points`)
+
+| Fault Class | Cases | Caught | Escaped | Breakdown |
+|---|---:|---:|---:|---|
+| **Multi-Bit Burst Faults** | 147 | **147 (100.0%)** | 0 | `131` `CRC15_FAIL`, `16` `STUFF_AND_CRC` |
+| **Dual-Bit Faults** | 20 | **20 (100.0%)** | 0 | `14` `CRC15_FAIL`, `6` `STUFF_AND_CRC` |
+
+> **Scope Note:** Lane 0 and Lane 1 share a single 60.0 MHz clock domain in this on-chip loopback sweep; inter-node oscillator frequency skew is not stressed.

@@ -13,14 +13,16 @@
 
 ---
 
-## What Only METRONOME-FI Does: Closed-Loop Hardware Fault-Injection Sweep
+## Flagship Experiment: Closed-Loop Hardware Fault-Injection Sweep
 
 Most protocol emulators only generate clean waveforms. **METRONOME-FI** combines two lockstep microcoded lanes, per-lane hardwired bit-timing/stuffing/CRC engines, an **inline cycle-exact hardware fault injector** (`mtr_pinfab`), and a **dedicated 60 MHz logic analyzer SRAM** (`TAPE`) in one chip—so a single ASIC can transmit a live protocol frame, flip every physical wire bit in turn, measure the target receiver's real hardware error-detection response, and capture the faulted waveform on-chip for external decoding.
 
 ![METRONOME-FI Flagship CAN 2.0A Single-Bit Fault-Injection Sweep](docs/img/fi_sweep.svg)
 
 **Flagship Result (`python3 tools/run_fi_sweep.py`, [`docs/FLAGSHIP_FI_SWEEP.md`](docs/FLAGSHIP_FI_SWEEP.md)):**
-- Swept a 54-cycle (900 ns) inline hardware bit-flip across all **53 physical wire bits** of a 1.00 Mbps CAN 2.0A frame (`ID=0x123`, `DLC=2`, `DATA=0xA500`, `CRC-15=0x2DA2`, including **2 dynamic hardware stuff bits**) while Lane 1 ran unmodified `firmware/can_rx.hex`.
+- **Exp A (Single-Bit Sweep):** Swept a 54-cycle (900 ns) inline hardware bit-flip across all **53 physical wire bits** of a 1.00 Mbps CAN 2.0A frame (`ID=0x123`, `DLC=2`, `DATA=0xA500`, `CRC-15=0x2DA2`, including **2 dynamic hardware stuff bits**) while Lane 1 ran unmodified `firmware/can_rx.hex` (**52/52 protected bits caught**, 0 silent corruptions).
+- **Exp B (Width × Phase Glitch Sweep):** 154 points (77 filter-OFF vs. 77 filter-ON) varying pulse width and sample-point phase; 3-tap glitch filter rejected the 1-cycle glitch (`1 → 0` hits, `24 → 23` total hits).
+- **Exp C (Burst & Dual-Bit Faults):** **147/147** multi-bit burst faults (`131` CRC-15, `16` Stuff+CRC) and **20/20** dual-bit faults (`14` CRC-15, `6` Stuff+CRC) caught with **0 escapes** (shared 60.0 MHz clock domain).
 - **52 / 52 (100.0%)** of CRC/stuff-protected bits were caught by Lane 1 hardware: **45** by CRC-15 alone, **6** by both bit-stuffing and CRC-15, and **1** (`bit 17`, a hardware stuff bit) caught **exclusively by `btu_rxerr`** while `crc_ok` stayed `1`—experimentally demonstrating why ISO 11898 requires both mechanisms. Bit `52` (the unprotected CRC delimiter) passed `crc_ok=1, btu_rxerr=0` as expected.
 - All **54** runs (baseline + 53 faults) were captured in **TAPE 60 MHz SRAM** and independently decoded with upstream **`sigrok-cli -P can`** (48 `CORRUPT_FRAME`, 4 `PROTO_ERR`, 1 unprotected delimiter, plus 1 clean baseline).
 
@@ -86,12 +88,13 @@ Five blind protocols were pre-committed in [`docs/blind_protocols.txt`](docs/bli
 
 | Layer | Suite / Command | Result | What It Proves |
 |---|---|---|---|
-| **Flagship Fault-Injection Sweep** | `python3 tools/run_fi_sweep.py` (CI `verify`) | **52/52 (100%) caught** | Single-bit HW FI across all 53 CAN 2.0A wire bits + TAPE SRAM capture + `sigrok-cli -P can` decode (`docs/fi_sweep_can.json`) |
+| **Flagship Fault-Injection Sweep** | `python3 tools/run_fi_sweep.py` (CI `verify`) | **52/52 1-bit · 147/147 burst · 20/20 2-bit** | 3-experiment CAN 2.0A HW FI sweep: 53-bit single-bit + 154-pt width×phase (filter OFF/ON) + burst/2-bit + TAPE SRAM + `sigrok-cli -P can` (`docs/fi_sweep_can.json`) |
 | **Formal Proofs (SymbiYosys + Z3)** | `formal/{pinfab_safety,lane_tc1,fifo_integrity,tape_safety}.sby` (CI `verify`) | **4/4 PASS** (k-induction) | Unbounded basecase + k-induction proofs: reset safety, OD contention freedom (`!(oe && out)`), TC1 determinism, FIFO bounds, TAPE write safety |
-| **Differential ISA Fuzzing** | `python3 tools/run_isa_fuzz.py 1000 20261219 --seeds 10` (CI `verify`) | **1,500,000 cycles PASS** | 10,000 programs (10 seeds), **17,452–78,763 retired executions per opcode** across all 16 opcodes, 20/20 `JMP` conds, 8/8 `WAIT` srcs, 8/8 `ALU` ops, FIFO/stack bounds (`docs/isa_fuzz_report.json`) |
+| **Differential ISA Fuzzing** | `python3 tools/run_isa_fuzz.py 1000 20261219 --seeds 10` (CI `verify`) | **1,500,000 cycles PASS (0 mismatches)** | 10,000 programs (10 seeds); bins hit/total: `16/16` opcodes, `20/20` `JMP` taken, `19/19` `JMP` not-taken, `8/8` `WAIT` matched, `7/7` `WAIT` TMO, `8/8` `ALU`, `5/5` `CRC`, `8/8` `TXB`, `2/2` `RXB`, `4/4` `XLANE`, `5/5` `SYS`, `4/4` stack depth (`docs/isa_fuzz_report.json`) |
+| **Coprocessor CSR Fuzzing** | `python3 tools/run_coproc_fuzz.py` | **736/736 PASS (0 mismatches)** | Randomized CRC (`500` cases: `32/32` widths, `2/2` reflect), Pinfab (`200` cases: `8/8` fault×OD), BTU (`36` cases: `3/3` line codes, `3/3` stuffing, `2/2` pol/diff/frac) (`docs/coproc_fuzz_report.json`) |
 | **Third-Party Protocol Decoders** | `python3 tools/run_sigrok_verify.py` (CI `verify`) | **12/12 PASS** | On-chip TAPE SRAM dumps exported to VCD and decoded cleanly by upstream `sigrok-cli` |
 | **Targeted Formal+SV Mutation** | `python3 tools/run_mutation.py` (CI `verify`) | **5/5 KILLED (100%)** | Hand-crafted safety/timing bugs in `mtr_pinfab`, `mtr_lane`, `mtr_fifo`, `mtr_tape`, `mtr_crc` |
-| **Whole-RTL Yosys Mutation (Two Seeds)** | `tools/run_yosys_mutate.py` + `tools/triage_survivors.py` | **Tuned (`20261219`): 105/200 (≥62.9%)** · **Holdout (`20270118`): 100/200 (≥64.1%)** | Untouched holdout seed confirms generalization (44 `proven_equivalent`, 56 `unproven` upper bound; combined 400 mutants: 205/400 raw, **≥63.5%** excl. 77 proven-equivalent) |
+| **Whole-RTL Yosys Mutation (Three Seeds, Sim + Formal)** | `tools/run_yosys_mutate.py` + `tools/triage_survivors.py` | **371/600 raw · 74.6% (371/497) excl. equiv** | `20261219`: 126/200 (73.7% eff) · `20270118`: 123/200 (75.9% eff) · `20270201`: 122/200 (74.4% eff); `tb_lane_proj_killer` (+21–23 kills/seed) + `formal:pinfab_formal` (**22/22 = 100%** on `mtr_pinfab.v`) |
 | **Verilator SV Suites** | `bash tools/run_verify.sh` (CI `verify`) | **8/8 PASS** | Generic CRC, BTU loopback, Top/SRAM/UART-FI, SPI/I2C/USB+TAPE, Rubric targets/CAN/SWD, Dual-lane symmetry/CSR killer, 10BASE-T + concurrent dual-lane, 5/5 Blind Protocols |
 | **Cocotb RTL & Gate-Level (`gl_test`)** | `cd test && make` / CI `gds` (`gl_test`) | **9/9 PASS** | Post-PnR gate-level verification of 3× SRAMs, UART+FI/RX, SPI Master/Slave, I2C+stretch, USB+TAPE, 10BASE-T, WS2812B, JTAG, PS/2, 1-Wire, NEC 38 kHz carrier, CAN 2.0A, and `pulse_clear` hot-swap into ARM SWD |
 

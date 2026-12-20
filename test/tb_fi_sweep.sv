@@ -110,7 +110,12 @@ module tb_fi_sweep;
         repeat (6) @(posedge clk);
     endtask
 
-    task automatic setup_can_run(input logic filt_p0);
+    task automatic setup_can_run_rxdiv(
+        input logic        filt_p0,
+        input logic [15:0] rx_period,
+        input logic [7:0]  rx_frac,
+        input logic [15:0] rx_ph
+    );
         chip_reset();
         load_hex(16'h4000, "firmware/can_tx_fi_lead.hex");
         load_hex(16'h5000, "firmware/can_rx.hex");
@@ -119,8 +124,10 @@ module tb_fi_sweep;
         wr32(16'h1000, mk_pincfg(4'd0, 4'd1, 4'd0, 4'd1, 4'd0, 4'd0, 3'd0, 1'b0, 1'b0, 1'b0));
         wr32(16'h1100, mk_pincfg(4'd4, 4'd1, 4'd4, 4'd1, 4'd0, 4'd0, 3'd0, 1'b0, 1'b0, 1'b0));
         wr32(16'h1001, 32'h0000_0820); wr32(16'h1101, 32'h0000_0820);
-        wr32(16'h1007, 32'h3000_003C); wr32(16'h1107, 32'h3000_003C);
-        wr32(16'h1008, {13'd0, 16'd30, 3'd5}); wr32(16'h1108, {13'd0, 16'd30, 3'd5});
+        wr32(16'h1007, 32'h3000_003C);
+        wr32(16'h1107, {8'h30, rx_frac, rx_period});
+        wr32(16'h1008, {13'd0, 16'd30, 3'd5});
+        wr32(16'h1108, {13'd0, rx_ph, 3'd5});
         wr32(16'h1009, 32'h8B32_0000); wr32(16'h1109, 32'h8B32_0000);
         wr32(16'h100A, 32'h0); wr32(16'h110A, 32'h0);
         wr32(16'h100B, 32'h0); wr32(16'h110B, 32'h0);
@@ -130,6 +137,10 @@ module tb_fi_sweep;
         wr32(16'h1002, 32'hA500_0000); // DATA 0xA5, 0x00 (triggers 2 HW stuff bits)
         wr32(16'h0010, 32'h0000_0002); // clear TAPE
         wr32(16'h0010, {19'd0, 9'd250, 2'd0, 1'b0, 1'b1}); // arm TAPE
+    endtask
+
+    task automatic setup_can_run(input logic filt_p0);
+        setup_can_run_rxdiv(filt_p0, 16'd60, 8'd0, 16'd30);
     endtask
 
     task automatic dump_tape(input string path);
@@ -320,7 +331,46 @@ module tb_fi_sweep;
             $fclose(fd_burst);
         end
 
-        $display("[FI-SWEEP] All 3 experiments completed (Exp A: %0d bits, Exp B: 154 width/phase, Exp C: 167 burst/2-bit).", wire_bits);
+        // ---------------------------------------------------------------------
+        // Exp D: Bit-Rate Mismatch Tolerance (shared 60 MHz clock; mismatched
+        //        Bresenham TX vs RX bit-time divisors, with & without FI)
+        //        Sweeps -10..-1, 0, +1..+10 percent (incl. +/-1, 2, 3, 5%)
+        // ---------------------------------------------------------------------
+        begin
+            // Signed RX period mismatch % relative to TX nominal 60.00 cycles/bit
+            // RX_cycles = 60 * (1 + pct/100) encoded as (period + frac/256)
+            static int pcts[19]   = '{-12, -10,  -9,  -8,  -5,  -3,  -2,  -1,   0,   1,   2,   3,   5,   8,  10,  11,  12,  14,  15};
+            static int rx_per[19] = '{ 52,  54,  54,  55,  57,  58,  58,  59,  60,  60,  61,  61,  63,  64,  66,  66,  67,  68,  69};
+            static int rx_frc[19] = '{205,   0, 154,  51,   0,  51, 205, 102,   0, 154,  51, 205,   0, 205,   0, 154,  51, 102,   0};
+            static int rx_phs[19] = '{ 26,  27,  27,  28,  28,  29,  29,  30,  30,  30,  31,  31,  31,  32,  33,  33,  34,  34,  34};
+            int fd_br;
+            fd_br = $fopen("/tmp/fi_sweep/bitrate_mismatch.csv", "w");
+            $fwrite(fd_br, "mismatch_pct,rx_period,rx_frac,rx_ph,fi_en,l0_halt,l1_halt,crc_ok,btu_rxerr,hdr_hex,dat_hex,crc_hex\n");
+            for (int fi = 0; fi < 2; fi++) begin
+                for (int idx = 0; idx < 19; idx++) begin
+                    setup_can_run_rxdiv(1'b0, rx_per[idx][15:0], rx_frc[idx][7:0], rx_phs[idx][15:0]);
+                    wr32(16'h0001, 32'h3);
+                    t_start = cyc;
+                    if (fi == 1) begin
+                        // Inject 54-cycle bit flip on DATA bit 20
+                        t_fire_wait = (t_sof_rel + 20 * 60 + 3) - t_flt_lat;
+                        while ((cyc - t_start) < t_fire_wait) @(posedge clk);
+                        wr32(16'h0004, (32'd1 << 24) | (32'd54 << 15) | (32'd0 << 11) | (32'd1 << 9));
+                    end
+                    while ((cyc - t_start) < 5600) @(posedge clk);
+                    rd32(16'h0005, gstat);
+                    rd32(16'h1104, st);
+                    r0 = 0; r1 = 0; r2 = 0;
+                    if (gstat[15]) begin rd32(16'h1103, r0); rd32(16'h1103, r1); rd32(16'h1103, r2); end
+                    $fwrite(fd_br, "%0d,%0d,%0d,%0d,%0d,%0d,%0d,%0d,%0d,%05x,%04x,%04x\n",
+                            pcts[idx], rx_per[idx], rx_frc[idx], rx_phs[idx], fi,
+                            gstat[14], gstat[15], st[23], st[24], r0[18:0], r1[15:0], r2[14:0]);
+                end
+            end
+            $fclose(fd_br);
+        end
+
+        $display("[FI-SWEEP] All 4 experiments completed (Exp A: %0d bits, Exp B: 154 width/phase, Exp C: 167 burst/2-bit, Exp D: 38 bitrate mismatch).", wire_bits);
         $finish;
     end
 endmodule

@@ -61,7 +61,7 @@ Being explicit about where METRONOME-FI stops is part of honest engineering:
 
 Measured from CI signoff run **`50403208415`** (commit `74d87a4`, `gds` + `precheck` + `viewer` + `gl_test` all passing):
 
-* **Footprint & Utilization:** 8×4 Tiny Tapeout tiles (`1,225,260 µm²` die, `1,208,170 µm²` core), **38,594 standard cells** (`500,920 µm²`, `2,336` sequential cells, `61.26%` total utilization) plus **3× `RM_IHPSG13_1P_512x32_c2_bm_bist` macros** (`239,160 µm²`).
+* **Footprint & Utilization:** 8×4 Tiny Tapeout tiles (`1,225,260 µm²` die, `1,208,170 µm²` core), **38,594 standard cells** (`500,920 µm²`, `2,336` sequential cells) plus **3× `RM_IHPSG13_1P_512x32_c2_bm_bist` macros** (`239,160 µm²`), giving **61.26%** = (500,920 µm² std cells + 239,160 µm² SRAM macros) / 1,208,170 µm² core.
 * **Multi-Corner STA @ 60.0 MHz:** Slow corner (`1.08 V, 125 °C`) setup slack **`+1.543 ns`** (`66.11 MHz` worst-case Fmax), typical **`+7.200 ns`** (`105.59 MHz`), fast **`+10.367 ns`** (`158.66 MHz`), worst hold slack **`+0.105 ns`** (`0` setup/hold violations).
 * **Physical Checks:** `0` KLayout DRC, `0` Netgen LVS, `0` Antenna, `0` Route DRC.
 

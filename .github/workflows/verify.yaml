@@ -28,7 +28,11 @@ jobs:
           tar -xzf /tmp/oss-cad-suite.tgz -C /tmp
           echo "/tmp/oss-cad-suite/bin" >> "$GITHUB_PATH"
 
-      - name: Run 4/4 SymbiYosys k-Induction Proofs + 8/8 Verilator Suites + 5/5 Targeted Mutations
+      - name: Check docs/PROTOCOL_FLEXIBILITY.md is up-to-date
+        run: |
+          python3 tools/gen_flexibility_matrix.py --check
+
+      - name: Run 4/4 SymbiYosys k-Induction Proofs + 10/10 Verilator Suites + 5/5 Targeted Mutations
         run: |
           bash tools/run_verify.sh
 
@@ -39,6 +43,10 @@ jobs:
       - name: Run 12/12 Independent sigrok-cli TAPE Protocol Decodes
         run: |
           python3 tools/run_sigrok_verify.py
+
+      - name: Run Coprocessor CSR Fuzzer (CRC 32/32 widths + Pinfab + BTU)
+        run: |
+          python3 tools/run_coproc_fuzz.py
 
       - name: Run 1,500,000-Cycle All-16-Opcode ISA Differential Fuzzer (10 seeds)
         run: |

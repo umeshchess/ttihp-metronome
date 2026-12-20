@@ -55,9 +55,9 @@ The `formal/` directory contains **4 `.sby` proof configurations**, all running 
 
 ---
 
-## 6. Two-Seed Whole-RTL Yosys Mutation Campaign & Honest Equivalence Triage
+## 6. Four-Seed Whole-RTL Yosys Mutation Campaign & Equivalence Triage
 
-Simulation-only whole-RTL Yosys mutation testing (`tools/run_yosys_mutate.py`) plus formal Yosys equivalence triage (`tools/triage_survivors.py`: `equiv_make` + `equiv_simple -undef` + `equiv_induct -seq 3` + `equiv_status -assert`, 120 s timeout, **0 timeouts**) was run on **two independent 200-mutant seeds**:
+Whole-RTL Yosys mutation testing combining Verilator simulation and `formal/pinfab_formal.sv` (`tools/run_yosys_mutate.py`) plus formal Yosys equivalence triage (`tools/triage_survivors.py`: `equiv_make` + `equiv_simple -undef` + `equiv_induct -seq 3` + `equiv_status -assert`, 120 s timeout, **0 timeouts**) was run on a primary seed and independent holdout seeds:
 
 | Campaign | Seed | Raw Killed | `proven_equivalent` | `unproven` (Upper Bound on Gaps) | Lower-Bound Kill Rate (Excl. Proven-Equiv) | Report |
 |---|---|---:|---:|---:|---:|---|
@@ -65,13 +65,14 @@ Simulation-only whole-RTL Yosys mutation testing (`tools/run_yosys_mutate.py`) p
 | **Primary Seed (Sim + Formal)** | `20261219` | **126/200 (63.0%, sim 122)** | 29 | 45 | **73.7%** (126/171) | [`docs/yosys_mutation_200.json`](yosys_mutation_200.json) |
 | **Holdout Seed 1 (Sim + Formal)** | `20270118` | **123/200 (61.5%, sim 116)** | 38 | 39 | **75.9%** (123/162) | [`docs/yosys_mutation_holdout.json`](yosys_mutation_holdout.json) |
 | **Holdout Seed 2 (Sim + Formal)** | `20270201` | **122/200 (61.0%, sim 118)** | 36 | 42 | **74.4%** (122/164) | [`docs/yosys_mutation_holdout2.json`](yosys_mutation_holdout2.json) |
-| **Combined (400 Mutants)** | Both | **205/400 (51.3%)** | **77** | **118** | **≥ 63.5%** (205/323) | Both JSON files |
+| **Holdout Seed 3 (Sim + Formal + `tb_robustness`)** | `20270401` | **121/200 (60.5%, sim 120)** | 32 | 47 | **72.0%** (121/168) | [`docs/yosys_mutation_holdout3.json`](yosys_mutation_holdout3.json) |
+| **Combined (800 Mutants, 4 Seeds)** | All 4 | **492/800 (61.5%, sim 476)** | **135** | **173** | **74.0%** (492/665) | All 4 JSON files |
 
-*Interpretation note:* **`unproven`** means Yosys's bounded equivalence check (`equiv_induct -seq 3`) did not prove the mutant identical to golden RTL—which includes both genuine simulation blind spots and mutants that only diverge in unreachable states. Thus `unproven` is strictly an **upper bound** on real gaps, and `killed / (200 - proven_equivalent)` is a conservative **lower bound** on true non-equivalent mutation score. The untouched holdout seed (`20270118`) matches the tuned seed within 2.5 percentage points raw (and exceeds it by +1.2% excl. proven-equivalent), confirming `tb_mut_killer.sv` generalized across the RTL rather than overfitting one seed. Note also that `mtr_pinfab.v`'s simulation-only `unproven` survivors do not invoke `formal/pinfab_safety.sby`, which independently proves open-drain safety by k-induction.
+*Interpretation note:* **`unproven`** means Yosys's bounded equivalence check (`equiv_induct -seq 3`) did not prove the mutant identical to golden RTL—which includes both genuine simulation blind spots and mutants that only diverge in unreachable states. Thus `unproven` is strictly an **upper bound** on real gaps, and `killed / (200 - proven_equivalent)` is a conservative **lower bound** on true non-equivalent mutation score. Holdout seed 1, holdout seed 2, and holdout seed 3 (after adding `test/tb_robustness.sv`, which contributed 9 first-kills on holdout seed 3) track the primary seed within 2.2 percentage points effective kill rate (`72.0%–75.9%`), with `mtr_pinfab.v` at **27/27 (100.0%)** across all four seeds.
 
 ---
 
 ## 7. Post-PnR Gate-Level Tests & Continuous Integration
 
 * **Post-PnR Gate-Level (`test/test.py`, CI `gds` → `gl_test`):** **9/9 PASS** on the IHP 130 nm gate-level netlist covering 3× SRAMs, UART+FI/RX, SPI Master/Slave, I2C+clock-stretch, USB+TAPE, 10BASE-T, WS2812B, JTAG, PS/2, 1-Wire, NEC 38.02 kHz carrier, CAN 2.0A, and reset-free `pulse_clear` hot-swap into ARM SWD.
-* **CI Workflows:** `.github/workflows/gds.yaml` (LibreLane GDS + Precheck + `gl_test`), `.github/workflows/test.yaml` (cocotb RTL), and `.github/workflows/verify.yaml` (pinned OSS CAD Suite `2026-12-19`: 4/4 formal + 8/8 Verilator + flagship 53-bit CAN FI sweep + 12/12 `sigrok-cli` + 1.5M-cycle ISA fuzzer on every push).
+* **CI Workflows:** `.github/workflows/gds.yaml` (LibreLane GDS + Precheck + `gl_test`), `.github/workflows/test.yaml` (cocotb RTL), and `.github/workflows/verify.yaml` (pinned OSS CAD Suite `2026-12-19`: 4/4 formal + 10/10 Verilator (incl. `tb_lane_proj_killer` & `tb_robustness`) + flagship 4-experiment CAN FI sweep + `PROTOCOL_FLEXIBILITY.md` staleness check + 12/12 `sigrok-cli` + 1.5M-cycle ISA fuzzer on every push).

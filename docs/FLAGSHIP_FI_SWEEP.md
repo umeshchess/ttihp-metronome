@@ -4,7 +4,7 @@
 
 ## Single-Chip Closed-Loop Experimental Setup
 
-Standard protocol emulators (RP2040 PIO, SPI/I2C bridges) generate clean traffic; external fault injectors require separate FPGAs and external logic analyzers. **METRONOME-FI** executes the **entire closed-loop security & compliance experiment inside one 60 MHz ASIC**:
+Running the closed-loop experiment inside one 60 MHz ASIC keeps initiator and receiver firmware identical between clean and faulted runs, applies cycle-exact pad-level fault injection in hardware without modifying firmware, and records the faulted waveforms on-chip at 60 MHz:
 
 1. **Lane 0 (Initiator + Hardware Bit-Stuffer + CRC-15):** Transmits a real 1.00 Mbps CAN 2.0A frame (`ID=0x123`, `DLC=2`, `DATA=0xA5 0x00`, hardware `CRC-15=0x2DA2`) with ISO 11898 5-bit dynamic stuffing (`firmware/can_tx_fi_lead.mtr`, 22 instructions).
 2. **Inline Hardware Fault Injector (`mtr_pinfab`, `REG 0x0004`):** Injects a cycle-exact **54-cycle (900 ns) bit-flip** directly into the pad mux on `P0` across every single physical wire bit (`0..52`) in turn—without touching either lane's firmware.
@@ -25,7 +25,7 @@ Standard protocol emulators (RP2040 PIO, SPI/I2C bridges) generate clean traffic
 | **Detected via Hardware Stuff Error + CRC-15** | **6 bits** | `crc_ok=0, btu_rxerr=1` (bit flip created 6 consecutive identical bits AND broke CRC residue) |
 | **Detected via Hardware Stuff Error Only** | **1 bit** (`bit 17`, HW Stuff Bit) | Flipping stuff bit 17 (`1 → 0`) caused a 6-dominant-bit violation (`btu_rxerr=1`) while leaving the destuffed payload/CRC-15 intact (`crc_ok=1`) — proving why ISO 11898 requires **both** bit-stuffing checks and CRC-15 |
 | **Unprotected Boundary Bit** | **1 bit** (`bit 52`, CRC Delimiter) | Lies outside CRC-15 and bit-stuffing coverage; expectedly reports `crc_ok=1, btu_rxerr=0` in Lane 1's CRC/unstuff receiver |
-| **Independent `sigrok-cli -P can` Outcomes** | **52/53 faulted** | `48` `CORRUPT_FRAME`, `4` `PROTO_ERR` (incl. bit 0 SOF violation & bit 17 stuff error), `1` `CLEAN_DECODE` (bit 52 delimiter) |
+| **Independent `sigrok-cli -P can` Outcomes** | **53/53 faulted** | `43` `CORRUPT_FRAME`, `10` `PROTO_ERR` (incl. bit 0 SOF violation, bit 17 stuff error, and bit 52 delimiter violation) |
 
 ---
 
@@ -57,4 +57,39 @@ Varying inline fault pulse width and phase offset across a target CAN 2.0A bit c
 | **Multi-Bit Burst Faults** | 147 | **147 (100.0%)** | 0 | `131` `CRC15_FAIL`, `16` `STUFF_AND_CRC` |
 | **Dual-Bit Faults** | 20 | **20 (100.0%)** | 0 | `14` `CRC15_FAIL`, `6` `STUFF_AND_CRC` |
 
-> **Scope Note:** Lane 0 and Lane 1 share a single 60.0 MHz clock domain in this on-chip loopback sweep; inter-node oscillator frequency skew is not stressed.
+---
+
+## Experiment D: Bit-Rate Mismatch Tolerance (`38 runs`: 19 clean + 19 with FI)
+
+> **Scope Note (Bit-Rate Mismatch, Not Oscillator Clock Skew):** Lane 0 and Lane 1 share a single 60.0 MHz clock domain. To characterize DPLL tolerance to bit-rate mismatch without modifying RTL, Lane 0 transmits at nominal `60.00` cycles/bit (1.00 Mbps) while Lane 1's Bresenham fractional divisor (`16'h1107` `cfg_period`/`cfg_frac` and `16'h1108` `cfg_rx_ph`) is swept across **`-12%` to `+15%`** (including `±1%, ±2%, ±3%, ±5%`), both **without FI** and **with a 54-cycle inline bit-flip on DATA bit 20**.
+
+### Summary (`docs/fi_sweep_can.json`)
+
+| Condition | Cases | Decoded Cleanly | First Failure Threshold | Notes |
+|---|---:|---:|---|---|
+| **Without FI (Clean Frame)** | 19 | **12 / 19** (`-8%` to `+10%`) | **`-9%`** (fast RX) / **`+11%`** (slow RX) | All `±1%, ±2%, ±3%, ±5%` points decode cleanly (`crc_ok=1, btu_rxerr=0`) |
+| **With Inline HW FI (DATA bit 20)** | 19 | **0 / 19** (**19/19 detected**, 0 escapes) | Caught across entire `-12%..+15%` range | `CRC15_FAIL` (`-9%..+15%`), `STUFF_AND_CRC` (`-12%, -10%`) |
+
+### Per-Point Measured Results
+
+| RX Bit-Rate Mismatch | RX Effective Cycles/Bit | Clean Outcome (`fi=0`) | FI Outcome (`fi=1`, bit 20) |
+|---:|---:|---|---|
+| `-12%` | `52.801` | `STUFF_AND_CRC` (`crc_ok=0, rxerr=1`) | `STUFF_AND_CRC` |
+| `-10%` | `54.000` | `STUFF_AND_CRC` (`crc_ok=0, rxerr=1`) | `STUFF_AND_CRC` |
+| **`-9%`** | `54.602` | **`CRC15_FAIL`** *(first negative failure)* | `CRC15_FAIL` |
+| `-8%` | `55.199` | `CLEAN_DECODE` | `CRC15_FAIL` |
+| `-5%` | `57.000` | `CLEAN_DECODE` | `CRC15_FAIL` |
+| `-3%` | `58.199` | `CLEAN_DECODE` | `CRC15_FAIL` |
+| `-2%` | `58.801` | `CLEAN_DECODE` | `CRC15_FAIL` |
+| `-1%` | `59.398` | `CLEAN_DECODE` | `CRC15_FAIL` |
+| `0%` | `60.000` | `CLEAN_DECODE` | `CRC15_FAIL` |
+| `+1%` | `60.602` | `CLEAN_DECODE` | `CRC15_FAIL` |
+| `+2%` | `61.199` | `CLEAN_DECODE` | `CRC15_FAIL` |
+| `+3%` | `61.801` | `CLEAN_DECODE` | `CRC15_FAIL` |
+| `+5%` | `63.000` | `CLEAN_DECODE` | `CRC15_FAIL` |
+| `+8%` | `64.801` | `CLEAN_DECODE` | `CRC15_FAIL` |
+| `+10%` | `66.000` | `CLEAN_DECODE` | `CRC15_FAIL` |
+| **`+11%`** | `66.602` | **`CRC15_FAIL`** *(first positive failure)* | `CRC15_FAIL` |
+| `+12%` | `67.199` | `CRC15_FAIL` | `CRC15_FAIL` |
+| `+14%` | `68.398` | `CRC15_FAIL` | `CRC15_FAIL` |
+| `+15%` | `69.000` | `CRC15_FAIL` | `CRC15_FAIL` |

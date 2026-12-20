@@ -8,14 +8,15 @@
 - [**Flagship Demo: 53-Bit CAN 2.0A Hardware Fault-Injection Sweep (`docs/FLAGSHIP_FI_SWEEP.md`)**](docs/FLAGSHIP_FI_SWEEP.md)
 - [**Complete 16-Opcode ISA & CSR Reference (`docs/ISA_REFERENCE.md`)**](docs/ISA_REFERENCE.md) *(auto-generated from [`spec/isa.yaml`](spec/isa.yaml))*
 - [Architecture, PIO/PRU Comparison & ISA Limits (`docs/ARCHITECTURE.md`)](docs/ARCHITECTURE.md)
-- [Verification, Formal Proofs, 1.5M-Cycle Fuzz & Two-Seed Mutation Audit (`docs/VERIFICATION.md`)](docs/VERIFICATION.md)
+- [**Protocol Flexibility Matrix (`docs/PROTOCOL_FLEXIBILITY.md`)**](docs/PROTOCOL_FLEXIBILITY.md) *(auto-generated from `spec/isa.yaml` + `firmware/*.mtr`, checked in CI)*
+- [Verification, Formal Proofs, 1.5M-Cycle Fuzz & Four-Seed Mutation Audit (`docs/VERIFICATION.md`)](docs/VERIFICATION.md)
 - [Programming Guide: New Protocol in 15 Lines (`docs/PROGRAMMING_GUIDE.md`)](docs/PROGRAMMING_GUIDE.md) · [AI Disclosure (`docs/AI_USE.md`)](docs/AI_USE.md) · [Datasheet (`docs/info.md`)](docs/info.md)
 
 ---
 
 ## Flagship Experiment: Closed-Loop Hardware Fault-Injection Sweep
 
-Most protocol emulators only generate clean waveforms. **METRONOME-FI** combines two lockstep microcoded lanes, per-lane hardwired bit-timing/stuffing/CRC engines, an **inline cycle-exact hardware fault injector** (`mtr_pinfab`), and a **dedicated 60 MHz logic analyzer SRAM** (`TAPE`) in one chip—so a single ASIC can transmit a live protocol frame, flip every physical wire bit in turn, measure the target receiver's real hardware error-detection response, and capture the faulted waveform on-chip for external decoding.
+**METRONOME-FI** integrates two lockstep microcoded lanes, per-lane hardwired bit-timing/stuffing/CRC engines, an **inline cycle-exact hardware fault injector** (`mtr_pinfab`), and a **dedicated 60 MHz logic analyzer SRAM** (`TAPE`) in one chip—keeping initiator and receiver firmware identical between clean and faulted runs, injecting cycle-exact pad-level faults in hardware, and capturing the resulting 60 MHz pin transitions on-chip for external decoding.
 
 ![METRONOME-FI Flagship CAN 2.0A Single-Bit Fault-Injection Sweep](docs/img/fi_sweep.svg)
 
@@ -23,8 +24,9 @@ Most protocol emulators only generate clean waveforms. **METRONOME-FI** combines
 - **Exp A (Single-Bit Sweep):** Swept a 54-cycle (900 ns) inline hardware bit-flip across all **53 physical wire bits** of a 1.00 Mbps CAN 2.0A frame (`ID=0x123`, `DLC=2`, `DATA=0xA500`, `CRC-15=0x2DA2`, including **2 dynamic hardware stuff bits**) while Lane 1 ran unmodified `firmware/can_rx.hex` (**52/52 protected bits caught**, 0 silent corruptions).
 - **Exp B (Width × Phase Glitch Sweep):** 154 points (77 filter-OFF vs. 77 filter-ON) varying pulse width and sample-point phase; 3-tap glitch filter rejected the 1-cycle glitch (`1 → 0` hits, `24 → 23` total hits).
 - **Exp C (Burst & Dual-Bit Faults):** **147/147** multi-bit burst faults (`131` CRC-15, `16` Stuff+CRC) and **20/20** dual-bit faults (`14` CRC-15, `6` Stuff+CRC) caught with **0 escapes** (shared 60.0 MHz clock domain).
+- **Exp D (Bit-Rate Mismatch Tolerance):** Swept programmed RX vs. TX Bresenham bit-time divisors across `-12%..+15%` on the shared 60.0 MHz clock (not oscillator skew): **12/19** clean frames decoded (`-8%..+10%`, incl. all `±1%, ±2%, ±3%, ±5%`; first failure at **`-9%`** and **`+11%`**), and **19/19** faulted runs caught with **0 escapes**.
 - **52 / 52 (100.0%)** of CRC/stuff-protected bits were caught by Lane 1 hardware: **45** by CRC-15 alone, **6** by both bit-stuffing and CRC-15, and **1** (`bit 17`, a hardware stuff bit) caught **exclusively by `btu_rxerr`** while `crc_ok` stayed `1`—experimentally demonstrating why ISO 11898 requires both mechanisms. Bit `52` (the unprotected CRC delimiter) passed `crc_ok=1, btu_rxerr=0` as expected.
-- All **54** runs (baseline + 53 faults) were captured in **TAPE 60 MHz SRAM** and independently decoded with upstream **`sigrok-cli -P can`** (48 `CORRUPT_FRAME`, 4 `PROTO_ERR`, 1 unprotected delimiter, plus 1 clean baseline).
+- All **54** runs (baseline + 53 faults) were captured in **TAPE 60 MHz SRAM** and independently decoded with upstream **`sigrok-cli -P can`** (43 `CORRUPT_FRAME`, 10 `PROTO_ERR` across all 53 faulted bits, plus 1 clean baseline).
 
 ---
 
@@ -50,7 +52,7 @@ Measured from CI signoff run **`50403208415`** (`74d87a4`, current frozen `src/`
 | Metric | Value | Notes |
 |---|---|---|
 | **Footprint / Die Area** | 8×4 TT tiles · **1,225,260 µm²** | Core area: 1,208,170 µm² |
-| **Standard Cells** | **38,594 cells** (500,920 µm²) | Core utilization: **61.26%** (`2,336` sequential cells) |
+| **Standard Cells & Utilization** | **38,594 cells** (500,920 µm²; `2,336` sequential) | **61.26%** = (500,920 µm² std cells + 239,160 µm² SRAM macros) / 1,208,170 µm² core |
 | **Hardened SRAM Macros** | **3× `RM_IHPSG13_1P_512x32_c2_bm_bist`** | 239,160 µm² total (Lane 0, Lane 1, TAPE) |
 | **Clock Target** | **60.0 MHz** (16.67 ns period) | Single synchronous clock domain (`clk`) |
 | **Worst Setup Slack (Slow)** | **+1.543 ns** (`1.08 V, 125 °C`) | **66.11 MHz** worst-case Fmax (`WNS = 0`, 0 violations) |
@@ -88,15 +90,28 @@ Five blind protocols were pre-committed in [`docs/blind_protocols.txt`](docs/bli
 
 | Layer | Suite / Command | Result | What It Proves |
 |---|---|---|---|
-| **Flagship Fault-Injection Sweep** | `python3 tools/run_fi_sweep.py` (CI `verify`) | **52/52 1-bit · 147/147 burst · 20/20 2-bit** | 3-experiment CAN 2.0A HW FI sweep: 53-bit single-bit + 154-pt width×phase (filter OFF/ON) + burst/2-bit + TAPE SRAM + `sigrok-cli -P can` (`docs/fi_sweep_can.json`) |
+| **Flagship Fault-Injection Sweep** | `python3 tools/run_fi_sweep.py` (CI `verify`) | **52/52 1-bit · 147/147 burst · 20/20 2-bit · `-8%..+10%` rate tol.** | 4-experiment CAN 2.0A HW FI sweep: 53-bit single-bit + 154-pt width×phase (filter OFF/ON) + burst/2-bit + 38-pt bit-rate mismatch (`-12%..+15%`) + TAPE SRAM + `sigrok-cli -P can` (`docs/fi_sweep_can.json`) |
 | **Formal Proofs (SymbiYosys + Z3)** | `formal/{pinfab_safety,lane_tc1,fifo_integrity,tape_safety}.sby` (CI `verify`) | **4/4 PASS** (k-induction) | Unbounded basecase + k-induction proofs: reset safety, OD contention freedom (`!(oe && out)`), TC1 determinism, FIFO bounds, TAPE write safety |
 | **Differential ISA Fuzzing** | `python3 tools/run_isa_fuzz.py 1000 20261219 --seeds 10` (CI `verify`) | **1,500,000 cycles PASS (0 mismatches)** | 10,000 programs (10 seeds); bins hit/total: `16/16` opcodes, `20/20` `JMP` taken, `19/19` `JMP` not-taken, `8/8` `WAIT` matched, `7/7` `WAIT` TMO, `8/8` `ALU`, `5/5` `CRC`, `8/8` `TXB`, `2/2` `RXB`, `4/4` `XLANE`, `5/5` `SYS`, `4/4` stack depth (`docs/isa_fuzz_report.json`) |
 | **Coprocessor CSR Fuzzing** | `python3 tools/run_coproc_fuzz.py` | **736/736 PASS (0 mismatches)** | Randomized CRC (`500` cases: `32/32` widths, `2/2` reflect), Pinfab (`200` cases: `8/8` fault×OD), BTU (`36` cases: `3/3` line codes, `3/3` stuffing, `2/2` pol/diff/frac) (`docs/coproc_fuzz_report.json`) |
 | **Third-Party Protocol Decoders** | `python3 tools/run_sigrok_verify.py` (CI `verify`) | **12/12 PASS** | On-chip TAPE SRAM dumps exported to VCD and decoded cleanly by upstream `sigrok-cli` |
 | **Targeted Formal+SV Mutation** | `python3 tools/run_mutation.py` (CI `verify`) | **5/5 KILLED (100%)** | Hand-crafted safety/timing bugs in `mtr_pinfab`, `mtr_lane`, `mtr_fifo`, `mtr_tape`, `mtr_crc` |
-| **Whole-RTL Yosys Mutation (Three Seeds, Sim + Formal)** | `tools/run_yosys_mutate.py` + `tools/triage_survivors.py` | **371/600 raw · 74.6% (371/497) excl. equiv** | `20261219`: 126/200 (73.7% eff) · `20270118`: 123/200 (75.9% eff) · `20270201`: 122/200 (74.4% eff); `tb_lane_proj_killer` (+21–23 kills/seed) + `formal:pinfab_formal` (**22/22 = 100%** on `mtr_pinfab.v`) |
-| **Verilator SV Suites** | `bash tools/run_verify.sh` (CI `verify`) | **8/8 PASS** | Generic CRC, BTU loopback, Top/SRAM/UART-FI, SPI/I2C/USB+TAPE, Rubric targets/CAN/SWD, Dual-lane symmetry/CSR killer, 10BASE-T + concurrent dual-lane, 5/5 Blind Protocols |
+| **Whole-RTL Yosys Mutation (Four Seeds, Sim + Formal)** | `tools/run_yosys_mutate.py` + `tools/triage_survivors.py` | **492/800 raw (61.5%) · 74.0% (492/665) excl. equiv** | `20261219`: 126/200 (73.7%) · `20270118`: 123/200 (75.9%) · `20270201`: 122/200 (74.4%) · `20270401`: 121/200 (72.0%, incl. `tb_robustness`); `mtr_pinfab.v` **27/27 (100%)** |
+| **Verilator SV Suites** | `bash tools/run_verify.sh` (CI `verify`) | **10/10 PASS** | Generic CRC, BTU loopback, Top/SRAM/UART-FI, SPI/I2C/USB+TAPE, Rubric targets/CAN/SWD, Dual-lane symmetry/CSR killer, 10BASE-T + concurrent dual-lane, 5/5 Blind Protocols, `tb_lane_proj_killer`, and `tb_robustness` (6 electrical/robustness scenarios) |
 | **Cocotb RTL & Gate-Level (`gl_test`)** | `cd test && make` / CI `gds` (`gl_test`) | **9/9 PASS** | Post-PnR gate-level verification of 3× SRAMs, UART+FI/RX, SPI Master/Slave, I2C+stretch, USB+TAPE, 10BASE-T, WS2812B, JTAG, PS/2, 1-Wire, NEC 38 kHz carrier, CAN 2.0A, and `pulse_clear` hot-swap into ARM SWD |
+
+
+### Verification & Hardware Evidence Status
+
+| Stage | What It Demonstrates | Status & Evidence |
+|---|---|---|
+| **RTL simulation** | Cycle-accurate protocol timing across 12 protocols (incl. 5 blind protocols & target roles), 4-experiment CAN FI sweep, 6 electrical/robustness scenarios, 1.5M-cycle ISA differential fuzzing, 736-case coprocessor fuzzing, and 4-seed Yosys mutation testing | **Done** — [`tools/run_verify.sh`](tools/run_verify.sh) (10/10 SV suites), [`test/test.py`](test/test.py) (9/9 cocotb), [`docs/VERIFICATION.md`](docs/VERIFICATION.md), CI `verify` & `test` |
+| **Formal** | Unbounded k-induction safety invariants (reset release, OD contention freedom `!(oe && out)`, TC1 determinism, FIFO bounds, TAPE write safety) plus formal `mtr_pinfab.v` mutation killing (`27/27`) and bounded equivalence triage (`0` timeouts) | **Done** — `formal/{pinfab_safety,lane_tc1,fifo_integrity,tape_safety}.sby` (4/4 PASS), `formal/pinfab_formal.sv`, [`docs/VERIFICATION.md`](docs/VERIFICATION.md) |
+| **Gate-level simulation** | Post-PnR IHP 130 nm standard-cell + SRAM macro netlist behavior across 3× SRAMs, all verified protocols, 38.02 kHz NEC carrier, CAN 2.0A, and `pulse_clear` hot-swap into ARM SWD | **Done** — CI `gds` → `gl_test` (`9/9 PASS` via [`test/test.py`](test/test.py)) |
+| **Timing analysis** | Post-PnR Static Timing Analysis (OpenSTA) across `ihp-sg13cmos5l` PVT corners at 60.0 MHz (`16.667 ns` period) with zero setup/hold violations | **Done** — CI `gds` LibreLane signoff ([`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)) |
+| **DRC/LVS** | Clean IHP 130 nm physical design rules, antenna checks, LVS netlist-vs-layout equivalence, and Tiny Tapeout precheck (`61.26%` utilization) | **Done** — CI `gds` → `precheck` (0 DRC, 0 LVS, 0 antenna) |
+| **FPGA** | Hardware prototyping on a real FPGA board (Yosys behavioral-SRAM synthesis estimate **only**: `synth_ice40` = `10,775` `SB_LUT4`, `2,529` DFFs, `2,173` `SB_CARRY`, `12` `SB_RAM40_4K` — **does not fit** iCE40UP5K `5,280` LUTs or HX8K `7,680` LUTs; `synth_ecp5` = `12,741` `LUT4`, `2,017` `TRELLIS_FF`, `1,041` `CCU2C`, `3` `DP16KD`, `32` `TRELLIS_DPR16X4` — **fits** ECP5-25F/45F/85F, exceeds ECP5-12F) | **Not done** — synthesis resource estimate only (`test/sram_model/rm_ihpsg13_1p_512x32_sim.v`); no FPGA PnR, bitstream, or board testing performed |
+| **Silicon** | Post-fabrication electrical bring-up and physical lab measurement on the Tiny Tapeout IHP 130 nm shuttle | **Not done** — RTL frozen for tapeout submission; no fabricated silicon yet |
 
 ---
 
@@ -105,7 +120,7 @@ Five blind protocols were pre-committed in [`docs/blind_protocols.txt`](docs/bli
 ### 1. Reproduce Full Verification Suite (Pinned OSS CAD Suite `2026-12-19`)
 
 ```bash
-bash tools/run_verify.sh                                        # 4/4 Formal + 8/8 Verilator + 5/5 Mutation + ISA Fuzz
+bash tools/run_verify.sh                                        # 4/4 Formal + 10/10 Verilator + 5/5 Mutation + ISA Fuzz
 python3 tools/run_fi_sweep.py                                   # Flagship 53-bit CAN 2.0A HW fault-injection sweep + sigrok
 python3 tools/run_sigrok_verify.py                              # 12/12 independent sigrok-cli TAPE decodes
 python3 tools/run_isa_fuzz.py 1000 20261219 --seeds 10          # 1.5M-cycle all-16-opcode differential fuzzer

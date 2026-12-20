@@ -39,6 +39,7 @@ SRAM_SIM = "test/sram_model/rm_ihpsg13_1p_512x32_sim.v"
 SUITES = [
     ("tb_mut_killer", "test/tb_mut_killer.sv"),
     ("tb_lane_proj_killer", "test/tb_lane_proj_killer.sv"),
+    ("tb_robustness", "test/tb_robustness.sv"),
     ("tb_top", "test/tb_top.sv"),
     ("tb_protocols", "test/tb_protocols.sv"),
     ("tb_rubric_protocols", "test/tb_rubric_protocols.sv"),

@@ -269,9 +269,43 @@ def main():
         "dual_bit_escape_examples": d_escapes[:5],
     }
 
+    # Parse Exp D (Bit-Rate Mismatch Tolerance — mismatched Bresenham divisors on shared 60 MHz clock)
+    br_rows = []
+    base_hdr = records[0]["hdr_hex"]
+    base_dat = records[0]["dat_hex"]
+    base_crc = records[0]["crc_hex"]
+    with (OUT_DIR / "bitrate_mismatch.csv").open() as f:
+        for r in csv.DictReader(f):
+            row = {k: (int(v) if k not in ("hdr_hex", "dat_hex", "crc_hex") else v) for k, v in r.items()}
+            eff_cyc = round(row["rx_period"] + row["rx_frac"] / 256.0, 4)
+            row["rx_eff_cycles"] = eff_cyc
+            row["actual_mismatch_pct"] = round(100.0 * (eff_cyc - 60.0) / 60.0, 2)
+            exact_payload = (row["l1_halt"] == 1 and row["hdr_hex"] == base_hdr and row["dat_hex"] == base_dat and row["crc_hex"] == base_crc)
+            row["decode_ok"] = bool(exact_payload and row["crc_ok"] == 1 and row["btu_rxerr"] == 0)
+            if row["decode_ok"]:
+                row["hw_outcome"] = "CLEAN_DECODE"
+            else:
+                row["hw_outcome"] = classify_hw(row["l1_halt"], row["crc_ok"], row["btu_rxerr"])
+            br_rows.append(row)
+
+    br_clean = [r for r in br_rows if r["fi_en"] == 0]
+    br_fi    = [r for r in br_rows if r["fi_en"] == 1]
+    neg_fails = sorted([r["mismatch_pct"] for r in br_clean if r["mismatch_pct"] < 0 and not r["decode_ok"]], reverse=True)
+    pos_fails = sorted([r["mismatch_pct"] for r in br_clean if r["mismatch_pct"] > 0 and not r["decode_ok"]])
+    br_summary = {
+        "note": "Bit-rate mismatch emulated via mismatched Bresenham TX (60.00 cyc/bit) vs RX bit-time divisors on one shared 60.0 MHz clock; NOT independent oscillator clock skew.",
+        "clean_cases": len(br_clean),
+        "clean_decoded_ok": sum(1 for r in br_clean if r["decode_ok"]),
+        "first_fail_neg_pct": neg_fails[0] if neg_fails else None,
+        "first_fail_pos_pct": pos_fails[0] if pos_fails else None,
+        "fi_cases": len(br_fi),
+        "fi_detected": sum(1 for r in br_fi if not r["decode_ok"]),
+        "fi_escaped": sum(1 for r in br_fi if r["decode_ok"]),
+    }
+
     summary = {
         "protocol": "CAN 2.0A 1.00 Mbps (ID=0x123, DLC=2, DATA=0xA500, CRC-15=0x2DA2)",
-        "shared_clock_note": "Lane 0 and Lane 1 share a single 60.0 MHz clock domain; inter-node frequency skew is not stressed.",
+        "shared_clock_note": "Lane 0 and Lane 1 share a single 60.0 MHz clock domain; Exp D tests programmed bit-rate mismatch via Bresenham divisors, not independent oscillator skew.",
         "total_wire_bits_swept": len(bit_rows),
         "stuff_bits_in_frame": sum(1 for r in records if r["field"] == "STUFF"),
         "protected_total": prot_tot,
@@ -287,10 +321,20 @@ def main():
             "filter_on_1cyc_hits": wp_on_1cyc,
         },
         "burst_and_2bit": burst_summary,
+        "bitrate_mismatch": br_summary,
     }
 
     (ROOT / "docs/fi_sweep_can.json").write_text(
-        json.dumps({"summary": summary, "exp_a_bits": records, "exp_b_width_phase": wp_rows, "exp_c_burst_2bit": burst_rows}, indent=2) + "\n"
+        json.dumps(
+            {
+                "summary": summary,
+                "exp_a_bits": records,
+                "exp_b_width_phase": wp_rows,
+                "exp_c_burst_2bit": burst_rows,
+                "exp_d_bitrate_mismatch": br_rows,
+            },
+            indent=2,
+        ) + "\n"
     )
     render_svg(records, wp_rows, burst_summary, summary, ROOT / "docs/img/fi_sweep.svg")
 
@@ -299,9 +343,10 @@ def main():
     print(f"  Exp B (Width x Phase): Filter OFF={wp_off_hits}/77 caught (1-cyc hits={wp_off_1cyc}) | Filter ON={wp_on_hits}/77 caught (1-cyc hits={wp_on_1cyc})")
     print(f"  Exp C (Bursts 2/3/4b): {burst_summary['burst_caught']}/{burst_summary['burst_total']} caught | {dict(b_counts)} | escapes={len(b_escapes)}")
     print(f"  Exp C (Dual-bit sep) : {burst_summary['dual_bit_caught']}/{burst_summary['dual_bit_total']} caught | {dict(d_counts)} | escapes={len(d_escapes)}")
+    print(f"  Exp D (Bit-rate mism): Clean={br_summary['clean_decoded_ok']}/{br_summary['clean_cases']} OK (first fail neg={br_summary['first_fail_neg_pct']}%, pos={br_summary['first_fail_pos_pct']}%) | With FI={br_summary['fi_detected']}/{br_summary['fi_cases']} caught (escapes={br_summary['fi_escaped']})")
     assert prot_det == prot_tot
     assert wp_on_1cyc == 0, f"3-tap glitch filter should reject all 1-cycle glitches, got {wp_on_1cyc}"
-    print("[PASS] All 3 CAN 2.0A hardware fault-injection experiments completed and verified!")
+    print("[PASS] All 4 CAN 2.0A hardware fault-injection experiments completed and verified!")
 
 if __name__ == "__main__":
     main()

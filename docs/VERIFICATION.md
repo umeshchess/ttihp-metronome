@@ -55,20 +55,25 @@ The `formal/` directory contains **4 `.sby` proof configurations**, all running 
 
 ---
 
-## 6. Four-Seed Whole-RTL Yosys Mutation Campaign & Equivalence Triage
+## 6. Four-Seed Whole-RTL Yosys Mutation Campaign & Two-Stage Equivalence Triage
 
-Whole-RTL Yosys mutation testing combining Verilator simulation and `formal/pinfab_formal.sv` (`tools/run_yosys_mutate.py`) plus formal Yosys equivalence triage (`tools/triage_survivors.py`: `equiv_make` + `equiv_simple -undef` + `equiv_induct -seq 3` + `equiv_status -assert`, 120 s timeout, **0 timeouts**) was run on a primary seed and independent holdout seeds:
+Whole-RTL Yosys mutation testing combining Verilator simulation and `formal/pinfab_formal.sv` (`tools/run_yosys_mutate.py`) plus **two-stage formal equivalence triage** (`tools/triage_survivors.py`) was run on a primary seed and three independent holdout seeds:
 
-| Campaign | Seed | Raw Killed | `proven_equivalent` | `unproven` (Upper Bound on Gaps) | Lower-Bound Kill Rate (Excl. Proven-Equiv) | Report |
-|---|---|---:|---:|---:|---:|---|
-| **Baseline (initial 5 SV suites)** | `20261219` | 56/200 (28.0%) | — | — | — | *(before `tb_mut_killer.sv`)* |
-| **Primary Seed (Sim + Formal)** | `20261219` | **126/200 (63.0%, sim 122)** | 29 | 45 | **73.7%** (126/171) | [`docs/yosys_mutation_200.json`](yosys_mutation_200.json) |
-| **Holdout Seed 1 (Sim + Formal)** | `20270118` | **123/200 (61.5%, sim 116)** | 38 | 39 | **75.9%** (123/162) | [`docs/yosys_mutation_holdout.json`](yosys_mutation_holdout.json) |
-| **Holdout Seed 2 (Sim + Formal)** | `20270201` | **122/200 (61.0%, sim 118)** | 36 | 42 | **74.4%** (122/164) | [`docs/yosys_mutation_holdout2.json`](yosys_mutation_holdout2.json) |
-| **Holdout Seed 3 (Sim + Formal + `tb_robustness`)** | `20270401` | **121/200 (60.5%, sim 120)** | 32 | 47 | **72.0%** (121/168) | [`docs/yosys_mutation_holdout3.json`](yosys_mutation_holdout3.json) |
-| **Combined (800 Mutants, 4 Seeds)** | All 4 | **492/800 (61.5%, sim 476)** | **135** | **173** | **74.0%** (492/665) | All 4 JSON files |
+* **Stage 1 (Unconditional Induction):** Yosys `equiv_make` + `equiv_simple -undef` + `equiv_induct -seq 3` + `equiv_status -assert` (proved **135** survivors unconditionally equivalent).
+* **Stage 2 (Reset-Anchored PDR):** For the remaining `173` survivors, SRAM-cut `equiv_struct` + `equiv_miter -trigger -undef` + `equiv_remove -gold` wrapped with `rst_n = 0` at cycle 0, `assert (!trigger)` from cycle 0 onward, `setundef -anyseq -undriven`, `setundef -init -zero`, and SymbiYosys `abc pdr` (`aigsmt none`, 25 s timeout). Stage 2 resolved **121/173 (70.0%)** of Stage-1 unknowns—proving **+3** additional reset-anchored equivalents (`138` total) and synthesizing concrete reachable divergence traces (`cex_divergent`) from reset for **118** mutants, leaving **52** solver timeouts (`unproven`).
 
-*Interpretation note:* **`unproven`** means Yosys's bounded equivalence check (`equiv_induct -seq 3`) did not prove the mutant identical to golden RTL—which includes both genuine simulation blind spots and mutants that only diverge in unreachable states. Thus `unproven` is strictly an **upper bound** on real gaps, and `killed / (200 - proven_equivalent)` is a conservative **lower bound** on true non-equivalent mutation score. Holdout seed 1, holdout seed 2, and holdout seed 3 (after adding `test/tb_robustness.sv`, which contributed 9 first-kills on holdout seed 3) track the primary seed within 2.2 percentage points effective kill rate (`72.0%–75.9%`), with `mtr_pinfab.v` at **27/27 (100.0%)** across all four seeds.
+| Campaign | Seed | Raw Killed | `proven_equivalent` | `cex_divergent` (Real Gaps) | `unproven` (PDR TMO) | Effective Kill-Rate Band (Lower .. Upper) | Report |
+|---|---|---:|---:|---:|---:|---:|---|
+| **Baseline (initial 5 SV suites)** | `20261219` | 56/200 (28.0%) | — | — | — | — | *(before `tb_mut_killer.sv`)* |
+| **Primary Seed (Sim + Formal)** | `20261219` | **126/200 (63.0%, sim 122)** | 29 | 39 | 6 | **73.7%–76.4%** (126/171 .. 126/165) | [`docs/yosys_mutation_200.json`](yosys_mutation_200.json) |
+| **Holdout Seed 1 (Sim + Formal)** | `20270118` | **123/200 (61.5%, sim 116)** | 40 | 20 | 17 | **76.9%–86.0%** (123/160 .. 123/143) | [`docs/yosys_mutation_holdout.json`](yosys_mutation_holdout.json) |
+| **Holdout Seed 2 (Sim + Formal)** | `20270201` | **122/200 (61.0%, sim 118)** | 36 | 31 | 11 | **74.4%–79.7%** (122/164 .. 122/153) | [`docs/yosys_mutation_holdout2.json`](yosys_mutation_holdout2.json) |
+| **Holdout Seed 3 (Sim + Formal + `tb_robustness`)** | `20270401` | **121/200 (60.5%, sim 120)** | 33 | 28 | 18 | **72.5%–81.2%** (121/167 .. 121/149) | [`docs/yosys_mutation_holdout3.json`](yosys_mutation_holdout3.json) |
+| **Combined (800 Mutants, 4 Seeds)** | All 4 | **492/800 (61.5%, sim 476)** | **138** | **118** | **52** | **74.3%–80.7%** (492/662 .. 492/610) | All 4 JSON files |
+
+*Interpretation & Marginal Ablation:*
+* **Tight true kill-rate interval:** Lower bound treats all `52` timeouts as real gaps (`killed / (total - proven_equivalent)` = **74.3%**); upper bound treats all `52` timeouts as equivalent (`killed / (killed + cex_divergent)` = **80.7%**). Across all four seeds, `mtr_pinfab.v` is **27/27 (100.0%)**, `mtr_fifo.v` is **12/12 (100.0%)**, and `mtr_decode.v` is **2/2 non-equivalent (100.0%)** (`6/6` survivors proven equivalent, `0` CEX, `0` TMO); remaining confirmed `cex_divergent` gaps concentrate in `mtr_lane.v` (`60`), `project.v` (`31`), `mtr_btu.v` (`15`), `mtr_host_spi.v` (`6`), `mtr_tape.v` (`3`), and `unknown` (`3`).
+* **`tb_robustness` marginal ablation (Seed 3, `20270401`):** Running `tools/run_yosys_mutate.py --exclude-suite tb_robustness` dropped Seed 3 kills from **121/200 (120 sim + 1 formal)** to **118/200 (115 sim + 3 formal)** with `0` reverse diff—quantifying `tb_robustness`'s exact contribution as **9 first-kills** (suite slot 3), **+5 unique simulation kills** (2 of which overlap `formal:pinfab_formal`), and **+3 net unique combined kills** (`MUT=130` `mtr_lane.v:470`, `MUT=143` `mtr_lane.v:657`, `MUT=165` `mtr_btu.v:293`).
 
 ---
 

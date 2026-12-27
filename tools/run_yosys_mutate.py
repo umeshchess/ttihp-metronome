@@ -169,7 +169,7 @@ endmodule
     return muts, mut_netlist, wrapper_v
 
 
-def compile_suites(work_dir: Path, mut_netlist: Path, wrapper_v: Path):
+def compile_suites(work_dir: Path, mut_netlist: Path, wrapper_v: Path, suites=SUITES):
     bins = []
     vflags = [
         "verilator",
@@ -198,7 +198,7 @@ def compile_suites(work_dir: Path, mut_netlist: Path, wrapper_v: Path):
         "-Wno-UNSIGNED",
         "-Wno-SYNCASYNCNET",
     ]
-    for top, tb_rel in SUITES:
+    for top, tb_rel in suites:
         mdir = work_dir / f"obj_{top}"
         cmd = vflags + [
             "--top-module", top,
@@ -330,12 +330,14 @@ def main():
     ap.add_argument("--jobs", type=int, default=min(6, os.cpu_count() or 4), help="Parallel workers")
     ap.add_argument("--reuse-dir", type=str, default="", help="Reuse existing compiled mtr_ymut_* workdir")
     ap.add_argument("--json-out", type=str, default="", help="Optional JSON report path")
+    ap.add_argument("--exclude-suite", action="append", default=[], help="Suite name(s) to exclude (for ablation)")
     args = ap.parse_args()
 
     if args.reuse_dir:
         work_dir = Path(args.reuse_dir)
         muts = parse_mutations(work_dir / "mutations.ys")
-        bins = [(top, str(work_dir / f"obj_{top}" / f"V{top}")) for top, _ in SUITES]
+        active_suites = [(top, tb) for top, tb in SUITES if top not in set(args.exclude_suite)]
+        bins = [(top, str(work_dir / f"obj_{top}" / f"V{top}")) for top, _ in active_suites]
         print(f"[1-2/4] Reusing {len(muts)} mutations & compiled suites from {work_dir}", flush=True)
     else:
         t0 = time.time()
@@ -345,8 +347,9 @@ def main():
         print(f"      Sampled {len(muts)} mutations in {time.time() - t0:.1f}s", flush=True)
 
         t1 = time.time()
-        print(f"[2/4] Compiling {len(SUITES)} full-chip Verilator suites against muxed netlist...", flush=True)
-        bins = compile_suites(work_dir, mut_netlist, wrapper_v)
+        active_suites = [(top, tb) for top, tb in SUITES if top not in set(args.exclude_suite)]
+        print(f"[2/4] Compiling {len(active_suites)} full-chip Verilator suites against muxed netlist...", flush=True)
+        bins = compile_suites(work_dir, mut_netlist, wrapper_v, active_suites)
         print(f"      Compiled in {time.time() - t1:.1f}s (dir={work_dir})", flush=True)
 
     print("[3/4] Verifying golden baseline (MUT=0) across all suites...", flush=True)

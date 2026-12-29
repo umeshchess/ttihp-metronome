@@ -37,7 +37,7 @@ RTL_FILES = [
 
 SRAM_CUT = (
     "expose -shared -cut t:RM_IHPSG13_1P_512x32_c2_bm_bist %co1\n"
-    "expose -shared -cut t:RM_IHPSG13_1P_512x32_c2_bm_bist %ci1\n"
+    "expose -shared t:RM_IHPSG13_1P_512x32_c2_bm_bist %ci1\n"
     "delete t:RM_IHPSG13_1P_512x32_c2_bm_bist\n"
 )
 
@@ -199,8 +199,8 @@ def main():
     ap.add_argument("--input", default="docs/yosys_mutation_200.json")
     ap.add_argument("--refine-unproven", action="store_true",
                     help="Keep existing proven_equivalent entries and run Stage 2 PDR only on non-equivalent survivors")
-    ap.add_argument("--workers", type=int, default=min(6, os.cpu_count() or 2))
-    ap.add_argument("--pdr-timeout", type=int, default=25)
+    ap.add_argument("--workers", type=int, default=min(4, os.cpu_count() or 2))
+    ap.add_argument("--pdr-timeout", type=int, default=45)
     args = ap.parse_args()
 
     report_path = Path(args.input) if Path(args.input).is_absolute() else (ROOT / args.input)
@@ -232,9 +232,9 @@ def main():
 
         flat_il = td / "flat.il"
         gold_il = td / "gold.il"
-        rtl_args = " ".join(str(ROOT / f) for f in RTL_FILES)
+        rtl_args = " ".join(RTL_FILES)
         ys_prep = (
-            f"read_verilog -I{ROOT / 'src'} {rtl_args}\n"
+            f"read_verilog -Isrc {rtl_args}\n"
             f"hierarchy -check -top tt_um_umeshchess_metronome\n"
             f"proc; flatten; opt_expr; opt_clean; memory_dff; memory_map; opt_clean\n"
             f"write_rtlil {flat_il}\n"
@@ -243,7 +243,7 @@ def main():
             f"rename tt_um_umeshchess_metronome gold\n"
             f"write_rtlil {gold_il}\n"
         )
-        subprocess.check_call(["yosys", "-q", "-p", ys_prep])
+        subprocess.check_call(["yosys", "-q", "-p", ys_prep], cwd=ROOT)
 
         tasks = [
             (str(flat_il), str(gold_il), shim_dir, s, not args.refine_unproven, args.pdr_timeout)

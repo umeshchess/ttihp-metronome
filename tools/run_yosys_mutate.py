@@ -40,6 +40,7 @@ SUITES = [
     ("tb_mut_killer", "test/tb_mut_killer.sv"),
     ("tb_lane_proj_killer", "test/tb_lane_proj_killer.sv"),
     ("tb_robustness", "test/tb_robustness.sv"),
+    ("tb_cex_regression", "test/tb_cex_regression.sv"),
     ("tb_top", "test/tb_top.sv"),
     ("tb_protocols", "test/tb_protocols.sv"),
     ("tb_rubric_protocols", "test/tb_rubric_protocols.sv"),
@@ -72,8 +73,10 @@ def parse_mutations(mut_file: Path):
         m_wire = re.search(r"-wire\s+(\S+)", line)
         if not m_ctrl:
             continue
+        repo_prefix = str(Path(__file__).resolve().parent.parent) + "/"
+        line_rel = line.replace(repo_prefix, "")
         src_raw = m_src.group(1) if m_src else "unknown"
-        src_first = src_raw.split("|")[0]
+        src_first = src_raw.split("|")[0].replace(repo_prefix, "")
         src_file = src_first.split(":")[0]
         src_base = Path(src_file).name if src_file != "unknown" else "unknown"
         muts.append(
@@ -84,7 +87,7 @@ def parse_mutations(mut_file: Path):
                 "module_file": src_base,
                 "cell": m_cell.group(1) if m_cell else "",
                 "wire": m_wire.group(1) if m_wire else "",
-                "cmd": line,
+                "cmd": line_rel,
             }
         )
     return muts
@@ -95,11 +98,11 @@ def build_mutated_netlist(work_dir: Path, count: int, seed: int):
     mut_list = work_dir / "mutations.ys"
     mut_netlist = work_dir / "metronome_mut.v"
     wrapper_v = work_dir / "metronome_mut_wrap.v"
-    rtl_args = " ".join(str(ROOT / f) for f in RTL_FILES)
+    rtl_args = " ".join(RTL_FILES)
 
     ys_gen = work_dir / "gen_muts.ys"
     ys_gen.write_text(
-        f"read_verilog -I{ROOT / 'src'} {rtl_args}\n"
+        f"read_verilog -Isrc {rtl_args}\n"
         f"hierarchy -check -top tt_um_umeshchess_metronome\n"
         f"proc\n"
         f"flatten\n"
@@ -319,7 +322,7 @@ def eval_pinfab_formal(flat_il: Path, mut_cmd: str) -> bool:
             return False
         try:
             r3 = subprocess.run(["yosys-smtbmc", "-s", "z3", "--presat", "-t", "12", str(smt2)], capture_output=True, text=True, timeout=45)
-            return r3.returncode != 0
+            return r3.returncode != 0 and "Status: FAILED" in (r3.stdout + "\n" + r3.stderr)
         except subprocess.TimeoutExpired:
             return False
 

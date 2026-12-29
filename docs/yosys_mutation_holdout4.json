@@ -1,0 +1,780 @@
+{
+  "seed": 20270515,
+  "total": 200,
+  "sim_killed": 142,
+  "killed": 142,
+  "score_pct": 71.0,
+  "by_file": {
+    "mtr_btu.v": {
+      "killed": 19,
+      "total": 30
+    },
+    "mtr_crc.v": {
+      "killed": 3,
+      "total": 4
+    },
+    "mtr_decode.v": {
+      "killed": 0,
+      "total": 1
+    },
+    "mtr_fifo.v": {
+      "killed": 2,
+      "total": 2
+    },
+    "mtr_host_spi.v": {
+      "killed": 2,
+      "total": 5
+    },
+    "mtr_lane.v": {
+      "killed": 74,
+      "total": 106
+    },
+    "mtr_pinfab.v": {
+      "killed": 4,
+      "total": 5
+    },
+    "mtr_tape.v": {
+      "killed": 1,
+      "total": 2
+    },
+    "project.v": {
+      "killed": 34,
+      "total": 41
+    },
+    "unknown": {
+      "killed": 3,
+      "total": 4
+    }
+  },
+  "by_killer": {
+    "tb_mut_killer:rc=1": 75,
+    "tb_blind_protocols:timeout": 1,
+    "tb_lane_proj_killer:rc=1": 29,
+    "tb_cex_regression:rc=1": 24,
+    "tb_robustness:rc=1": 9,
+    "tb_top:rc=1": 1,
+    "tb_protocols:rc=1": 1,
+    "tb_protocols:timeout": 1,
+    "tb_showcase:rc=1": 1
+  },
+  "survivors": [
+    {
+      "id": 1,
+      "mode": "const0",
+      "src": "src/mtr_lane.v:220.34-220.53",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane1.$ge$src/mtr_lane.v:220$1220",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 1 -mode const0 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$ge$src/mtr_lane.v:220$1220 -port A -portbit 0 -src src/mtr_lane.v:220.34-220.53",
+      "triage": "proven_equivalent",
+      "triage_engine": "stage1_induct"
+    },
+    {
+      "id": 2,
+      "mode": "const0",
+      "src": "src/mtr_host_spi.v:76.13-76.19",
+      "module_file": "mtr_host_spi.v",
+      "cell": "$flatten\\u_host.$procmux$4442",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 2 -mode const0 -module tt_um_umeshchess_metronome -cell $flatten\\u_host.$procmux$4442 -port A -portbit 0 -src src/mtr_host_spi.v:76.13-76.19 -src src/mtr_host_spi.v:76.9-181.12",
+      "triage": "proven_equivalent",
+      "triage_engine": "stage1_induct"
+    },
+    {
+      "id": 6,
+      "mode": "cnot1",
+      "src": "src/project.v:687.94-687.94",
+      "module_file": "project.v",
+      "cell": "$procmux$4799_CMP0",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 6 -mode cnot1 -module tt_um_umeshchess_metronome -cell $procmux$4799_CMP0 -port A -portbit 2 -ctrlbit 1 -src src/project.v:687.94-687.94 -src src/project.v:650.17-699.24",
+      "triage": "proven_equivalent",
+      "triage_engine": "stage1_induct"
+    },
+    {
+      "id": 13,
+      "mode": "const0",
+      "src": "src/mtr_btu.v:432.30-432.50",
+      "module_file": "mtr_btu.v",
+      "cell": "$flatten\\u_btu1.$procmux$1815",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 13 -mode const0 -module tt_um_umeshchess_metronome -cell $flatten\\u_btu1.$procmux$1815 -port Y -portbit 3 -src src/mtr_btu.v:432.30-432.50 -src src/mtr_btu.v:432.26-437.20",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 18
+    },
+    {
+      "id": 22,
+      "mode": "cnot1",
+      "src": "src/project.v:54.17-54.27",
+      "module_file": "project.v",
+      "cell": "$procdff$5749",
+      "wire": "l0_crc_res",
+      "cmd": "mutate -ctrl mutsel 8 22 -mode cnot1 -module tt_um_umeshchess_metronome -cell $procdff$5749 -port Q -portbit 12 -ctrlbit 30 -wire l0_crc_res -wirebit 12 -src src/project.v:54.17-54.27 -src src/project.v:533.5-702.8",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 115
+    },
+    {
+      "id": 38,
+      "mode": "cnot0",
+      "src": "src/project.v:107.17-107.26",
+      "module_file": "project.v",
+      "cell": "$ternary$src/project.v:107$33",
+      "wire": "l1_oe_eff",
+      "cmd": "mutate -ctrl mutsel 8 38 -mode cnot0 -module tt_um_umeshchess_metronome -cell $ternary$src/project.v:107$33 -port Y -portbit 8 -ctrlbit 6 -wire l1_oe_eff -wirebit 8 -src src/project.v:107.17-107.26 -src src/project.v:107.31-107.71",
+      "triage": "proven_equivalent",
+      "triage_engine": "stage1_induct"
+    },
+    {
+      "id": 39,
+      "mode": "const1",
+      "src": "src/mtr_lane.v:690.28-690.28",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane1.$procmux$2786_CMP0",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 39 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$procmux$2786_CMP0 -port A -portbit 1 -src src/mtr_lane.v:690.28-690.28 -src src/mtr_lane.v:679.17-796.24",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 117
+    },
+    {
+      "id": 40,
+      "mode": "const1",
+      "src": "src/mtr_btu.v:369.32-369.39",
+      "module_file": "mtr_btu.v",
+      "cell": "$flatten\\u_btu1.$logic_not$src/mtr_btu.v:369$1481",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 40 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_btu1.$logic_not$src/mtr_btu.v:369$1481 -port Y -portbit 0 -src src/mtr_btu.v:369.32-369.39",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 22
+    },
+    {
+      "id": 42,
+      "mode": "inv",
+      "src": "src/mtr_lane.v:585.17-585.24",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$ternary$src/mtr_lane.v:597$1038",
+      "wire": "u_lane0.out_rl0",
+      "cmd": "mutate -ctrl mutsel 8 42 -mode inv -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$ternary$src/mtr_lane.v:597$1038 -port A -portbit 12 -wire u_lane0.out_rl0 -wirebit 12 -src src/mtr_lane.v:585.17-585.24 -src src/mtr_lane.v:597.30-597.68",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 148
+    },
+    {
+      "id": 44,
+      "mode": "cnot0",
+      "src": "src/mtr_lane.v:770.33-770.46",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane1.$procmux$2472",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 44 -mode cnot0 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$procmux$2472 -port A -portbit 0 -ctrlbit 3 -src src/mtr_lane.v:770.33-770.46 -src src/mtr_lane.v:770.29-780.32",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 34
+    },
+    {
+      "id": 47,
+      "mode": "cnot1",
+      "src": "src/mtr_lane.v:522.34-522.61",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$and$src/mtr_lane.v:522$910",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 47 -mode cnot1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$and$src/mtr_lane.v:522$910 -port Y -portbit 19 -ctrlbit 3 -src src/mtr_lane.v:522.34-522.61",
+      "triage": "proven_equivalent",
+      "triage_engine": "stage1_induct"
+    },
+    {
+      "id": 48,
+      "mode": "const1",
+      "src": "src/mtr_lane.v:581.27-581.81",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane1.$ternary$src/mtr_lane.v:581$990",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 48 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$ternary$src/mtr_lane.v:581$990 -port B -portbit 18 -src src/mtr_lane.v:581.27-581.81",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 0
+    },
+    {
+      "id": 50,
+      "mode": "cnot1",
+      "src": "src/mtr_lane.v:784.33-784.47",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane1.$procmux$2367",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 50 -mode cnot1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$procmux$2367 -port B -portbit 2 -ctrlbit 0 -src src/mtr_lane.v:784.33-784.47 -src src/mtr_lane.v:784.29-787.49",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 119
+    },
+    {
+      "id": 52,
+      "mode": "const1",
+      "src": "src/mtr_tape.v:80.30-80.74",
+      "module_file": "mtr_tape.v",
+      "cell": "$flatten\\u_tape.$ternary$src/mtr_tape.v:80$1529",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 52 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_tape.$ternary$src/mtr_tape.v:80$1529 -port B -portbit 0 -src src/mtr_tape.v:80.30-80.74",
+      "triage": "proven_equivalent",
+      "triage_engine": "stage1_induct"
+    },
+    {
+      "id": 61,
+      "mode": "const0",
+      "src": "src/mtr_lane.v:481.40-481.40",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$procmux$3264_CMP0",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 61 -mode const0 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$procmux$3264_CMP0 -port Y -portbit 0 -src src/mtr_lane.v:481.40-481.40 -src src/mtr_lane.v:478.9-487.16",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 9
+    },
+    {
+      "id": 62,
+      "mode": "cnot1",
+      "src": "src/mtr_lane.v:708.40-708.40",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$procmux$3049",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 62 -mode cnot1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$procmux$3049 -port A -portbit 8 -ctrlbit 13 -src src/mtr_lane.v:708.40-708.40 -src src/mtr_lane.v:708.29-715.36",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 21
+    },
+    {
+      "id": 64,
+      "mode": "cnot0",
+      "src": "src/mtr_btu.v:104.16-104.27",
+      "module_file": "mtr_btu.v",
+      "cell": "$flatten\\u_btu0.$add$src/mtr_btu.v:104$1366",
+      "wire": "u_btu0.tx_frac_sum",
+      "cmd": "mutate -ctrl mutsel 8 64 -mode cnot0 -module tt_um_umeshchess_metronome -cell $flatten\\u_btu0.$add$src/mtr_btu.v:104$1366 -port Y -portbit 0 -ctrlbit 7 -wire u_btu0.tx_frac_sum -wirebit 0 -src src/mtr_btu.v:104.16-104.27 -src src/mtr_btu.v:104.30-104.68",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 0
+    },
+    {
+      "id": 66,
+      "mode": "inv",
+      "src": "src/project.v:588.17-588.23",
+      "module_file": "project.v",
+      "cell": "$procmux$4999",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 66 -mode inv -module tt_um_umeshchess_metronome -cell $procmux$4999 -port Y -portbit 4 -src src/project.v:588.17-588.23 -src src/project.v:588.13-642.16",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 2
+    },
+    {
+      "id": 69,
+      "mode": "const0",
+      "src": "src/mtr_lane.v:469.42-469.86",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane1.$ternary$src/mtr_lane.v:469$875",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 69 -mode const0 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$ternary$src/mtr_lane.v:469$875 -port A -portbit 19 -src src/mtr_lane.v:469.42-469.86",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 26
+    },
+    {
+      "id": 71,
+      "mode": "cnot0",
+      "src": "src/mtr_lane.v:581.17-581.24",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$ternary$src/mtr_lane.v:581$990",
+      "wire": "u_lane0.out_rl4",
+      "cmd": "mutate -ctrl mutsel 8 71 -mode cnot0 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$ternary$src/mtr_lane.v:581$990 -port Y -portbit 25 -ctrlbit 2 -wire u_lane0.out_rl4 -wirebit 25 -src src/mtr_lane.v:581.17-581.24 -src src/mtr_lane.v:581.27-581.81",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 0
+    },
+    {
+      "id": 75,
+      "mode": "inv",
+      "src": "src/mtr_lane.v:444.41-444.41",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$procmux$3269",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 75 -mode inv -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$procmux$3269 -port B -portbit 177 -src src/mtr_lane.v:444.41-444.41 -src src/mtr_lane.v:438.9-447.16",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 0
+    },
+    {
+      "id": 80,
+      "mode": "const1",
+      "src": "src/mtr_lane.v:567.46-567.65",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane1.$and$src/mtr_lane.v:567$978",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 80 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$and$src/mtr_lane.v:567$978 -port B -portbit 9 -src src/mtr_lane.v:567.46-567.65",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 13
+    },
+    {
+      "id": 81,
+      "mode": "cnot1",
+      "src": "src/mtr_btu.v:69.16-69.24",
+      "module_file": "mtr_btu.v",
+      "cell": "$flatten\\u_btu1.$procdff$5648",
+      "wire": "u_btu1.tick_cnt",
+      "cmd": "mutate -ctrl mutsel 8 81 -mode cnot1 -module tt_um_umeshchess_metronome -cell $flatten\\u_btu1.$procdff$5648 -port Q -portbit 2 -ctrlbit 11 -wire u_btu1.tick_cnt -wirebit 2 -src src/mtr_btu.v:69.16-69.24 -src src/mtr_btu.v:73.5-86.8",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 12
+    },
+    {
+      "id": 82,
+      "mode": "const1",
+      "src": "src/mtr_lane.v:578.17-578.24",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane1.$ternary$src/mtr_lane.v:578$988",
+      "wire": "u_lane1.osr_pb1",
+      "cmd": "mutate -ctrl mutsel 8 82 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$ternary$src/mtr_lane.v:578$988 -port Y -portbit 5 -wire u_lane1.osr_pb1 -wirebit 5 -src src/mtr_lane.v:578.17-578.24 -src src/mtr_lane.v:578.27-578.86",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 0
+    },
+    {
+      "id": 87,
+      "mode": "const1",
+      "src": "src/project.v:493.59-493.82",
+      "module_file": "project.v",
+      "cell": "$logic_and$src/project.v:493$83",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 87 -mode const1 -module tt_um_umeshchess_metronome -cell $logic_and$src/project.v:493$83 -port Y -portbit 0 -src src/project.v:493.59-493.82",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 0
+    },
+    {
+      "id": 91,
+      "mode": "const0",
+      "src": "src/mtr_lane.v:469.40-469.87",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane1.$not$src/mtr_lane.v:469$876",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 91 -mode const0 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$not$src/mtr_lane.v:469$876 -port A -portbit 7 -src src/mtr_lane.v:469.40-469.87",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 21
+    },
+    {
+      "id": 92,
+      "mode": "cnot1",
+      "src": "src/mtr_btu.v:58.32-58.50",
+      "module_file": "mtr_btu.v",
+      "cell": "$flatten\\u_btu0.$lt$src/mtr_btu.v:58$1350",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 92 -mode cnot1 -module tt_um_umeshchess_metronome -cell $flatten\\u_btu0.$lt$src/mtr_btu.v:58$1350 -port A -portbit 9 -ctrlbit 0 -src src/mtr_btu.v:58.32-58.50",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 115
+    },
+    {
+      "id": 96,
+      "mode": "inv",
+      "src": "src/mtr_lane.v:695.53-695.74",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$and$src/mtr_lane.v:695$1060",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 96 -mode inv -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$and$src/mtr_lane.v:695$1060 -port A -portbit 11 -src src/mtr_lane.v:695.53-695.74",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 117
+    },
+    {
+      "id": 100,
+      "mode": "cnot0",
+      "src": "src/mtr_lane.v:760.28-760.28",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane1.$procmux$2670",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 100 -mode cnot0 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$procmux$2670 -port B -portbit 27 -ctrlbit 17 -src src/mtr_lane.v:760.28-760.28 -src src/mtr_lane.v:679.17-796.24",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 117
+    },
+    {
+      "id": 107,
+      "mode": "const0",
+      "src": "src/mtr_lane.v:220.59-220.70",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$lt$src/mtr_lane.v:220$1218",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 107 -mode const0 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$lt$src/mtr_lane.v:220$1218 -port B -portbit 1 -src src/mtr_lane.v:220.59-220.70",
+      "triage": "proven_equivalent",
+      "triage_engine": "stage1_induct"
+    },
+    {
+      "id": 108,
+      "mode": "const1",
+      "src": "src/mtr_host_spi.v:106.21-106.29",
+      "module_file": "mtr_host_spi.v",
+      "cell": "$flatten\\u_host.$procmux$4507",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 108 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_host.$procmux$4507 -port A -portbit 13 -src src/mtr_host_spi.v:106.21-106.29 -src src/mtr_host_spi.v:106.17-164.20",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 5
+    },
+    {
+      "id": 112,
+      "mode": "inv",
+      "src": "src/project.v:107.17-107.26",
+      "module_file": "project.v",
+      "cell": "$ternary$src/project.v:107$33",
+      "wire": "l1_oe_eff",
+      "cmd": "mutate -ctrl mutsel 8 112 -mode inv -module tt_um_umeshchess_metronome -cell $ternary$src/project.v:107$33 -port Y -portbit 11 -wire l1_oe_eff -wirebit 11 -src src/project.v:107.17-107.26 -src src/project.v:107.31-107.71",
+      "triage": "proven_equivalent",
+      "triage_engine": "stage1_induct"
+    },
+    {
+      "id": 113,
+      "mode": "const0",
+      "src": "src/mtr_btu.v:143.29-143.57",
+      "module_file": "mtr_btu.v",
+      "cell": "$flatten\\u_btu0.$ternary$src/mtr_btu.v:143$1387",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 113 -mode const0 -module tt_um_umeshchess_metronome -cell $flatten\\u_btu0.$ternary$src/mtr_btu.v:143$1387 -port B -portbit 0 -src src/mtr_btu.v:143.29-143.57",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 15
+    },
+    {
+      "id": 115,
+      "mode": "const1",
+      "src": "src/mtr_pinfab.v:119.40-119.40",
+      "module_file": "mtr_pinfab.v",
+      "cell": "$flatten\\u_pinfab.$procmux$3902_CMP0",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 115 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_pinfab.$procmux$3902_CMP0 -port B -portbit 0 -src src/mtr_pinfab.v:119.40-119.40 -src src/mtr_pinfab.v:119.21-124.28",
+      "triage": "proven_equivalent",
+      "triage_engine": "stage1_induct"
+    },
+    {
+      "id": 116,
+      "mode": "inv",
+      "src": "src/mtr_lane.v:712.51-712.86",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane1.$or$src/mtr_lane.v:712$1069",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 116 -mode inv -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$or$src/mtr_lane.v:712$1069 -port A -portbit 6 -src src/mtr_lane.v:712.51-712.86",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 26
+    },
+    {
+      "id": 117,
+      "mode": "const0",
+      "src": "src/mtr_lane.v:44.24-44.36",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane1.\\u_tx_fifo.$logic_not$src/mtr_fifo.v:28$1539",
+      "wire": "u_lane1.tx_fifo_full",
+      "cmd": "mutate -ctrl mutsel 8 117 -mode const0 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.\\u_tx_fifo.$logic_not$src/mtr_fifo.v:28$1539 -port A -portbit 0 -wire u_lane1.tx_fifo_full -wirebit 0 -src src/mtr_lane.v:44.24-44.36 -src src/mtr_fifo.v:28.28-28.33",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 38
+    },
+    {
+      "id": 121,
+      "mode": "const1",
+      "src": "src/mtr_decode.v:54.10-54.19",
+      "module_file": "mtr_decode.v",
+      "cell": "$flatten\\u_lane0.\\u_dec.$logic_or$src/mtr_decode.v:55$1293",
+      "wire": "u_lane0.u_dec.xlane_blk",
+      "cmd": "mutate -ctrl mutsel 8 121 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.\\u_dec.$logic_or$src/mtr_decode.v:55$1293 -port B -portbit 0 -wire u_lane0.u_dec.xlane_blk -wirebit 0 -src src/mtr_decode.v:54.10-54.19 -src src/mtr_decode.v:55.26-56.50",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 0
+    },
+    {
+      "id": 124,
+      "mode": "inv",
+      "src": "src/mtr_lane.v:729.98-729.98",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane1.$procmux$2644_CMP0",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 124 -mode inv -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$procmux$2644_CMP0 -port B -portbit 2 -src src/mtr_lane.v:729.98-729.98 -src src/mtr_lane.v:724.29-732.36",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 26
+    },
+    {
+      "id": 125,
+      "mode": "const1",
+      "src": "src/mtr_btu.v:184.48-184.54",
+      "module_file": "mtr_btu.v",
+      "cell": "$flatten\\u_btu0.$not$src/mtr_btu.v:184$1400",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 125 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_btu0.$not$src/mtr_btu.v:184$1400 -port Y -portbit 0 -src src/mtr_btu.v:184.48-184.54",
+      "triage": "unproven",
+      "triage_engine": "stage2_pdr_timeout_45s"
+    },
+    {
+      "id": 137,
+      "mode": "const1",
+      "src": "src/mtr_lane.v:470.57-470.72",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane1.$not$src/mtr_lane.v:470$878",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 137 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$not$src/mtr_lane.v:470$878 -port Y -portbit 0 -src src/mtr_lane.v:470.57-470.72",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 18
+    },
+    {
+      "id": 145,
+      "mode": "cnot0",
+      "src": "src/mtr_lane.v:395.58-395.69",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$not$src/mtr_lane.v:395$759",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 145 -mode cnot0 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$not$src/mtr_lane.v:395$759 -port Y -portbit 0 -ctrlbit 3 -src src/mtr_lane.v:395.58-395.69",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 0
+    },
+    {
+      "id": 156,
+      "mode": "cnot0",
+      "src": "src/mtr_btu.v:368.26-368.36",
+      "module_file": "mtr_btu.v",
+      "cell": "$flatten\\u_btu0.$procmux$1838",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 156 -mode cnot0 -module tt_um_umeshchess_metronome -cell $flatten\\u_btu0.$procmux$1838 -port A -portbit 1 -ctrlbit 8 -src src/mtr_btu.v:368.26-368.36 -src src/mtr_btu.v:368.22-438.16",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 2
+    },
+    {
+      "id": 163,
+      "mode": "cnot1",
+      "src": "src/mtr_lane.v:577.27-577.86",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane1.$ternary$src/mtr_lane.v:577$987",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 163 -mode cnot1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$ternary$src/mtr_lane.v:577$987 -port B -portbit 1 -ctrlbit 28 -src src/mtr_lane.v:577.27-577.86",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 9
+    },
+    {
+      "id": 170,
+      "mode": "const1",
+      "src": "src/mtr_lane.v:398.17-398.23",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$add$src/mtr_lane.v:398$765",
+      "wire": "u_lane0.is_2_0",
+      "cmd": "mutate -ctrl mutsel 8 170 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$add$src/mtr_lane.v:398$765 -port Y -portbit 2 -wire u_lane0.is_2_0 -wirebit 2 -src src/mtr_lane.v:398.17-398.23 -src src/mtr_lane.v:398.30-398.71",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 0
+    },
+    {
+      "id": 172,
+      "mode": "const1",
+      "src": "src/mtr_lane.v:781.28-781.28",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane1.$procmux$2495_CMP0",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 172 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$procmux$2495_CMP0 -port B -portbit 3 -src src/mtr_lane.v:781.28-781.28 -src src/mtr_lane.v:679.17-796.24",
+      "triage": "proven_equivalent",
+      "triage_engine": "stage1_induct"
+    },
+    {
+      "id": 173,
+      "mode": "cnot0",
+      "src": "src/mtr_btu.v:430.21-430.33",
+      "module_file": "mtr_btu.v",
+      "cell": "$flatten\\u_btu1.$procmux$1818",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 173 -mode cnot0 -module tt_um_umeshchess_metronome -cell $flatten\\u_btu1.$procmux$1818 -port B -portbit 2 -ctrlbit 3 -src src/mtr_btu.v:430.21-430.33 -src src/mtr_btu.v:430.17-437.20",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 4
+    },
+    {
+      "id": 174,
+      "mode": "cnot1",
+      "src": "src/mtr_lane.v:578.17-578.24",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$ternary$src/mtr_lane.v:578$988",
+      "wire": "u_lane0.osr_pb1",
+      "cmd": "mutate -ctrl mutsel 8 174 -mode cnot1 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$ternary$src/mtr_lane.v:578$988 -port Y -portbit 22 -ctrlbit 19 -wire u_lane0.osr_pb1 -wirebit 22 -src src/mtr_lane.v:578.17-578.24 -src src/mtr_lane.v:578.27-578.86",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 29
+    },
+    {
+      "id": 176,
+      "mode": "const0",
+      "src": "src/mtr_host_spi.v:99.17-99.27",
+      "module_file": "mtr_host_spi.v",
+      "cell": "$flatten\\u_host.$procmux$4364",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 176 -mode const0 -module tt_um_umeshchess_metronome -cell $flatten\\u_host.$procmux$4364 -port B -portbit 3 -src src/mtr_host_spi.v:99.17-99.27 -src src/mtr_host_spi.v:99.13-180.16",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 51
+    },
+    {
+      "id": 182,
+      "mode": "cnot0",
+      "src": "src/mtr_lane.v:238.16-238.29",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$ternary$src/mtr_lane.v:238$640",
+      "wire": "u_lane0.wait_byte_vec",
+      "cmd": "mutate -ctrl mutsel 8 182 -mode cnot0 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$ternary$src/mtr_lane.v:238$640 -port Y -portbit 6 -ctrlbit 4 -wire u_lane0.wait_byte_vec -wirebit 6 -src src/mtr_lane.v:238.16-238.29 -src src/mtr_lane.v:238.32-238.77",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 0
+    },
+    {
+      "id": 183,
+      "mode": "const0",
+      "src": "src/mtr_lane.v:565.17-565.24",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane1.$logic_and$src/mtr_lane.v:220$1174",
+      "wire": "u_lane1.ss_mask",
+      "cmd": "mutate -ctrl mutsel 8 183 -mode const0 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$logic_and$src/mtr_lane.v:220$1174 -port Y -portbit 0 -wire u_lane1.ss_mask -wirebit 13 -src src/mtr_lane.v:565.17-565.24 -src src/mtr_lane.v:220.33-220.71",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 115
+    },
+    {
+      "id": 184,
+      "mode": "cnot0",
+      "src": "src/mtr_lane.v:403.17-403.27",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane1.$ternary$src/mtr_lane.v:406$775",
+      "wire": "u_lane1.imm_sub_hi",
+      "cmd": "mutate -ctrl mutsel 8 184 -mode cnot0 -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$ternary$src/mtr_lane.v:406$775 -port A -portbit 30 -ctrlbit 18 -wire u_lane1.imm_sub_hi -wirebit 17 -src src/mtr_lane.v:403.17-403.27 -src src/mtr_lane.v:406.31-406.101",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 0
+    },
+    {
+      "id": 185,
+      "mode": "cnot0",
+      "src": "src/mtr_crc.v:73.24-73.24",
+      "module_file": "mtr_crc.v",
+      "cell": "$flatten\\u_crc0.$procmux$2298",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 185 -mode cnot0 -module tt_um_umeshchess_metronome -cell $flatten\\u_crc0.$procmux$2298 -port A -portbit 1 -ctrlbit 8 -src src/mtr_crc.v:73.24-73.24 -src src/mtr_crc.v:64.17-78.24",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 117
+    },
+    {
+      "id": 186,
+      "mode": "inv",
+      "src": "src/mtr_lane.v:583.17-583.24",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane0.$ternary$src/mtr_lane.v:583$992",
+      "wire": "u_lane0.out_rl2",
+      "cmd": "mutate -ctrl mutsel 8 186 -mode inv -module tt_um_umeshchess_metronome -cell $flatten\\u_lane0.$ternary$src/mtr_lane.v:583$992 -port Y -portbit 16 -wire u_lane0.out_rl2 -wirebit 16 -src src/mtr_lane.v:583.17-583.24 -src src/mtr_lane.v:583.27-583.81",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 0
+    },
+    {
+      "id": 190,
+      "mode": "inv",
+      "src": "src/mtr_lane.v:581.17-581.24",
+      "module_file": "mtr_lane.v",
+      "cell": "$flatten\\u_lane1.$ternary$src/mtr_lane.v:581$990",
+      "wire": "u_lane1.out_rl4",
+      "cmd": "mutate -ctrl mutsel 8 190 -mode inv -module tt_um_umeshchess_metronome -cell $flatten\\u_lane1.$ternary$src/mtr_lane.v:581$990 -port Y -portbit 17 -wire u_lane1.out_rl4 -wirebit 17 -src src/mtr_lane.v:581.17-581.24 -src src/mtr_lane.v:581.27-581.81",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 0
+    },
+    {
+      "id": 195,
+      "mode": "const0",
+      "src": "src/mtr_btu.v:352.21-352.33",
+      "module_file": "mtr_btu.v",
+      "cell": "$flatten\\u_btu1.$procmux$1847",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 195 -mode const0 -module tt_um_umeshchess_metronome -cell $flatten\\u_btu1.$procmux$1847 -port A -portbit 5 -src src/mtr_btu.v:352.21-352.33 -src src/mtr_btu.v:352.17-367.20",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 20
+    },
+    {
+      "id": 196,
+      "mode": "const1",
+      "src": "src/mtr_btu.v:328.35-328.69",
+      "module_file": "mtr_btu.v",
+      "cell": "$flatten\\u_btu0.$logic_or$src/mtr_btu.v:328$1475",
+      "wire": "",
+      "cmd": "mutate -ctrl mutsel 8 196 -mode const1 -module tt_um_umeshchess_metronome -cell $flatten\\u_btu0.$logic_or$src/mtr_btu.v:328$1475 -port B -portbit 0 -src src/mtr_btu.v:328.35-328.69",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 20
+    },
+    {
+      "id": 198,
+      "mode": "inv",
+      "src": "src/project.v:104.17-104.26",
+      "module_file": "project.v",
+      "cell": "$or$src/project.v:104$24",
+      "wire": "btu1_mask",
+      "cmd": "mutate -ctrl mutsel 8 198 -mode inv -module tt_um_umeshchess_metronome -cell $or$src/project.v:104$24 -port Y -portbit 10 -wire btu1_mask -wirebit 10 -src src/project.v:104.17-104.26 -src src/project.v:104.31-104.52",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 0
+    },
+    {
+      "id": 199,
+      "mode": "cnot0",
+      "src": "unknown",
+      "module_file": "unknown",
+      "cell": "$memory\\u_lane0.u_tx_fifo.mem[2]$6875",
+      "wire": "u_lane0.u_tx_fifo.mem[2]",
+      "cmd": "mutate -ctrl mutsel 8 199 -mode cnot0 -module tt_um_umeshchess_metronome -cell $memory\\u_lane0.u_tx_fifo.mem[2]$6875 -port Q -portbit 0 -ctrlbit 21 -wire u_lane0.u_tx_fifo.mem[2] -wirebit 0",
+      "triage": "cex_divergent",
+      "triage_engine": "stage2_abc_pdr_cex",
+      "cex_frame": 0
+    }
+  ],
+  "triage_summary": {
+    "method": "Two-stage formal triage: Stage 1 Yosys equiv_make + equiv_simple -undef + equiv_induct -seq 3; Stage 2 SRAM-cut equiv_struct + equiv_miter + reset-anchored SymbiYosys abc pdr (setundef -anyseq -undriven, -init -zero, aigsmt none, 45s timeout)",
+    "proven_equivalent": 10,
+    "cex_divergent": 47,
+    "unproven": 1,
+    "timeout_inconclusive": 1,
+    "engine_breakdown": {
+      "stage1_induct": 10,
+      "stage2_abc_pdr_cex": 47,
+      "stage2_pdr_timeout_45s": 1
+    },
+    "lower_bound_score_excl_equiv_pct": 74.7,
+    "upper_bound_score_if_unproven_equiv_pct": 75.1,
+    "proven_equivalent_by_file": {
+      "mtr_host_spi.v": 1,
+      "mtr_lane.v": 4,
+      "mtr_pinfab.v": 1,
+      "mtr_tape.v": 1,
+      "project.v": 3
+    },
+    "cex_divergent_by_file": {
+      "mtr_btu.v": 10,
+      "mtr_crc.v": 1,
+      "mtr_decode.v": 1,
+      "mtr_host_spi.v": 2,
+      "mtr_lane.v": 28,
+      "project.v": 4,
+      "unknown": 1
+    },
+    "unproven_by_file": {
+      "mtr_btu.v": 1
+    }
+  }
+}

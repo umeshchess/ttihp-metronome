@@ -9,7 +9,7 @@
 - [**Complete 16-Opcode ISA & CSR Reference (`docs/ISA_REFERENCE.md`)**](docs/ISA_REFERENCE.md) *(auto-generated from [`spec/isa.yaml`](spec/isa.yaml))*
 - [Architecture, PIO/PRU Comparison & ISA Limits (`docs/ARCHITECTURE.md`)](docs/ARCHITECTURE.md)
 - [**Protocol Flexibility Matrix (`docs/PROTOCOL_FLEXIBILITY.md`)**](docs/PROTOCOL_FLEXIBILITY.md) *(auto-generated from `spec/isa.yaml` + `firmware/*.mtr`, checked in CI)*
-- [Verification, Formal Proofs, 1.5M-Cycle Fuzz & Four-Seed Mutation Audit (`docs/VERIFICATION.md`)](docs/VERIFICATION.md)
+- [Verification, Formal Proofs, 1.5M-Cycle Fuzz & Five-Seed Mutation Audit (`docs/VERIFICATION.md`)](docs/VERIFICATION.md)
 - [Programming Guide: New Protocol in 15 Lines (`docs/PROGRAMMING_GUIDE.md`)](docs/PROGRAMMING_GUIDE.md) · [AI Disclosure (`docs/AI_USE.md`)](docs/AI_USE.md) · [Datasheet (`docs/info.md`)](docs/info.md)
 
 ---
@@ -96,8 +96,8 @@ Five blind protocols were pre-committed in [`docs/blind_protocols.txt`](docs/bli
 | **Coprocessor CSR Fuzzing** | `python3 tools/run_coproc_fuzz.py` | **736/736 PASS (0 mismatches)** | Randomized CRC (`500` cases: `32/32` widths, `2/2` reflect), Pinfab (`200` cases: `8/8` fault×OD), BTU (`36` cases: `3/3` line codes, `3/3` stuffing, `2/2` pol/diff/frac) (`docs/coproc_fuzz_report.json`) |
 | **Third-Party Protocol Decoders** | `python3 tools/run_sigrok_verify.py` (CI `verify`) | **12/12 PASS** | On-chip TAPE SRAM dumps exported to VCD and decoded cleanly by upstream `sigrok-cli` |
 | **Targeted Formal+SV Mutation** | `python3 tools/run_mutation.py` (CI `verify`) | **5/5 KILLED (100%)** | Hand-crafted safety/timing bugs in `mtr_pinfab`, `mtr_lane`, `mtr_fifo`, `mtr_tape`, `mtr_crc` |
-| **Whole-RTL Yosys Mutation (Four Seeds, Sim + Formal)** | `tools/run_yosys_mutate.py` + `tools/triage_survivors.py` | **492/800 raw (61.5%) · 74.3%–80.7% excl. equiv** | 2-stage formal triage (`equiv_induct` + reset-anchored `abc pdr`): `138` proven-equiv, `118` confirmed reachable CEX, `52` timeouts (`492/662` lower .. `492/610` upper); `mtr_pinfab.v` **27/27**, `mtr_fifo.v` **12/12**, `mtr_decode.v` **2/2 non-equiv (100%)** |
-| **Verilator SV Suites** | `bash tools/run_verify.sh` (CI `verify`) | **10/10 PASS** | Generic CRC, BTU loopback, Top/SRAM/UART-FI, SPI/I2C/USB+TAPE, Rubric targets/CAN/SWD, Dual-lane symmetry/CSR killer, 10BASE-T + concurrent dual-lane, 5/5 Blind Protocols, `tb_lane_proj_killer`, and `tb_robustness` (6 electrical/robustness scenarios) |
+| **Whole-RTL Yosys Mutation (4 Tuned + 1 Blind Seed, Sim + Formal)** | `tools/run_yosys_mutate.py` + `tools/triage_survivors.py` | **598/800 tuned (74.8%) · 142/200 blind (71.0%) · 740/1000 all (74.0%)** | Sound SRAM-cut 2-stage triage (`equiv_induct` + reset-anchored `abc pdr`): tuned **78.5%–79.1%** (`38` equiv, `158` CEX, `6` TMO), frozen blind seed `20270515` **74.7%–75.1%** (`10` equiv, `47` CEX, `1` TMO), combined **77.7%–78.3%** (`712` assert + `13` formal + `15` timeout kills); `mtr_pinfab.v` **31/31 non-equiv (100%)**, `mtr_fifo.v` **14/14 (100%)** |
+| **Verilator SV Suites** | `bash tools/run_verify.sh` (CI `verify`) | **11/11 PASS** | Generic CRC, BTU loopback, Top/SRAM/UART-FI, SPI/I2C/USB+TAPE, Rubric targets/CAN/SWD, Dual-lane symmetry/CSR killer, 10BASE-T + concurrent dual-lane, 5/5 Blind Protocols, `tb_lane_proj_killer`, `tb_robustness` (6 electrical/robustness scenarios), and `tb_cex_regression` (9 formal-CEX & Exp-D DPLL regression suites) |
 | **Cocotb RTL & Gate-Level (`gl_test`)** | `cd test && make` / CI `gds` (`gl_test`) | **9/9 PASS** | Post-PnR gate-level verification of 3× SRAMs, UART+FI/RX, SPI Master/Slave, I2C+stretch, USB+TAPE, 10BASE-T, WS2812B, JTAG, PS/2, 1-Wire, NEC 38 kHz carrier, CAN 2.0A, and `pulse_clear` hot-swap into ARM SWD |
 
 
@@ -105,8 +105,8 @@ Five blind protocols were pre-committed in [`docs/blind_protocols.txt`](docs/bli
 
 | Stage | What It Demonstrates | Status & Evidence |
 |---|---|---|
-| **RTL simulation** | Cycle-accurate protocol timing across 12 protocols (incl. 5 blind protocols & target roles), 4-experiment CAN FI sweep, 6 electrical/robustness scenarios, 1.5M-cycle ISA differential fuzzing, 736-case coprocessor fuzzing, and 4-seed Yosys mutation testing | **Done** — [`tools/run_verify.sh`](tools/run_verify.sh) (10/10 SV suites), [`test/test.py`](test/test.py) (9/9 cocotb), [`docs/VERIFICATION.md`](docs/VERIFICATION.md), CI `verify` & `test` |
-| **Formal** | Unbounded k-induction safety invariants (reset release, OD contention freedom `!(oe && out)`, TC1 determinism, FIFO bounds, TAPE write safety) plus formal `mtr_pinfab.v` mutation killing (`27/27`) and bounded equivalence triage (`0` timeouts) | **Done** — `formal/{pinfab_safety,lane_tc1,fifo_integrity,tape_safety}.sby` (4/4 PASS), `formal/pinfab_formal.sv`, [`docs/VERIFICATION.md`](docs/VERIFICATION.md) |
+| **RTL simulation** | Cycle-accurate protocol timing across 12 protocols (incl. 5 blind protocols & target roles), 4-experiment CAN FI sweep, 6 electrical/robustness scenarios, 1.5M-cycle ISA differential fuzzing, 736-case coprocessor fuzzing, and 5-seed Yosys mutation testing (4 tuned + 1 blind) | **Done** — [`tools/run_verify.sh`](tools/run_verify.sh) (11/11 SV suites), [`test/test.py`](test/test.py) (9/9 cocotb), [`docs/VERIFICATION.md`](docs/VERIFICATION.md), CI `verify` & `test` |
+| **Formal** | Unbounded k-induction safety invariants (reset release, OD contention freedom `!(oe && out)`, TC1 determinism, FIFO bounds, TAPE write safety) plus formal `mtr_pinfab.v` mutation killing (`31/31` non-equiv across 5 seeds) and sound SRAM-cut 2-stage equivalence triage (`7` 45s PDR timeouts across 1,000 mutants) | **Done** — `formal/{pinfab_safety,lane_tc1,fifo_integrity,tape_safety}.sby` (4/4 PASS), `formal/pinfab_formal.sv`, [`docs/VERIFICATION.md`](docs/VERIFICATION.md) |
 | **Gate-level simulation** | Post-PnR IHP 130 nm standard-cell + SRAM macro netlist behavior across 3× SRAMs, all verified protocols, 38.02 kHz NEC carrier, CAN 2.0A, and `pulse_clear` hot-swap into ARM SWD | **Done** — CI `gds` → `gl_test` (`9/9 PASS` via [`test/test.py`](test/test.py)) |
 | **Timing analysis** | Post-PnR Static Timing Analysis (OpenSTA) across `ihp-sg13cmos5l` PVT corners at 60.0 MHz (`16.667 ns` period) with zero setup/hold violations | **Done** — CI `gds` LibreLane signoff ([`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)) |
 | **DRC/LVS** | Clean IHP 130 nm physical design rules, antenna checks, LVS netlist-vs-layout equivalence, and Tiny Tapeout precheck (`61.26%` utilization) | **Done** — CI `gds` → `precheck` (0 DRC, 0 LVS, 0 antenna) |
@@ -120,12 +120,12 @@ Five blind protocols were pre-committed in [`docs/blind_protocols.txt`](docs/bli
 ### 1. Reproduce Full Verification Suite (Pinned OSS CAD Suite `2026-12-19`)
 
 ```bash
-bash tools/run_verify.sh                                        # 4/4 Formal + 10/10 Verilator + 5/5 Mutation + ISA Fuzz
+bash tools/run_verify.sh                                        # 4/4 Formal + 11/11 Verilator + 5/5 Mutation + ISA Fuzz
 python3 tools/run_fi_sweep.py                                   # Flagship 53-bit CAN 2.0A HW fault-injection sweep + sigrok
 python3 tools/run_sigrok_verify.py                              # 12/12 independent sigrok-cli TAPE decodes
 python3 tools/run_isa_fuzz.py 1000 20261219 --seeds 10          # 1.5M-cycle all-16-opcode differential fuzzer
 (cd test && make clean && make)                                 # 9/9 cocotb RTL/GL suite
-python3 tools/run_yosys_mutate.py --count 200 --seed 20270118   # Unbiased holdout 200-mutant Yosys campaign
+python3 tools/run_yosys_mutate.py --count 200 --seed 20270515   # Frozen blind holdout 200-mutant Yosys campaign
 ```
 
 ### 2. Assemble & Simulate Any Protocol Firmware

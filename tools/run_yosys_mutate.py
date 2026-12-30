@@ -16,6 +16,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from datetime import datetime, timezone
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -332,6 +333,7 @@ def main():
     ap.add_argument("--seed", type=int, default=20261219, help="Yosys mutate RNG seed")
     ap.add_argument("--jobs", type=int, default=min(6, os.cpu_count() or 4), help="Parallel workers")
     ap.add_argument("--reuse-dir", type=str, default="", help="Reuse existing compiled mtr_ymut_* workdir")
+    ap.add_argument("--seed-source", type=str, default="", help="Public randomness provenance (e.g. BTC block height/hash)")
     ap.add_argument("--json-out", type=str, default="", help="Optional JSON report path")
     ap.add_argument("--exclude-suite", action="append", default=[], help="Suite name(s) to exclude (for ablation)")
     args = ap.parse_args()
@@ -450,6 +452,10 @@ def main():
             json.dumps(
                 {
                     "seed": args.seed,
+                    "seed_source": args.seed_source or None,
+                    "git_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=Path(__file__).resolve().parent.parent, text=True).strip(),
+                    "git_dirty": bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=Path(__file__).resolve().parent.parent, text=True).strip()),
+                    "timestamp_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                     "total": len(muts),
                     "sim_killed": sim_killed_total,
                     "killed": killed_total,

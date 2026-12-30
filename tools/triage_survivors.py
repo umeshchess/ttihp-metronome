@@ -12,7 +12,7 @@ Stage 2 (reset-anchored PDR, sound via cutpoint induction):
 
 Classifications:
   - proven_equivalent : Stage 1 (induct) or Stage 2 (reset-anchored PDR) proved equivalence
-  - cex_divergent     : Stage 2 PDR found a reachable divergence trace from reset (real gap)
+  - cex_divergent     : Stage 2 PDR found a divergence trace from reset under the SRAM-cut model (upper bound on real gaps)
   - unproven          : solver timed out before proving or disproving
 """
 import argparse
@@ -25,6 +25,7 @@ import signal
 import subprocess
 import tempfile
 import time
+from datetime import datetime, timezone
 from collections import Counter
 from pathlib import Path
 
@@ -283,6 +284,13 @@ def main():
     upper_pct = round(100.0 * data["killed"] / upper_denom, 1) if upper_denom else 0.0
 
     data["triage_summary"] = {
+        "triage_git_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=Path(__file__).resolve().parent.parent, text=True).strip(),
+        "triage_timestamp_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "model_caveat": (
+            "Stage 2 cuts the 3 SRAM hard macros; cex_divergent is an upper bound on real "
+            "reachable test gaps because a counterexample may rely on memory read responses "
+            "a physical SRAM cannot produce."
+        ),
         "method": (
             "Two-stage formal triage: Stage 1 Yosys equiv_make + equiv_simple -undef + "
             "equiv_induct -seq 3; Stage 2 SRAM-cut equiv_struct + equiv_miter + "
@@ -304,7 +312,7 @@ def main():
 
     print(f"Done {report_path.name} in {time.time()-t0:.1f}s:")
     print(f"  proven_equivalent : {counts['proven_equivalent']}  {dict(sorted(eng_counts.items()))}")
-    print(f"  cex_divergent     : {counts['cex_divergent']}  (real reachable gaps)")
+    print(f"  cex_divergent     : {counts['cex_divergent']}  (divergent under SRAM-cut model; upper bound on real gaps)")
     print(f"  unproven (tmo)    : {counts['unproven']}")
     print(f"  Kill rate bounds  : {data['killed']}/{eff_denom} ({lower_pct}% lower) .. "
           f"{data['killed']}/{upper_denom} ({upper_pct}% upper if timeouts equiv)\n")

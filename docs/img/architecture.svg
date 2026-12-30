@@ -1,152 +1,290 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
-  <defs>
-    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/>
-    </marker>
-    <marker id="arr-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
-    </marker>
-    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
-    </marker>
-  </defs>
-
-  <rect width="1120" height="620" rx="12" fill="#0f172a"/>
-  <text x="28" y="38" fill="#f8fafc" font-size="20" font-weight="700">METRONOME-FI — Top-Level Architecture (60.0 MHz Single-Domain, IHP 130 nm CMOS5L, 8×4 Tiles)</text>
-  <text x="28" y="58" fill="#94a3b8" font-size="12">3× Hardened 512×32 SRAM Macros (6 KB) · 2 Lockstep Microcoded Lanes · BTU/CRC Coprocessors · Zero-Contention Pinfab + Inline FI · 60 MHz TAPE LA</text>
-
-  <!-- Host SPI -->
-  <rect x="28" y="88" width="170" height="190" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-  <text x="113" y="114" fill="#38bdf8" font-size="14" font-weight="700" text-anchor="middle">Host SPI Slave</text>
-  <text x="113" y="132" fill="#cbd5e1" font-size="11" text-anchor="middle">mtr_host_spi.v</text>
-  <text x="42" y="158" fill="#94a3b8" font-size="11">• Mode-0 (&lt;= 5 MHz)</text>
-  <text x="42" y="176" fill="#94a3b8" font-size="11">• 0x00 Read32</text>
-  <text x="42" y="194" fill="#94a3b8" font-size="11">• 0x80 Write32</text>
-  <text x="42" y="212" fill="#94a3b8" font-size="11">• 0xC0 Burst SRAM</text>
-  <text x="42" y="238" fill="#e2e8f0" font-size="11">ui_in[2:0], uo_out[0]</text>
-  <text x="42" y="256" fill="#e2e8f0" font-size="11">uo_out[1] = HOST_IRQ</text>
-
-  <!-- Global CSRs -->
-  <rect x="28" y="302" width="170" height="128" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
-  <text x="113" y="326" fill="#f1f5f9" font-size="13" font-weight="700" text-anchor="middle">Global CSRs &amp; Arb</text>
-  <text x="42" y="348" fill="#94a3b8" font-size="11">• CHIP_ID 0x4D540100</text>
-  <text x="42" y="366" fill="#94a3b8" font-size="11">• RUN / STEP / CLEAR</text>
-  <text x="42" y="384" fill="#94a3b8" font-size="11">• OD / FILT / OWNER</text>
-  <text x="42" y="402" fill="#94a3b8" font-size="11">• XLANE IRQ[7:0]</text>
-  <text x="42" y="420" fill="#94a3b8" font-size="11">• 32-bit cycle_cnt</text>
-
-  <!-- Lane 0 Cluster -->
-  <rect x="234" y="88" width="460" height="190" rx="8" fill="#172554" fill-opacity="0.45" stroke="#60a5fa" stroke-width="2"/>
-  <text x="250" y="112" fill="#60a5fa" font-size="14" font-weight="700">Lane 0 Execution Cluster (0x1000–0x100E, SRAM 0x4000)</text>
-
-  <rect x="250" y="126" width="128" height="136" rx="6" fill="#1e293b" stroke="#818cf8" stroke-width="1.5"/>
-  <text x="314" y="150" fill="#a5b4fc" font-size="12" font-weight="700" text-anchor="middle">u_sram_l0</text>
-  <text x="314" y="168" fill="#cbd5e1" font-size="11" text-anchor="middle">512 × 32 SRAM</text>
-  <text x="314" y="186" fill="#94a3b8" font-size="10" text-anchor="middle">IHP Hard Macro</text>
-  <text x="314" y="210" fill="#94a3b8" font-size="10" text-anchor="middle">1-cyc fetch</text>
-  <text x="314" y="226" fill="#94a3b8" font-size="10" text-anchor="middle">Zero stall</text>
-  <text x="314" y="246" fill="#818cf8" font-size="10" text-anchor="middle">2 KB IMEM</text>
-
-  <rect x="394" y="126" width="152" height="136" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
-  <text x="470" y="148" fill="#38bdf8" font-size="12" font-weight="700" text-anchor="middle">mtr_lane (L0)</text>
-  <text x="404" y="168" fill="#cbd5e1" font-size="10">• 32-bit TC1/TC2 ISA</text>
-  <text x="404" y="184" fill="#cbd5e1" font-size="10">• X, Y, OSR, ISR, TMR</text>
-  <text x="404" y="200" fill="#cbd5e1" font-size="10">• 4-deep CALL/RET</text>
-  <text x="404" y="216" fill="#cbd5e1" font-size="10">• 4-deep TX/RX FIFOs</text>
-  <text x="404" y="232" fill="#cbd5e1" font-size="10">• Side-set + rep[4:0]</text>
-  <text x="404" y="248" fill="#38bdf8" font-size="10">• CSR pin relocation</text>
-
-  <rect x="560" y="126" width="120" height="64" rx="6" fill="#1e293b" stroke="#34d399" stroke-width="1.5"/>
-  <text x="620" y="146" fill="#34d399" font-size="12" font-weight="700" text-anchor="middle">mtr_btu (L0)</text>
-  <text x="620" y="163" fill="#cbd5e1" font-size="10" text-anchor="middle">DPLL · NRZ/NRZI</text>
-  <text x="620" y="178" fill="#cbd5e1" font-size="10" text-anchor="middle">Manch · USB/CAN</text>
-
-  <rect x="560" y="198" width="120" height="64" rx="6" fill="#1e293b" stroke="#34d399" stroke-width="1.5"/>
-  <text x="620" y="218" fill="#34d399" font-size="12" font-weight="700" text-anchor="middle">mtr_crc (L0)</text>
-  <text x="620" y="235" fill="#cbd5e1" font-size="10" text-anchor="middle">1–32b Generic</text>
-  <text x="620" y="250" fill="#cbd5e1" font-size="10" text-anchor="middle">ETH32/USB/CAN15</text>
-
-  <!-- Lane 1 Cluster -->
-  <rect x="234" y="298" width="460" height="190" rx="8" fill="#172554" fill-opacity="0.45" stroke="#60a5fa" stroke-width="2"/>
-  <text x="250" y="322" fill="#60a5fa" font-size="14" font-weight="700">Lane 1 Execution Cluster (0x1100–0x110E, SRAM 0x5000)</text>
-
-  <rect x="250" y="336" width="128" height="136" rx="6" fill="#1e293b" stroke="#818cf8" stroke-width="1.5"/>
-  <text x="314" y="360" fill="#a5b4fc" font-size="12" font-weight="700" text-anchor="middle">u_sram_l1</text>
-  <text x="314" y="378" fill="#cbd5e1" font-size="11" text-anchor="middle">512 × 32 SRAM</text>
-  <text x="314" y="396" fill="#94a3b8" font-size="10" text-anchor="middle">IHP Hard Macro</text>
-  <text x="314" y="420" fill="#94a3b8" font-size="10" text-anchor="middle">Independent PC</text>
-  <text x="314" y="436" fill="#94a3b8" font-size="10" text-anchor="middle">0-cyc jitter vs L0</text>
-  <text x="314" y="456" fill="#818cf8" font-size="10" text-anchor="middle">2 KB IMEM</text>
-
-  <rect x="394" y="336" width="152" height="136" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
-  <text x="470" y="358" fill="#38bdf8" font-size="12" font-weight="700" text-anchor="middle">mtr_lane (L1)</text>
-  <text x="404" y="378" fill="#cbd5e1" font-size="10">• Identical to Lane 0</text>
-  <text x="404" y="394" fill="#cbd5e1" font-size="10">• Concurrent Target/</text>
-  <text x="404" y="408" fill="#cbd5e1" font-size="10">  Initiator or 2nd Proto</text>
-  <text x="404" y="426" fill="#cbd5e1" font-size="10">• XLANE SYNC/IRQ</text>
-  <text x="404" y="442" fill="#cbd5e1" font-size="10">• Relocated PINCFG</text>
-  <text x="404" y="458" fill="#38bdf8" font-size="10">• pulse_clear hot-swap</text>
-
-  <rect x="560" y="336" width="120" height="64" rx="6" fill="#1e293b" stroke="#34d399" stroke-width="1.5"/>
-  <text x="620" y="356" fill="#34d399" font-size="12" font-weight="700" text-anchor="middle">mtr_btu (L1)</text>
-  <text x="620" y="373" fill="#cbd5e1" font-size="10" text-anchor="middle">DPLL · NRZ/NRZI</text>
-  <text x="620" y="388" fill="#cbd5e1" font-size="10" text-anchor="middle">Manch · USB/CAN</text>
-
-  <rect x="560" y="408" width="120" height="64" rx="6" fill="#1e293b" stroke="#34d399" stroke-width="1.5"/>
-  <text x="620" y="428" fill="#34d399" font-size="12" font-weight="700" text-anchor="middle">mtr_crc (L1)</text>
-  <text x="620" y="445" fill="#cbd5e1" font-size="10" text-anchor="middle">1–32b Generic</text>
-  <text x="620" y="460" fill="#cbd5e1" font-size="10" text-anchor="middle">ETH32/USB/CAN15</text>
-
-  <!-- Pin Fabric + Inline FI -->
-  <rect x="734" y="88" width="218" height="400" rx="8" fill="#3b1d1d" fill-opacity="0.45" stroke="#f87171" stroke-width="2"/>
-  <text x="843" y="114" fill="#f87171" font-size="14" font-weight="700" text-anchor="middle">Zero-Contention Pinfab</text>
-  <text x="843" y="132" fill="#fca5a5" font-size="11" text-anchor="middle">&amp; Inline Fault Injector</text>
-  <text x="843" y="148" fill="#94a3b8" font-size="10" text-anchor="middle">mtr_pinfab.v (Formal k-Ind)</text>
-
-  <rect x="750" y="166" width="186" height="68" rx="6" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5"/>
-  <text x="843" y="186" fill="#fbbf24" font-size="11" font-weight="700" text-anchor="middle">Per-Pin Ownership Mux</text>
-  <text x="843" y="204" fill="#cbd5e1" font-size="10" text-anchor="middle">L0 vs L1 + BTU override</text>
-  <text x="843" y="220" fill="#cbd5e1" font-size="10" text-anchor="middle">Inline Pin Bridge (src→dst)</text>
-
-  <rect x="750" y="248" width="186" height="72" rx="6" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/>
-  <text x="843" y="268" fill="#f87171" font-size="11" font-weight="700" text-anchor="middle">Cycle-Exact Fault Injector</text>
-  <text x="843" y="286" fill="#cbd5e1" font-size="10" text-anchor="middle">SYS FAULT / Host trigger</text>
-  <text x="843" y="302" fill="#cbd5e1" font-size="10" text-anchor="middle">Bit-Flip · Stuck-0 · Stuck-1</text>
-
-  <rect x="750" y="334" width="186" height="62" rx="6" fill="#1e293b" stroke="#34d399" stroke-width="1.5"/>
-  <text x="843" y="354" fill="#34d399" font-size="11" font-weight="700" text-anchor="middle">Open-Drain Safety Clamp</text>
-  <text x="843" y="372" fill="#cbd5e1" font-size="10" text-anchor="middle">Proved: !(uio_oe &amp;&amp; uio_out)</text>
-  <text x="843" y="387" fill="#cbd5e1" font-size="10" text-anchor="middle">Registered pad boundary</text>
-
-  <rect x="750" y="410" width="186" height="62" rx="6" fill="#1e293b" stroke="#60a5fa" stroke-width="1.5"/>
-  <text x="843" y="430" fill="#60a5fa" font-size="11" font-weight="700" text-anchor="middle">Input Sync + Glitch Filter</text>
-  <text x="843" y="448" fill="#cbd5e1" font-size="10" text-anchor="middle">2-FF Sync + 3-Tap Majority</text>
-  <text x="843" y="463" fill="#cbd5e1" font-size="10" text-anchor="middle">Rise/Fall Edge Detectors</text>
-
-  <!-- External Pads -->
-  <rect x="984" y="140" width="112" height="296" rx="8" fill="#1e293b" stroke="#e2e8f0" stroke-width="1.5"/>
-  <text x="1040" y="168" fill="#f8fafc" font-size="13" font-weight="700" text-anchor="middle">IHP 3.3V</text>
-  <text x="1040" y="186" fill="#f8fafc" font-size="13" font-weight="700" text-anchor="middle">TT Pads</text>
-  <text x="1040" y="220" fill="#38bdf8" font-size="11" text-anchor="middle">uio[7:0]</text>
-  <text x="1040" y="236" fill="#94a3b8" font-size="10" text-anchor="middle">P0–P7 Bidir</text>
-  <text x="1040" y="276" fill="#34d399" font-size="11" text-anchor="middle">ui_in[7:3]</text>
-  <text x="1040" y="292" fill="#94a3b8" font-size="10" text-anchor="middle">P8–P12 In</text>
-  <text x="1040" y="332" fill="#fbbf24" font-size="11" text-anchor="middle">uo_out[7:2]</text>
-  <text x="1040" y="348" fill="#94a3b8" font-size="10" text-anchor="middle">P13–P18 Out</text>
-  <text x="1040" y="396" fill="#cbd5e1" font-size="10" text-anchor="middle">19 Protocol</text>
-  <text x="1040" y="412" fill="#cbd5e1" font-size="10" text-anchor="middle">Pins Total</text>
-
-  <!-- TAPE 60 MHz Logic Analyzer -->
-  <rect x="234" y="510" width="718" height="86" rx="8" fill="#1e1b4b" fill-opacity="0.7" stroke="#c084fc" stroke-width="2"/>
-  <text x="252" y="534" fill="#c084fc" font-size="14" font-weight="700">TAPE 60 MHz On-Chip Logic Analyzer (0x0010–0x0013, SRAM 0x8000)</text>
-  <text x="252" y="556" fill="#cbd5e1" font-size="11">• Dedicated 3rd 512×32 SRAM (u_sram_tape, 2 KB) · RLE format: {delta[12:0], pins[18:0]}</text>
-  <text x="252" y="576" fill="#cbd5e1" font-size="11">• Triggers: Immediate / Pattern Mask+Val / Fault / TRACE_MARK → Export to VCD (GTKWave &amp; sigrok-cli)</text>
-
-  <!-- Arrows -->
-  <line x1="198" y1="183" x2="232" y2="183" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr-cyan)"/>
-  <line x1="198" y1="366" x2="232" y2="366" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
-  <line x1="694" y1="183" x2="732" y2="183" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
-  <line x1="694" y1="393" x2="732" y2="393" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
-  <line x1="952" y1="288" x2="982" y2="288" stroke="#94a3b8" stroke-width="2" marker-start="url(#arr)" marker-end="url(#arr)"/>
-  <line x1="843" y1="488" x2="843" y2="508" stroke="#fbbf24" stroke-width="2" marker-end="url(#arr-amber)"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1580 910" width="1580" height="910">
+<defs>
+  <style>
+    text { font-family: 'DejaVu Sans', Arial, Helvetica, sans-serif; fill: #0f172a; }
+    .mono { font-family: 'DejaVu Sans Mono', Consolas, monospace; }
+    .title { font-size: 21px; font-weight: 700; fill: #0f172a; }
+    .subtitle { font-size: 12.5px; fill: #475569; }
+    .sec { font-size: 13px; font-weight: 700; }
+    .blk { font-size: 12px; font-weight: 700; }
+    .inst { font-size: 10px; fill: #475569; }
+    .body { font-size: 10.5px; fill: #1e293b; }
+    .buslbl { font-size: 10px; font-weight: 700; fill: #334155; }
+    .spec-k { font-size: 9.5px; font-weight: 700; fill: #475569; letter-spacing: 0.3px; }
+    .spec-v { font-size: 11px; font-weight: 700; fill: #0f172a; }
+  </style>
+  <marker id="arr-dark" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#334155"/>
+  </marker>
+  <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#1d4ed8"/>
+  </marker>
+  <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#b91c1c"/>
+  </marker>
+  <marker id="arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0f766e"/>
+  </marker>
+  <marker id="arr-purp" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#6d28d9"/>
+  </marker>
+</defs>
+<rect width="1580" height="910" fill="#ffffff"/>
+<rect x="14" y="14" width="1552" height="882" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+<rect x="14" y="14" width="1552" height="62" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+<text x="34" y="42" class="title">METRONOME-FI (tt_um_umeshchess_metronome) — Top-Level ASIC Architecture</text>
+<text x="34" y="62" class="subtitle">Single-Domain 60.0 MHz Dual-Lane Protocol Emulator, Inline Hardware Fault Injector &amp; 60 MHz Logic Analyzer  |  IHP 130 nm CMOS5L (8×4 Tiles)</text>
+<rect x="1272" y="25" width="274" height="40" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="1.1"/>
+<text x="1409" y="42" text-anchor="middle" class="mono" style="font-size:11px;font-weight:700;fill:#0f172a">CLK = 60.0 MHz (16.67 ns)</text>
+<text x="1409" y="58" text-anchor="middle" class="mono" style="font-size:10px;fill:#475569">rst_n (active-low) · Single Domain</text>
+<rect x="34" y="100" width="208" height="240" rx="3" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.6"/>
+<rect x="34" y="100" width="208" height="38" rx="3" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
+<line x1="34" y1="138" x2="242" y2="138" stroke="#1d4ed8" stroke-width="1.1"/>
+<text x="44" y="116" class="blk" style="fill:#1e3a8a">Host SPI Slave</text>
+<text x="44" y="130" class="mono inst">u_host : mtr_host_spi</text>
+<text x="44" y="155.0" class="body">Mode-0 SPI (SCK ≤ 5 MHz)</text>
+<text x="44" y="171.0" class="body">Cmds: 0x00 RD32, 0x80 WR32</text>
+<text x="44" y="187.0" class="body">0xC0 Burst SRAM R/W</text>
+<text x="44" y="203.0" class="body">Async 2-FF sync to 60 MHz</text>
+<text x="44" y="219.0" class="body"></text>
+<text x="44" y="235.0" class="mono body">ui_in[0]  = HOST_CS_N</text>
+<text x="44" y="251.0" class="mono body">ui_in[1]  = HOST_SCK</text>
+<text x="44" y="267.0" class="mono body">ui_in[2]  = HOST_MOSI</text>
+<text x="44" y="283.0" class="mono body">uo_out[0] = HOST_MISO</text>
+<text x="44" y="299.0" class="mono body">uo_out[1] = HOST_IRQ</text>
+<rect x="34" y="380" width="208" height="248" rx="3" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+<rect x="34" y="380" width="208" height="38" rx="3" fill="#f1f5f9" stroke="#334155" stroke-width="1.6"/>
+<line x1="34" y1="418" x2="242" y2="418" stroke="#334155" stroke-width="1.1"/>
+<text x="44" y="396" class="blk" style="fill:#0f172a">Global CSRs &amp; Arbiter</text>
+<text x="44" y="410" class="mono inst">project.v (0x0000–0x0013)</text>
+<text x="44" y="435.0" class="mono body">0x0000 CHIP_ID = 4D540100</text>
+<text x="44" y="451.0" class="mono body">0x0001 RUN / STEP / CLEAR</text>
+<text x="44" y="467.0" class="mono body">0x0002..3 OD / FILT / OWNER</text>
+<text x="44" y="483.0" class="mono body">0x0004..7 BRIDGE / FAULT</text>
+<text x="44" y="499.0" class="mono body">0x0008..9 XLANE IRQ[7:0]</text>
+<text x="44" y="515.0" class="mono body">0x000A cycle_cnt[31:0]</text>
+<text x="44" y="531.0" class="body"></text>
+<text x="44" y="547.0" class="body">Address Decode:</text>
+<text x="44" y="563.0" class="mono body">0x1000/1100 L0/L1 CSRs</text>
+<text x="44" y="579.0" class="mono body">0x4000/5000 L0/L1 SRAM</text>
+<text x="44" y="595.0" class="mono body">0x8000      TAPE SRAM</text>
+<line x1="242" y1="220" x2="286" y2="220" stroke="#1d4ed8" stroke-width="2.5" marker-start="url(#arr-blue)" marker-end="url(#arr-blue)"/>
+<line x1="286" y1="190" x2="286" y2="732" stroke="#1d4ed8" stroke-width="2.7"/>
+<line x1="286" y1="504" x2="242" y2="504" stroke="#1d4ed8" stroke-width="2.3" marker-start="url(#arr-blue)" marker-end="url(#arr-blue)"/>
+<line x1="260" y1="225" x2="268" y2="215" stroke="#1d4ed8" stroke-width="1.4"/><text x="264" y="211" text-anchor="middle" class="mono buslbl" style="fill:#1d4ed8">32b</text>
+<text x="274" y="362" transform="rotate(-90 274 362)" text-anchor="middle" class="mono buslbl" style="fill:#1d4ed8">Host Bus: addr[15:0], wdata/rdata[31:0]</text>
+<rect x="322" y="98" width="676" height="248" rx="4" fill="#f8fafc" stroke="#1e40af" stroke-width="1.6"/>
+<rect x="322" y="98" width="676" height="28" rx="4" fill="#dbeafe" stroke="#1e40af" stroke-width="1.6"/>
+<text x="334" y="117" class="sec" style="fill:#1e3a8a">Lane 0 Execution Cluster  (CSRs 0x1000–0x100E  ·  IMEM 0x4000)</text>
+<line x1="286" y1="190" x2="322" y2="190" stroke="#1d4ed8" stroke-width="2.3" marker-start="url(#arr-blue)" marker-end="url(#arr-blue)"/>
+<circle cx="286" cy="190" r="3.8" fill="#1d4ed8"/>
+<rect x="336" y="136" width="156" height="198" rx="3" fill="#ffffff" stroke="#6d28d9" stroke-width="1.5"/>
+<rect x="336" y="136" width="156" height="38" rx="3" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5"/>
+<line x1="336" y1="174" x2="492" y2="174" stroke="#6d28d9" stroke-width="1.1"/>
+<text x="346" y="152" class="blk" style="fill:#4c1d95">u_sram_l0 (2 KB)</text>
+<text x="346" y="166" class="mono inst">RM_IHPSG13_1P_512x32</text>
+<text x="346" y="191.0" class="body">IHP 130 nm Hard Macro</text>
+<text x="346" y="207.0" class="body">512 words × 32-bit</text>
+<text x="346" y="223.0" class="body">Single-port muxed:</text>
+<text x="346" y="239.0" class="body"> • Host SPI (priority)</text>
+<text x="346" y="255.0" class="body"> • Lane 0 PC[8:0]</text>
+<text x="346" y="271.0" class="body"></text>
+<text x="346" y="287.0" class="body">1-cyc read latency</text>
+<text x="346" y="303.0" class="body">Zero-bubble prefetch</text>
+<line x1="548" y1="202" x2="492" y2="202" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-dark)"/>
+<text x="520" y="194" text-anchor="middle" class="mono" style="font-size:9.5px;font-weight:700;fill:#475569">pc[8:0]</text>
+<line x1="492" y1="256" x2="548" y2="256" stroke="#6d28d9" stroke-width="2.0" marker-end="url(#arr-purp)"/>
+<text x="520" y="248" text-anchor="middle" class="mono" style="font-size:9.5px;font-weight:700;fill:#6d28d9">ir[31:0]</text>
+<rect x="548" y="136" width="214" height="198" rx="3" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+<rect x="548" y="136" width="214" height="38" rx="3" fill="#f1f5f9" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="548" y1="174" x2="762" y2="174" stroke="#0f172a" stroke-width="1.1"/>
+<text x="558" y="152" class="blk" style="fill:#0f172a">u_lane0 : mtr_lane</text>
+<text x="558" y="166" class="mono inst">mtr_decode + 2× mtr_fifo</text>
+<text x="558" y="191.0" class="body">32-bit TC1/TC2 ISA</text>
+<text x="558" y="207.0" class="body">Regs: X, Y, OSR, ISR, TMR</text>
+<text x="558" y="223.0" class="body">4-deep CALL/RET stack</text>
+<text x="558" y="239.0" class="body">4×32 TX &amp; RX mtr_fifo</text>
+<text x="558" y="255.0" class="body">rep[4:0] + side-set pins</text>
+<text x="558" y="271.0" class="body">CSR-relocatable pin base</text>
+<text x="558" y="287.0" class="body">Shared barrel rotator</text>
+<text x="558" y="303.0" class="body">Formal TC1 k-induction</text>
+<rect x="794" y="136" width="192" height="94" rx="3" fill="#ffffff" stroke="#0f766e" stroke-width="1.4"/>
+<rect x="794" y="136" width="192" height="38" rx="3" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.4"/>
+<line x1="794" y1="174" x2="986" y2="174" stroke="#0f766e" stroke-width="1.1"/>
+<text x="804" y="152" class="blk" style="fill:#115e59">u_btu0 : mtr_btu</text>
+<text x="804" y="166" class="mono inst">16.8 Bresenham DPLL</text>
+<text x="804" y="191.0" class="body">NRZ · NRZI · Manchester</text>
+<text x="804" y="205.5" class="body">USB/CAN bit-stuff &amp; EOP</text>
+<text x="804" y="220.0" class="body">TXB/RXB stream offload</text>
+<rect x="794" y="240" width="192" height="94" rx="3" fill="#ffffff" stroke="#0f766e" stroke-width="1.4"/>
+<rect x="794" y="240" width="192" height="38" rx="3" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.4"/>
+<line x1="794" y1="278" x2="986" y2="278" stroke="#0f766e" stroke-width="1.1"/>
+<text x="804" y="256" class="blk" style="fill:#115e59">u_crc0 : mtr_crc</text>
+<text x="804" y="270" class="mono inst">1-bit/cyc Prog. LFSR</text>
+<text x="804" y="295.0" class="body">1–32b poly/init/xorout</text>
+<text x="804" y="309.5" class="body">RefIn/RefOut selectable</text>
+<text x="804" y="324.0" class="body">ETH32 · USB16/5 · CAN15</text>
+<line x1="762" y1="183" x2="794" y2="183" stroke="#0f766e" stroke-width="1.6" marker-start="url(#arr-teal)" marker-end="url(#arr-teal)"/>
+<line x1="762" y1="287" x2="794" y2="287" stroke="#0f766e" stroke-width="1.6" marker-start="url(#arr-teal)" marker-end="url(#arr-teal)"/>
+<line x1="998" y1="194" x2="1088" y2="194" stroke="#334155" stroke-width="2.1" marker-end="url(#arr-dark)"/>
+<line x1="1020" y1="199" x2="1028" y2="189" stroke="#334155" stroke-width="1.4"/><text x="1024" y="184" text-anchor="middle" class="mono buslbl" style="fill:#334155">out/oe</text>
+<rect x="322" y="380" width="676" height="248" rx="4" fill="#f8fafc" stroke="#1e40af" stroke-width="1.6"/>
+<rect x="322" y="380" width="676" height="28" rx="4" fill="#dbeafe" stroke="#1e40af" stroke-width="1.6"/>
+<text x="334" y="399" class="sec" style="fill:#1e3a8a">Lane 1 Execution Cluster  (CSRs 0x1100–0x110E  ·  IMEM 0x5000)</text>
+<line x1="286" y1="472" x2="322" y2="472" stroke="#1d4ed8" stroke-width="2.3" marker-start="url(#arr-blue)" marker-end="url(#arr-blue)"/>
+<circle cx="286" cy="472" r="3.8" fill="#1d4ed8"/>
+<rect x="336" y="418" width="156" height="198" rx="3" fill="#ffffff" stroke="#6d28d9" stroke-width="1.5"/>
+<rect x="336" y="418" width="156" height="38" rx="3" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5"/>
+<line x1="336" y1="456" x2="492" y2="456" stroke="#6d28d9" stroke-width="1.1"/>
+<text x="346" y="434" class="blk" style="fill:#4c1d95">u_sram_l1 (2 KB)</text>
+<text x="346" y="448" class="mono inst">RM_IHPSG13_1P_512x32</text>
+<text x="346" y="473.0" class="body">IHP 130 nm Hard Macro</text>
+<text x="346" y="489.0" class="body">512 words × 32-bit</text>
+<text x="346" y="505.0" class="body">Single-port muxed:</text>
+<text x="346" y="521.0" class="body"> • Host SPI (priority)</text>
+<text x="346" y="537.0" class="body"> • Lane 1 PC[8:0]</text>
+<text x="346" y="553.0" class="body"></text>
+<text x="346" y="569.0" class="body">1-cyc read latency</text>
+<text x="346" y="585.0" class="body">Zero-bubble prefetch</text>
+<line x1="548" y1="484" x2="492" y2="484" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-dark)"/>
+<text x="520" y="476" text-anchor="middle" class="mono" style="font-size:9.5px;font-weight:700;fill:#475569">pc[8:0]</text>
+<line x1="492" y1="538" x2="548" y2="538" stroke="#6d28d9" stroke-width="2.0" marker-end="url(#arr-purp)"/>
+<text x="520" y="530" text-anchor="middle" class="mono" style="font-size:9.5px;font-weight:700;fill:#6d28d9">ir[31:0]</text>
+<rect x="548" y="418" width="214" height="198" rx="3" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+<rect x="548" y="418" width="214" height="38" rx="3" fill="#f1f5f9" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="548" y1="456" x2="762" y2="456" stroke="#0f172a" stroke-width="1.1"/>
+<text x="558" y="434" class="blk" style="fill:#0f172a">u_lane1 : mtr_lane</text>
+<text x="558" y="448" class="mono inst">mtr_decode + 2× mtr_fifo</text>
+<text x="558" y="473.0" class="body">32-bit TC1/TC2 ISA</text>
+<text x="558" y="489.0" class="body">Regs: X, Y, OSR, ISR, TMR</text>
+<text x="558" y="505.0" class="body">4-deep CALL/RET stack</text>
+<text x="558" y="521.0" class="body">4×32 TX &amp; RX mtr_fifo</text>
+<text x="558" y="537.0" class="body">rep[4:0] + side-set pins</text>
+<text x="558" y="553.0" class="body">CSR-relocatable pin base</text>
+<text x="558" y="569.0" class="body">Shared barrel rotator</text>
+<text x="558" y="585.0" class="body">pulse_clear hot-swap</text>
+<rect x="794" y="418" width="192" height="94" rx="3" fill="#ffffff" stroke="#0f766e" stroke-width="1.4"/>
+<rect x="794" y="418" width="192" height="38" rx="3" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.4"/>
+<line x1="794" y1="456" x2="986" y2="456" stroke="#0f766e" stroke-width="1.1"/>
+<text x="804" y="434" class="blk" style="fill:#115e59">u_btu1 : mtr_btu</text>
+<text x="804" y="448" class="mono inst">16.8 Bresenham DPLL</text>
+<text x="804" y="473.0" class="body">NRZ · NRZI · Manchester</text>
+<text x="804" y="487.5" class="body">USB/CAN bit-stuff &amp; EOP</text>
+<text x="804" y="502.0" class="body">TXB/RXB stream offload</text>
+<rect x="794" y="522" width="192" height="94" rx="3" fill="#ffffff" stroke="#0f766e" stroke-width="1.4"/>
+<rect x="794" y="522" width="192" height="38" rx="3" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.4"/>
+<line x1="794" y1="560" x2="986" y2="560" stroke="#0f766e" stroke-width="1.1"/>
+<text x="804" y="538" class="blk" style="fill:#115e59">u_crc1 : mtr_crc</text>
+<text x="804" y="552" class="mono inst">1-bit/cyc Prog. LFSR</text>
+<text x="804" y="577.0" class="body">1–32b poly/init/xorout</text>
+<text x="804" y="591.5" class="body">RefIn/RefOut selectable</text>
+<text x="804" y="606.0" class="body">ETH32 · USB16/5 · CAN15</text>
+<line x1="762" y1="465" x2="794" y2="465" stroke="#0f766e" stroke-width="1.6" marker-start="url(#arr-teal)" marker-end="url(#arr-teal)"/>
+<line x1="762" y1="569" x2="794" y2="569" stroke="#0f766e" stroke-width="1.6" marker-start="url(#arr-teal)" marker-end="url(#arr-teal)"/>
+<line x1="998" y1="476" x2="1088" y2="476" stroke="#334155" stroke-width="2.1" marker-end="url(#arr-dark)"/>
+<line x1="1020" y1="481" x2="1028" y2="471" stroke="#334155" stroke-width="1.4"/><text x="1024" y="466" text-anchor="middle" class="mono buslbl" style="fill:#334155">out/oe</text>
+<line x1="655" y1="334" x2="655" y2="418" stroke="#1d4ed8" stroke-width="2.1" marker-start="url(#arr-blue)" marker-end="url(#arr-blue)"/>
+<rect x="572" y="352" width="166" height="21" rx="3" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.1"/>
+<text x="655" y="366" text-anchor="middle" class="mono" style="font-size:10px;font-weight:700;fill:#1e3a8a">XLANE SYNC / IRQ[7:0]</text>
+<rect x="1088" y="98" width="258" height="530" rx="4" fill="#fffafa" stroke="#b91c1c" stroke-width="1.8"/>
+<rect x="1088" y="98" width="258" height="40" rx="4" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.8"/>
+<text x="1217" y="116" text-anchor="middle" class="sec" style="fill:#991b1b">Zero-Contention Pinfab &amp; FI</text>
+<text x="1217" y="132" text-anchor="middle" class="mono inst" style="fill:#7f1d1d">u_pinfab : mtr_pinfab (Formal k-Ind)</text>
+<rect x="1102" y="152" width="230" height="96" rx="3" fill="#ffffff" stroke="#a16207" stroke-width="1.3"/>
+<rect x="1102" y="152" width="230" height="26" rx="3" fill="#fefce8" stroke="#a16207" stroke-width="1.3"/>
+<line x1="1102" y1="178" x2="1332" y2="178" stroke="#a16207" stroke-width="1.1"/>
+<text x="1112" y="169.2" class="blk" style="fill:#a16207">1. Ownership Mux &amp; Bridge</text>
+<text x="1112" y="195.0" class="body">Per-pin L0 vs L1 select</text>
+<text x="1112" y="211.5" class="body">BTU TX drive override</text>
+<text x="1112" y="228.0" class="body">Inline Pin Bridge (src→dst)</text>
+<rect x="1102" y="264" width="230" height="96" rx="3" fill="#ffffff" stroke="#b91c1c" stroke-width="1.3"/>
+<rect x="1102" y="264" width="230" height="26" rx="3" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.3"/>
+<line x1="1102" y1="290" x2="1332" y2="290" stroke="#b91c1c" stroke-width="1.1"/>
+<text x="1112" y="281.2" class="blk" style="fill:#b91c1c">2. Inline Fault Injector</text>
+<text x="1112" y="307.0" class="body">Trigger: SYS FAULT / Host</text>
+<text x="1112" y="323.5" class="body">Modes: Bit-Flip, Stuck-0/1</text>
+<text x="1112" y="340.0" class="body">16-bit cycle-exact dur.</text>
+<rect x="1102" y="376" width="230" height="96" rx="3" fill="#ffffff" stroke="#15803d" stroke-width="1.3"/>
+<rect x="1102" y="376" width="230" height="26" rx="3" fill="#f0fdf4" stroke="#15803d" stroke-width="1.3"/>
+<line x1="1102" y1="402" x2="1332" y2="402" stroke="#15803d" stroke-width="1.1"/>
+<text x="1112" y="393.2" class="blk" style="fill:#15803d">3. Open-Drain Safety Clamp</text>
+<text x="1112" y="419.0" class="body">Proved: !(uio_oe &amp;&amp; uio_out)</text>
+<text x="1112" y="435.5" class="body">Registered pad boundary</text>
+<text x="1112" y="452.0" class="body">Safe under arbitrary FW+FI</text>
+<rect x="1102" y="488" width="230" height="96" rx="3" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.3"/>
+<rect x="1102" y="488" width="230" height="26" rx="3" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.3"/>
+<line x1="1102" y1="514" x2="1332" y2="514" stroke="#1d4ed8" stroke-width="1.1"/>
+<text x="1112" y="505.2" class="blk" style="fill:#1d4ed8">4. Input Sync &amp; Glitch Filter</text>
+<text x="1112" y="531.0" class="body">2-FF synchronizer (19 pins)</text>
+<text x="1112" y="547.5" class="body">Per-pin 3-tap majority filt</text>
+<text x="1112" y="564.0" class="body">pin_sync / rise / fall[18:0]</text>
+<line x1="1217" y1="248" x2="1217" y2="264" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-dark)"/>
+<line x1="1217" y1="360" x2="1217" y2="376" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-dark)"/>
+<path d="M 1102 552 L 1058 552 L 1058 264 L 998 264" fill="none" stroke="#0f766e" stroke-width="2.1" marker-end="url(#arr-teal)"/>
+<circle cx="1058" cy="476" r="5" fill="#ffffff"/>
+<line x1="1051" y1="476" x2="1065" y2="476" stroke="#334155" stroke-width="2.1"/>
+<line x1="1058" y1="552" x2="998" y2="552" stroke="#0f766e" stroke-width="2.1" marker-end="url(#arr-teal)"/>
+<circle cx="1058" cy="552" r="3.8" fill="#0f766e"/>
+<text x="1046" y="366" transform="rotate(-90 1046 366)" text-anchor="middle" class="mono buslbl" style="fill:#0f766e">pin_sync/rise/fall[18:0]</text>
+<rect x="1392" y="174" width="154" height="384" rx="3" fill="#f8fafc" stroke="#0f172a" stroke-width="1.6"/>
+<rect x="1392" y="174" width="154" height="38" rx="3" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.6"/>
+<line x1="1392" y1="212" x2="1546" y2="212" stroke="#0f172a" stroke-width="1.1"/>
+<text x="1402" y="190" class="blk" style="fill:#0f172a">IHP 3.3V Pads</text>
+<text x="1402" y="204" class="mono inst">19 Protocol Pins</text>
+<text x="1402" y="229.0" class="body">Bidirectional:</text>
+<text x="1402" y="245.5" class="mono body">uio[7:0]</text>
+<text x="1402" y="262.0" class="body">  P0–P7 (OD/PP)</text>
+<text x="1402" y="278.5" class="body"></text>
+<text x="1402" y="295.0" class="body">Inputs:</text>
+<text x="1402" y="311.5" class="mono body">ui_in[7:3]</text>
+<text x="1402" y="328.0" class="body">  P8–P12</text>
+<text x="1402" y="344.5" class="body"></text>
+<text x="1402" y="361.0" class="body">Outputs:</text>
+<text x="1402" y="377.5" class="mono body">uo_out[7:2]</text>
+<text x="1402" y="394.0" class="body">  P13–P18</text>
+<text x="1402" y="410.5" class="body"></text>
+<text x="1402" y="427.0" class="body">Host SPI (left):</text>
+<text x="1402" y="443.5" class="mono body">ui[2:0], uo[1:0]</text>
+<line x1="1346" y1="424" x2="1392" y2="424" stroke="#b91c1c" stroke-width="2.2" marker-end="url(#arr-red)"/>
+<text x="1369" y="416" text-anchor="middle" class="mono" style="font-size:9.5px;font-weight:700;fill:#b91c1c">drv</text>
+<line x1="1392" y1="536" x2="1346" y2="536" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+<text x="1369" y="528" text-anchor="middle" class="mono" style="font-size:9.5px;font-weight:700;fill:#0f766e">in</text>
+<rect x="322" y="656" width="1024" height="134" rx="4" fill="#faf5ff" stroke="#6d28d9" stroke-width="1.6"/>
+<rect x="322" y="656" width="1024" height="28" rx="4" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.6"/>
+<text x="334" y="675" class="sec" style="fill:#4c1d95">TAPE 60 MHz On-Chip Logic Analyzer  (CSRs 0x0010–0x0013  ·  Capture SRAM 0x8000)</text>
+<line x1="286" y1="732" x2="336" y2="732" stroke="#1d4ed8" stroke-width="2.3" marker-start="url(#arr-blue)" marker-end="url(#arr-blue)"/>
+<circle cx="286" cy="732" r="3.8" fill="#1d4ed8"/>
+<rect x="336" y="694" width="286" height="84" rx="3" fill="#ffffff" stroke="#6d28d9" stroke-width="1.4"/>
+<rect x="336" y="694" width="286" height="38" rx="3" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.4"/>
+<line x1="336" y1="732" x2="622" y2="732" stroke="#6d28d9" stroke-width="1.1"/>
+<text x="346" y="710" class="blk" style="fill:#4c1d95">u_sram_tape (2 KB)</text>
+<text x="346" y="724" class="mono inst">RM_IHPSG13_1P_512x32_c2_bm_bist</text>
+<text x="346" y="749.0" class="body">512 × 32-bit RLE capture memory</text>
+<text x="346" y="765.0" class="body">Format: {delta[12:0], pins[18:0]}</text>
+<rect x="682" y="694" width="650" height="84" rx="3" fill="#ffffff" stroke="#6d28d9" stroke-width="1.4"/>
+<rect x="682" y="694" width="650" height="38" rx="3" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.4"/>
+<line x1="682" y1="732" x2="1332" y2="732" stroke="#6d28d9" stroke-width="1.1"/>
+<text x="692" y="710" class="blk" style="fill:#4c1d95">u_tape : mtr_tape (Formal Write-Safety k-Induction)</text>
+<text x="692" y="724" class="mono inst">60.0 MHz Run-Length Encoder &amp; Trigger Engine</text>
+<text x="692" y="749.0" class="body">Triggers: Immediate · Pattern (Mask+Val) · Fault Active · Lane TRACE_MARK</text>
+<text x="692" y="765.0" class="body">Host SPI readout (0x8000) → tools/tape_to_vcd.py → GTKWave &amp; sigrok-cli (12/12 PASS)</text>
+<line x1="682" y1="736" x2="622" y2="736" stroke="#6d28d9" stroke-width="2.1" marker-end="url(#arr-purp)"/>
+<line x1="648" y1="741" x2="656" y2="731" stroke="#6d28d9" stroke-width="1.4"/><text x="652" y="727" text-anchor="middle" class="mono buslbl" style="fill:#6d28d9">32b</text>
+<line x1="1217" y1="628" x2="1217" y2="656" stroke="#6d28d9" stroke-width="2.3" marker-end="url(#arr-purp)"/>
+<text x="1228" y="646" class="mono buslbl" style="fill:#6d28d9">pin_sync[18:0] + fault_active</text>
+<rect x="34" y="810" width="1512" height="66" rx="3" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="48" y="835" class="spec-k">PROCESS / FOOTPRINT</text>
+<text x="48" y="857" class="spec-v">IHP 130 nm CMOS5L · 8×4 Tiles</text>
+<line x1="286" y1="820" x2="286" y2="866" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="300" y="835" class="spec-k">STA SIGNOFF (SLOW CORNER)</text>
+<text x="300" y="857" class="spec-v">60.0 MHz · +1.543 ns slack (66.11 MHz Fmax)</text>
+<line x1="652" y1="820" x2="652" y2="866" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="666" y="835" class="spec-k">PHYSICAL / HARD MACROS</text>
+<text x="666" y="857" class="spec-v">61.26% util · 3× 512×32 SRAM (6 KB)</text>
+<line x1="946" y1="820" x2="946" y2="866" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="960" y="835" class="spec-k">DRC / LVS / GATE-LEVEL</text>
+<text x="960" y="857" class="spec-v">0 DRC · 0 LVS · 9/9 cocotb gl_test</text>
+<line x1="1192" y1="820" x2="1192" y2="866" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="1206" y="835" class="spec-k">VERIFICATION SUITE</text>
+<text x="1206" y="857" class="spec-v">4/4 k-Ind · 11/11 SV · 1.5M Fuzz · 5-Seed Mut</text>
 </svg>

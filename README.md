@@ -101,6 +101,17 @@ Five blind protocols were pre-committed in [`docs/blind_protocols.txt`](docs/bli
 | **Cocotb RTL & Gate-Level (`gl_test`)** | `cd test && make` / CI `gds` (`gl_test`) | **9/9 PASS** | Post-PnR gate-level verification of 3× SRAMs, UART+FI/RX, SPI Master/Slave, I2C+stretch, USB+TAPE, 10BASE-T, WS2812B, JTAG, PS/2, 1-Wire, NEC 38 kHz carrier, CAN 2.0A, and `pulse_clear` hot-swap into ARM SWD |
 
 
+
+### GTKWave RTL Simulation Captures (`test/tb.fst`)
+
+* **Inline Hardware Fault Injection (`mtr_pinfab`):** `fault_active` pulses high at `314.57 µs` (`cfg_flt_mode=1` bit-flip, `cfg_flt_pin=0`, `cfg_flt_dur=0x3A`), inverting pad `uio_out[0]` low mid-bit while Lane 0's pre-fault output `l0_out[0]` stays high.
+
+![GTKWave UART Inline Fault Injection](docs/img/gtkwave_uart_fi.png)
+
+* **Reset-Free Protocol Hot-Swap (`pulse_clear`, `rst_n = 1` throughout):** After CAN 2.0A finishes (`l1_crc_ok` rises `0→1`), `pulse_clear` resets `l0_dbg_pc` (`014→000`) and drops `btu0_tx_en` (`1→0`) at `8080.33 µs` without pulsing `rst_n`; Host SPI (`ui_in[0]`) reloads firmware and Lane 0 immediately drives the ARM SWD burst (`uio_out[1]=SWCLK`, `uio_out[0]=SWDIO`, `uio_oe[0]` turnaround).
+
+![GTKWave Reset-Free CAN to ARM SWD Hot-Swap](docs/img/gtkwave_hotswap_swd.png)
+
 ### Verification & Hardware Evidence Status
 
 | Stage | What It Demonstrates | Status & Evidence |

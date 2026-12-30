@@ -8,10 +8,24 @@ Every architectural, timing, and protocol claim in METRONOME-FI is backed by sev
 
 ## 1. Flagship Closed-Loop Hardware Fault-Injection Sweep (`docs/FLAGSHIP_FI_SWEEP.md`)
 
-`python3 tools/run_fi_sweep.py` runs 54 full-chip Verilator passes (1 clean baseline + 53 single-bit 900 ns hardware bit-flips across every physical wire bit of a 1 Mbps CAN 2.0A frame) while Lane 1 executes unmodified `firmware/can_rx.hex`, capturing every run in **TAPE 60 MHz SRAM** and decoding all 54 VCDs via upstream `sigrok-cli -P can`:
-* **52/52 (100.0%)** of CRC/stuff-protected wire bits detected by Lane 1 hardware (`45` CRC-15 fails, `6` stuff+CRC fails, `1` pure stuff-error on HW stuff bit 17 where `crc_ok` remained `1`).
-* **1** unprotected boundary bit (`bit 52`, CRC delimiter) passed `crc_ok=1, btu_rxerr=0` as expected.
-* Full bit-by-bit log in [`docs/fi_sweep_can.json`](fi_sweep_can.json) and visual plot in [`docs/img/fi_sweep.svg`](img/fi_sweep.svg).
+`python3 tools/run_fi_sweep.py` executes 4 closed-loop Verilator experiments against unmodified `firmware/can_tx.hex` / `firmware/can_rx.hex` (1.00 Mbps CAN 2.0A, `ID=0x123`, `DLC=2`, `DATA=0xA500`, `CRC-15=0x2DA2`), capturing every single-bit run in **TAPE 60 MHz SRAM** and decoding all 54 VCDs via upstream `sigrok-cli -P can`:
+* **Exp A (53 single-bit 900 ns flips):** **52/52 (100.0%)** of CRC/stuff-protected wire bits detected by Lane 1 hardware (`45` CRC-15 fails, `6` stuff+CRC fails, `1` pure stuff-error on HW stuff bit 17 where `crc_ok` remained `1`); `bit 52` (unprotected CRC delimiter) passed as expected.
+* **Exp B (154-point width × phase sweep, bit 20):** 3-tap glitch filter rejects `1`-cycle (`16.7 ns`) glitches at the `+30` DPLL sample point (`24/77` caught OFF → `23/77` caught ON, `0` 1-cycle hits).
+* **Exp C (147 multi-bit 2/3/4-bit bursts + 20 separated 2-bit pairs):** **147/147** bursts (`131` CRC-15, `16` stuff+CRC) and **20/20** dual-bit pairs (`14` CRC-15, `6` stuff+CRC) detected (`0` escapes).
+* **Exp D (38-point programmed bit-rate mismatch `-12%..+15%`, shared 60 MHz clock):** Clean DPLL decode passes across **`-8%..+10%`** (`12/19` OK; first fail at `-9%` / `+11%`), with **19/19** bit-20 faults caught (`0` escapes).
+* Full log in [`docs/fi_sweep_can.json`](fi_sweep_can.json) and 4-panel IEEE plot in [`docs/img/fi_sweep.svg`](img/fi_sweep.svg).
+
+![METRONOME-FI 4-Experiment CAN 2.0A Fault-Injection Study](img/fi_sweep.svg)
+
+### GTKWave RTL Waveforms (`test/tb.fst`)
+
+* **Inline Bit-3 Fault Injection (`mtr_pinfab`):** `fault_active` inverts `uio_out[0]` mid-bit at `314.57 µs` (`cfg_flt_mode=1`, `cfg_flt_dur=0x3A`) while Lane 0's pre-fault `l0_out[0]` remains high.
+
+![GTKWave UART Inline Fault Injection](img/gtkwave_uart_fi.png)
+
+* **Reset-Free CAN 2.0A → ARM SWD Hot-Swap (`pulse_clear`):** `rst_n` stays `1` throughout as `pulse_clear` drops `btu0_tx_en` (`1→0`) and resets `l0_dbg_pc` (`014→000`) at `8080.33 µs`, followed by SPI reload and the ARM SWD burst on `uio_out[1:0]`.
+
+![GTKWave Reset-Free CAN to ARM SWD Hot-Swap](img/gtkwave_hotswap_swd.png)
 
 ---
 

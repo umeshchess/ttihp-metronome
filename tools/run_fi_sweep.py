@@ -336,7 +336,12 @@ def main():
             indent=2,
         ) + "\n"
     )
-    render_svg(records, wp_rows, burst_summary, summary, ROOT / "docs/img/fi_sweep.svg")
+    try:
+        import gen_figures
+        gen_figures.gen_fi_sweep_svg(ROOT / "docs/fi_sweep_can.json", ROOT / "docs/img/fi_sweep.svg")
+    except Exception as e:
+        print(f"  [note] gen_figures unavailable ({e}); falling back to built-in SVG renderer")
+        render_svg(records, wp_rows, burst_summary, summary, ROOT / "docs/img/fi_sweep.svg")
 
     print("\n=== FLAGSHIP CAN 2.0A HARDWARE FAULT-INJECTION STUDY ===")
     print(f"  Exp A (53 single-bit): {prot_det}/{prot_tot} protected caught | HW={dict(hw_counts)} | sigrok={dict(sr_counts)}")

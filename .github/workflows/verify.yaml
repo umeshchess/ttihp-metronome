@@ -32,7 +32,7 @@ jobs:
         run: |
           python3 tools/gen_flexibility_matrix.py --check
 
-      - name: Run 4/4 SymbiYosys k-Induction Proofs + 10/10 Verilator Suites + 5/5 Targeted Mutations
+      - name: Run 4/4 SymbiYosys k-Induction Proofs + 11/11 Verilator Suites + 5/5 Targeted Mutations
         run: |
           bash tools/run_verify.sh
 

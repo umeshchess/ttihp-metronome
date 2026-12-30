@@ -47,7 +47,7 @@
 
 ![METRONOME-FI GDS Layout](docs/img/gds_layout.png)
 
-Measured from CI signoff run **`50403208415`** (`74d87a4`, current frozen `src/` RTL; re-confirmed green on `c3aeca8` CI run **`50466431959`** with `gds`, `precheck`, `viewer`, and `gl_test` all passing):
+Measured from CI signoff run **`50403208415`** (`74d87a4`, current frozen `src/` RTL; re-confirmed green on `18c235a` CI run **`52560073153`** with `gds`, `precheck`, `viewer`, and `gl_test` all passing):
 
 | Metric | Value | Notes |
 |---|---|---|

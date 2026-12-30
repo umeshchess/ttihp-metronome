@@ -5,8 +5,8 @@
 This matrix is generated directly from [`spec/isa.yaml`](../spec/isa.yaml), all `.mtr` firmware sources in [`firmware/`](../firmware/), and pin-fabric CSR configurations in [`test/`](../test/).
 
 - **ISA specification:** `spec/isa.yaml` v1.0 (16 opcodes, 32-bit words, 512 words/lane × 2 lanes)
-- **Protocol firmware files analyzed:** 22 protocol kernels (+ 2 verification kernels)
-- **Opcodes exercised across protocol kernels:** 13/16 (`JMP`, `WAIT`, `SET`, `OUT`, `IN`, `FIFO`, `CRC`, `TXB`, `RXB`, `CALL`, `RET`, `SYS`, `NOP`)
+- **Protocol firmware files analyzed:** 31 protocol kernels (+ 2 verification kernels)
+- **Opcodes exercised across protocol kernels:** 15/16 (`JMP`, `WAIT`, `SET`, `OUT`, `IN`, `MOV`, `ALU`, `FIFO`, `CRC`, `TXB`, `RXB`, `CALL`, `RET`, `SYS`, `NOP`)
 - **Opcodes exercised across all `.mtr` kernels:** 16/16 (`JMP`, `WAIT`, `SET`, `OUT`, `IN`, `MOV`, `ALU`, `FIFO`, `CRC`, `TXB`, `RXB`, `CALL`, `RET`, `XLANE`, `SYS`, `NOP`)
 - **Protocol-specific hardware required:** **None** across all listed protocols — every protocol compiles onto the shared lane ISA plus generic configurable blocks (BTU fractional timer/line-coder/stuffer, programmable 1–32-bit CRC, and pin-fabric open-drain/filter/fault-injector).
 
@@ -17,14 +17,21 @@ This matrix is generated directly from [`spec/isa.yaml`](../spec/isa.yaml), all 
 | CAN 2.0A 1 Mbps RX | `can_rx.mtr` | 17 | `JMP`, `SET`, `FIFO`, `CRC`, `RXB`, `SYS`, `NOP` | BTU, CRC, RXB | 3-Tap Filter | None |
 | CAN 2.0A 1 Mbps TX | `can_tx.mtr` | 20 | `JMP`, `SET`, `FIFO`, `CRC`, `TXB`, `SYS`, `NOP` | BTU, CRC, TXB | Push-Pull | None |
 | CAN 2.0A TX (FI Lead-In) | `can_tx_fi_lead.mtr` | 22 | `JMP`, `SET`, `FIFO`, `CRC`, `TXB`, `SYS`, `NOP` | BTU, CRC, TXB | 3-Tap Filter | None |
+| dshot600_rx.mtr | `dshot600_rx.mtr` | 20 | `JMP`, `WAIT`, `SET`, `IN`, `MOV`, `ALU`, `FIFO`, `SYS`, `NOP` | Core ISA | Push-Pull | None |
+| dshot600_tx.mtr | `dshot600_tx.mtr` | 33 | `JMP`, `SET`, `OUT`, `MOV`, `ALU`, `FIFO`, `SYS`, `NOP` | Core ISA | Push-Pull | None |
 | 10BASE-T Ethernet RX | `eth10_rx.mtr` | 12 | `JMP`, `SET`, `FIFO`, `CRC`, `RXB`, `SYS`, `NOP` | BTU, CRC, RXB | Push-Pull | None |
 | 10BASE-T Ethernet TX | `eth10_tx.mtr` | 15 | `JMP`, `SET`, `FIFO`, `CRC`, `TXB`, `SYS`, `NOP` | BTU, CRC, TXB | Push-Pull | None |
+| eth10_tx_fi_lead.mtr | `eth10_tx_fi_lead.mtr` | 18 | `JMP`, `SET`, `FIFO`, `CRC`, `TXB`, `SYS`, `NOP` | BTU, CRC, TXB | Push-Pull | None |
 | I2C Controller (Clock Stretch) | `i2c_master.mtr` | 16 | `JMP`, `WAIT`, `SET`, `OUT`, `IN`, `FIFO`, `SYS` | Core ISA | Open-Drain | None |
 | I2C Target (Clock Stretch) | `i2c_target.mtr` | 17 | `JMP`, `WAIT`, `SET`, `IN`, `FIFO`, `SYS` | Core ISA | Open-Drain | None |
 | IEEE 1149.1 JTAG TAP (Blind #5) | `jtag_master.mtr` | 48 | `JMP`, `SET`, `OUT`, `IN`, `FIFO`, `CALL`, `RET`, `SYS`, `NOP` | Core ISA | Push-Pull | None |
+| modbus_rtu_rx.mtr | `modbus_rtu_rx.mtr` | 20 | `JMP`, `SET`, `FIFO`, `CRC`, `RXB`, `SYS`, `NOP` | BTU, CRC, RXB | Push-Pull | None |
+| modbus_rtu_tx.mtr | `modbus_rtu_tx.mtr` | 33 | `JMP`, `WAIT`, `SET`, `FIFO`, `CRC`, `TXB`, `SYS` | BTU, CRC, TXB | Push-Pull | None |
 | NEC IR 38 kHz TX (Blind #4) | `nec_ir_tx.mtr` | 35 | `JMP`, `WAIT`, `SET`, `OUT`, `FIFO`, `CALL`, `RET`, `SYS` | Core ISA | Push-Pull | None |
 | 1-Wire Initiator (Blind #2) | `onewire_master.mtr` | 44 | `JMP`, `WAIT`, `SET`, `OUT`, `IN`, `FIFO`, `SYS` | Core ISA | Open-Drain | None |
 | PS/2 Bidirectional (Blind #3) | `ps2_bidir.mtr` | 29 | `JMP`, `WAIT`, `SET`, `OUT`, `IN`, `FIFO`, `SYS` | Core ISA | Open-Drain | None |
+| sent_rx.mtr | `sent_rx.mtr` | 26 | `JMP`, `WAIT`, `SET`, `IN`, `MOV`, `ALU`, `FIFO`, `SYS` | Core ISA | Push-Pull | None |
+| sent_tx.mtr | `sent_tx.mtr` | 32 | `JMP`, `WAIT`, `SET`, `OUT`, `ALU`, `FIFO`, `CALL`, `RET`, `SYS` | BTU | Push-Pull | None |
 | SPI Master (Mode 0) | `spi_master.mtr` | 12 | `JMP`, `SET`, `OUT`, `IN`, `FIFO`, `SYS`, `NOP` | Core ISA | Push-Pull | None |
 | SPI Master (Mode 1) | `spi_master_m1.mtr` | 12 | `JMP`, `SET`, `OUT`, `IN`, `FIFO`, `SYS`, `NOP` | Core ISA | Push-Pull | None |
 | SPI Master (Mode 2) | `spi_master_m2.mtr` | 12 | `JMP`, `SET`, `OUT`, `IN`, `FIFO`, `SYS`, `NOP` | Core ISA | Push-Pull | None |
@@ -34,7 +41,9 @@ This matrix is generated directly from [`spec/isa.yaml`](../spec/isa.yaml), all 
 | UART RX (Target) | `uart_rx.mtr` | 11 | `JMP`, `WAIT`, `SET`, `IN`, `FIFO`, `SYS`, `NOP` | Core ISA | Push-Pull | None |
 | UART TX (with HW FI) | `uart_tx_fi.mtr` | 22 | `JMP`, `SET`, `OUT`, `FIFO`, `SYS`, `NOP` | FAULT(ISA) | Inline FI | None |
 | USB 1.1 Low-Speed RX | `usb_ls_rx.mtr` | 17 | `JMP`, `SET`, `FIFO`, `CRC`, `RXB`, `SYS` | BTU, CRC, RXB | Push-Pull | None |
+| usb_ls_rx_fi.mtr | `usb_ls_rx_fi.mtr` | 20 | `JMP`, `SET`, `FIFO`, `CRC`, `RXB`, `SYS` | BTU, CRC, RXB | Push-Pull | None |
 | USB 1.1 Low-Speed TX | `usb_ls_tx.mtr` | 22 | `JMP`, `SET`, `FIFO`, `CRC`, `TXB`, `SYS`, `NOP` | BTU, CRC, TXB | Push-Pull | None |
+| usb_ls_tx_fi_lead.mtr | `usb_ls_tx_fi_lead.mtr` | 26 | `JMP`, `SET`, `FIFO`, `CRC`, `TXB`, `SYS`, `NOP` | BTU, CRC, TXB | Push-Pull | None |
 | WS2812B LED TX (Blind #1) | `ws2812b_tx.mtr` | 21 | `JMP`, `WAIT`, `SET`, `OUT`, `FIFO`, `SYS`, `NOP` | Core ISA | Push-Pull | None |
 
 ## Verification & Stress Firmware Kernels

@@ -1,0 +1,24 @@
+; METRONOME-FI Sealed Protocol #2 (Randomly Drawn): DShot600 ESC RX
+; Samples at +55 cyc (midpoint of 38/75 cyc), verifies 4-bit XOR checksum on-chip
+    SET Y, 15                   ; 16 bits
+rx_lp:
+    WAIT 1, PIN_RISE, 0         ; Lock to rising edge of each DShot bit
+    NOP                 rep 31  ; 32 cyc
+    NOP                 rep 21  ; +22 = 54 cyc (+1 IN = +55 cyc sample point)
+    IN PINS, 1                  ; Sample P0 into ISR (MSB-first)
+    WAIT 0, PIN_LVL, 0          ; Ensure LOW before arming next rising edge
+    JMP Y_DEC_NZ, rx_lp
+    FIFO PUSH_BLK               ; FIFO[0] = 16-bit DShot frame in [15:0]
+    ; Verify 4-bit XOR checksum on-chip: nib0 ^ nib1 ^ nib2 ^ nib3 == 0
+    MOV X, ISR
+    MOV Y, X
+    ALU SHR Y, 4
+    ALU XOR X, Y
+    ALU SHR Y, 4
+    ALU XOR X, Y
+    ALU SHR Y, 4
+    ALU XOR X, Y
+    ALU AND X, 15
+    MOV ISR, X
+    FIFO PUSH_BLK               ; FIFO[1] = 0 if checksum valid
+    SYS HALT

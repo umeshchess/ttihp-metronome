@@ -1,0 +1,32 @@
+; METRONOME-FI: Low-Speed USB 1.5 Mbps DATA0 TX with ~15 us J-idle lead-in (PID excluded from CRC-16)
+    SYS BTU_CTL, 0                      ; Reset BTU (J idle state)
+    SYS BTU_CTL, 1                      ; Enable differential D+/D- drive on P0/P1
+    CRC INIT                            ; Init hardware CRC-16 (0xFFFF)
+    SET X, 27                           ; 28 * 32 = 896 cycles (~14.9 us) J-idle before SOP
+lead_lp:
+    NOP                 rep 30
+    JMP X_DEC_NZ, lead_lp
+    SYS TRACE_MARK, 1                   ; Fire TAPE 60 MHz Logic Analyzer trigger
+    SET OSR, 0x80                       ; USB SYNC byte (LSB-first)
+    SET X, 7
+sync_lp:
+    TXB OSR, 6                          ; NRZI coded, no stuffing, no CRC
+    JMP X_DEC_NZ, sync_lp
+    FIFO PULL_BLK                       ; Pull {DATA2, DATA1, DATA0, PID=0xC3}
+    SET X, 7                            ; 8-bit PID (NRZI + stuffing, NOT fed into CRC-16)
+pid_lp:
+    TXB OSR, 6
+    JMP X_DEC_NZ, pid_lp
+    SET X, 23                           ; 24-bit payload (3 bytes, NRZI + stuffing + CRC-16 feed)
+pay_bit:
+    TXB OSR, 7
+    JMP X_DEC_NZ, pay_bit
+    SET X, 15                           ; 16 hardware CRC-16 bits
+crc_lp:
+    TXB CRC_BIT, 6                      ; NRZI + bit-stuffing (no self-CRC feed)
+    JMP X_DEC_NZ, crc_lp
+    TXB SYM_SE0, 0                      ; EOP: 2 bit-times SE0
+    TXB SYM_SE0, 0
+    TXB SYM_J, 0                        ; Return to J idle
+    TXB SYM_J, 0
+    SYS HALT

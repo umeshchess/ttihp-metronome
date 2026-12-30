@@ -1,0 +1,32 @@
+; METRONOME-FI Sealed Protocol #1 (Randomly Drawn): SAE J2716 SENT RX
+; Measures Sync period + decodes all 8 nibbles on-chip from falling-edge intervals
+    WAIT 1, PIN_FALL, 0         ; Start of Sync pulse
+    SET TIMER, 65535
+    WAIT 1, PIN_FALL, 0         ; End of Sync, start of Status nibble
+    MOV X, TIMER
+    SET TIMER, 65535            ; Immediately restart timer for Status nibble
+    SET Y, 65535
+    ALU SUB Y, X                ; Y = Sync period in 60 MHz cycles (~10080)
+    MOV ISR, Y
+    FIFO PUSH_BLK               ; FIFO[0] = Sync period (cycles)
+rx_nib:
+    WAIT 1, PIN_FALL, 0         ; End of current nibble, start of next
+    MOV X, TIMER
+    SET TIMER, 65535            ; Immediately restart timer for next nibble
+    SET Y, 65535
+    ALU SUB Y, X                ; Y = nibble period in cycles (2160..4860)
+    ALU SUB Y, 2070             ; Subtract 11.5 ticks (2070 cyc) for nearest-tick rounding
+    SET X, 0                    ; Quotient = decoded nibble (0..15)
+div_lp:
+    ALU CMP Y, 180
+    JMP ALU_C, div_done         ; Borrow (Y < 180) -> done
+    ALU SUB Y, 180
+    ALU ADD X, 1
+    JMP div_lp
+div_done:
+    IN X, 4                     ; Shift decoded nibble into ISR (MSB-first)
+    JMP ISR_F, rx_done          ; All 8 nibbles (32 bits) packed?
+    JMP rx_nib
+rx_done:
+    FIFO PUSH_BLK               ; FIFO[1] = {Status, D0..D5, CRC4}
+    SYS HALT

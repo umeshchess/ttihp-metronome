@@ -1,0 +1,74 @@
+{
+  "classification": "self-implemented, randomly drawn",
+  "freeze_tag": "sealed-freeze-v1",
+  "rtl_diff_vs_freeze_empty": true,
+  "git_commit": "88c5cf8f2a6ad1a083b71af2e6c762aca1325e42",
+  "timestamp_utc": "2026-12-30T17:02:15Z",
+  "random_draw": {
+    "block_height": 982303,
+    "block_hash": "000000000000000000003a85c2684522ff93ce27d881729290830108a29818e5",
+    "block_time_utc": "2026-12-30T12:15:21Z",
+    "drawn_protocols": [
+      "SENT",
+      "DShot",
+      "Modbus-RTU"
+    ]
+  },
+  "results": {
+    "SENT": {
+      "status": "PASS",
+      "firmware_words": {
+        "tx": 32,
+        "rx": 26
+      },
+      "closed_loop_rx_pass": true,
+      "sigrok_decoder": "none (upstream libsigrokdecode has no SENT decoder)",
+      "tape_vcd_check": {
+        "sync_ticks": 56,
+        "nibbles_hex": "3A5C37EF",
+        "crc4_computed": "0xF",
+        "crc4_wire": "0xF",
+        "crc4_ok": true,
+        "max_tick_err_ns": 65.05
+      }
+    },
+    "DShot": {
+      "status": "PASS",
+      "variant": "DShot600 (600 kbps, 100 cyc/bit @ 60 MHz)",
+      "firmware_words": {
+        "tx": 33,
+        "rx": 20
+      },
+      "closed_loop_rx_pass": true,
+      "sigrok_decoder": "none (upstream libsigrokdecode has no DShot decoder)",
+      "tape_vcd_check": {
+        "bits_captured": 16,
+        "frame_hex": "0x831A",
+        "throttle": 1048,
+        "telemetry": 1,
+        "crc4_ok": true,
+        "t1h_ns_sample": [
+          1250.0,
+          1250.0,
+          1250.0
+        ],
+        "t0h_ns_sample": [
+          633.3,
+          633.3,
+          633.3
+        ]
+      }
+    },
+    "Modbus-RTU": {
+      "status": "PASS",
+      "variant": "1.00 Mbps 8N1 + 4.0-char silent gap + HW CRC-16/Modbus",
+      "firmware_words": {
+        "tx": 33,
+        "rx": 20
+      },
+      "closed_loop_rx_pass": true,
+      "sigrok_decoder": "uart,modbus",
+      "sigrok_output": "modbus-1: Slave ID: 1\nmodbus-1: Function 3: Read Holding Registers\nmodbus-1: Start at address 0xA / 30011\nmodbus-1: Read 2 units of data\nmodbus-1: CRC correct"
+    }
+  }
+}

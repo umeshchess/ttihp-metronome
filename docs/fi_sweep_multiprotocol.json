@@ -1,0 +1,67 @@
+{
+  "timestamp_utc": "2026-12-30T16:49:48Z",
+  "git_commit": "88c5cf8f2a6ad1a083b71af2e6c762aca1325e42",
+  "elapsed_sec": 81.72,
+  "protocols": {
+    "can_2_0a": {
+      "bitrate": "1.00 Mbps (60 cyc/bit)",
+      "checks": [
+        "CRC-15 (poly 0x4599)",
+        "5-bit identical stuffing (btu_rxerr)"
+      ],
+      "sigrok_decoder": "can",
+      "single_bit_protected": "52/52 (100.0%)",
+      "burst_2_3_4bit": "147/147 (100.0%)"
+    },
+    "usb_ls_1_5m": {
+      "bitrate": "1.50 Mbps (40 cyc/bit)",
+      "checks": [
+        "CRC-16/USB (residue 0xB001)",
+        "6-ones bit-stuffing (btu_rxerr)",
+        "NRZI/SYNC/EOP framing"
+      ],
+      "sigrok_decoder": "usb_signalling,usb_packet (clean=SIGROK_DATA0_OK)",
+      "sigrok_single_bit_counts": {
+        "SIGROK_SYNC_ERR": 5,
+        "SIGROK_DATA0_OK": 6,
+        "SIGROK_SIG_ERR": 7,
+        "SIGROK_CRC16_ERR": 40
+      },
+      "single_bit_total": 58,
+      "single_bit_detected": 58,
+      "single_bit_breakdown": {
+        "EOP_OR_FRAMING_LOSS": 15,
+        "SYNC_MISMATCH": 3,
+        "PID_MISMATCH": 1,
+        "STUFF_AND_CRC16": 4,
+        "CRC16_FAIL": 35
+      },
+      "burst_total": 144,
+      "burst_detected": 144,
+      "burst_breakdown": {
+        "EOP_OR_FRAMING_LOSS": 111,
+        "STUFF_AND_CRC16": 15,
+        "CRC16_FAIL": 18
+      }
+    },
+    "eth_10base_t": {
+      "bitrate": "10.00 Mbps (6 cyc/bit)",
+      "checks": [
+        "IEEE 802.3 CRC-32 (residue 0xDEBB20E3)",
+        "Manchester mid-bit DPLL sync"
+      ],
+      "sigrok_decoder": "none (upstream libsigrokdecode has no 10BASE-T/Manchester decoder)",
+      "single_bit_total": 64,
+      "single_bit_detected": 63,
+      "single_bit_breakdown": {
+        "CLEAN_PASS": 1,
+        "CRC32_FAIL": 63
+      },
+      "burst_total": 186,
+      "burst_detected": 186,
+      "burst_breakdown": {
+        "CRC32_FAIL": 186
+      }
+    }
+  }
+}

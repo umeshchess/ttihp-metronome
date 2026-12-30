@@ -1,0 +1,26 @@
+; METRONOME-FI Sealed Protocol #3 (Randomly Drawn): Modbus-RTU Target RX
+; 1.00 Mbps 8N1 + HW CRC-16/Modbus residue verification (residue=0x0000)
+    NOP                 rep 15  ; Wait for TX idle HIGH through 2-FF sync
+    SYS BTU_CTL, 0              ; Reset & arm NRZ RX DPLL on P0
+    CRC INIT                    ; Init hardware CRC-16/Modbus (0xFFFF)
+    SET Y, 3                    ; Bytes 0..3 -> FIFO[0]
+rx_w0:
+    RXB NULL, 0                 ; Start bit
+    SET X, 7
+rx_w0_bit:
+    RXB ISR, 1                  ; 8 data bits LSB-first + HW CRC-16 check
+    JMP X_DEC_NZ, rx_w0_bit
+    RXB NULL, 0                 ; Stop bit
+    JMP Y_DEC_NZ, rx_w0
+    FIFO PUSH_BLK
+    SET Y, 3                    ; Bytes 4..5 + CRC_LO + CRC_HI -> FIFO[1]
+rx_w1:
+    RXB NULL, 0                 ; Start bit
+    SET X, 7
+rx_w1_bit:
+    RXB ISR, 1                  ; 8 data bits LSB-first + HW CRC-16 check
+    JMP X_DEC_NZ, rx_w1_bit
+    RXB NULL, 0                 ; Stop bit
+    JMP Y_DEC_NZ, rx_w1
+    FIFO PUSH_BLK
+    SYS HALT

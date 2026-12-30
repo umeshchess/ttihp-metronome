@@ -1,0 +1,44 @@
+; METRONOME-FI Sealed Protocol #3 (Randomly Drawn): Modbus-RTU Master TX
+; 1.00 Mbps 8N1 (60 cyc/bit) + 4.0-char silent framing (>3.5 spec) + HW CRC-16/Modbus
+    SYS BTU_CTL, 0              ; Reset BTU (NRZ, idle HIGH)
+    SYS BTU_CTL, 1              ; Drive P0 = idle HIGH
+    CRC INIT                    ; Init hardware CRC-16/Modbus (poly=0xA001, init=0xFFFF)
+    SYS TRACE_MARK, 1           ; Trigger 60 MHz TAPE capture
+    SET TIMER, 2400             ; 40 bit-times (4.0 chars > 3.5-char silent gap)
+    WAIT 1, TIMER, 0
+    ; Word 0: bytes 0..3 (LSB-first byte order)
+    FIFO PULL_BLK
+    SET Y, 3
+w0_byte:
+    TXB ZERO, 0                 ; Start bit
+    SET X, 7
+w0_bit:
+    TXB OSR, 1                  ; 8 data bits LSB-first + HW CRC-16 feed
+    JMP X_DEC_NZ, w0_bit
+    TXB ONE, 0                  ; Stop bit
+    JMP Y_DEC_NZ, w0_byte
+    ; Word 1: bytes 4..5
+    FIFO PULL_BLK
+    SET Y, 1
+w1_byte:
+    TXB ZERO, 0                 ; Start bit
+    SET X, 7
+w1_bit:
+    TXB OSR, 1                  ; 8 data bits LSB-first + HW CRC-16 feed
+    JMP X_DEC_NZ, w1_bit
+    TXB ONE, 0                  ; Stop bit
+    JMP Y_DEC_NZ, w1_byte
+    ; 2-byte HW CRC-16/Modbus (low byte first, high byte second)
+    SET Y, 1
+crc_byte:
+    TXB ZERO, 0                 ; Start bit
+    SET X, 7
+crc_bit:
+    TXB CRC_BIT, 0              ; Shift HW CRC-16 LSB-first (no self-feed)
+    JMP X_DEC_NZ, crc_bit
+    TXB ONE, 0                  ; Stop bit
+    JMP Y_DEC_NZ, crc_byte
+    TXB IDLE, 0                 ; Hold idle HIGH
+    SET TIMER, 2400             ; 40 bit-times trailing silent gap (>3.5 chars)
+    WAIT 1, TIMER, 0
+    SYS HALT

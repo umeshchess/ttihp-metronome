@@ -14,6 +14,8 @@ jobs:
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Install sigrok-cli and Python YAML
         run: |
@@ -39,6 +41,14 @@ jobs:
       - name: Run Flagship 53-Bit CAN 2.0A Hardware Fault-Injection Sweep (TAPE + sigrok-cli)
         run: |
           python3 tools/run_fi_sweep.py
+
+      - name: Run Multi-Protocol FI Sweep (USB LS 1.5 Mbps + 10BASE-T 10 Mbps)
+        run: |
+          python3 tools/run_multiprotocol_fi.py
+
+      - name: Run 3/3 Post-Freeze Sealed Protocols (SENT, DShot600, Modbus-RTU) on Frozen RTL
+        run: |
+          python3 tools/run_sealed_protocols.py
 
       - name: Run 12/12 Independent sigrok-cli TAPE Protocol Decodes
         run: |

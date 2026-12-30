@@ -1,0 +1,42 @@
+; METRONOME-FI Sealed Protocol #2 (Randomly Drawn): DShot600 ESC TX
+; 600 kbps = 100 cyc/bit @ 60 MHz (0.00% error): T1H=75/T1L=25, T0H=38/T0L=62
+; Computes 4-bit XOR checksum on-chip from 12-bit {throttle[10:0], telemetry}
+    SET PINDIRS, 1              ; P0 output enable
+    SET PINS, 0         rep 15  ; Idle LOW
+    FIFO PULL_BLK               ; Pull 12-bit value in [11:0]
+    ; On-chip DShot 4-bit XOR checksum: (v ^ (v>>4) ^ (v>>8)) & 0xF
+    MOV X, OSR
+    MOV Y, X
+    ALU SHR Y, 4
+    ALU XOR X, Y
+    ALU SHR Y, 4
+    ALU XOR X, Y
+    ALU AND X, 15
+    ; Assemble 16-bit frame in Y[31:16] for MSB-first OUT
+    MOV Y, OSR
+    ALU SHL Y, 4
+    ALU OR Y, X
+    ALU SHL Y, 16
+    MOV OSR, Y
+    SYS TRACE_MARK, 1           ; Trigger 60 MHz TAPE capture
+    NOP                 rep 15  ; Clean LOW lead-in
+    SET Y, 15                   ; 16 bits
+bit_lp:
+    OUT X, 1                    ; 1 cyc (during LOW tail)
+    JMP X_ZERO, send_0          ; 1 cyc
+send_1:
+    SET PINS, 1         rep 31  ; 32 cyc HIGH
+    NOP                 rep 31  ; +32 = 64 cyc HIGH
+    NOP                 rep 10  ; +11 = 75 cyc HIGH (1250.0 ns exact)
+    SET PINS, 0         rep 21  ; 22 cyc LOW
+    JMP Y_DEC_NZ, bit_lp        ; +1 + 2(top) = 25 cyc LOW (416.7 ns exact)
+    JMP tx_done
+send_0:
+    SET PINS, 1         rep 31  ; 32 cyc HIGH
+    NOP                 rep 5   ; +6 = 38 cyc HIGH (633.3 ns)
+    SET PINS, 0         rep 31  ; 32 cyc LOW
+    NOP                 rep 26  ; +27 = 59 cyc LOW
+    JMP Y_DEC_NZ, bit_lp        ; +1 + 2(top) = 62 cyc LOW (1033.3 ns)
+tx_done:
+    SET PINS, 0         rep 31  ; Hold idle LOW
+    SYS HALT

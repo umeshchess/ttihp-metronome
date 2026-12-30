@@ -93,3 +93,17 @@ Varying inline fault pulse width and phase offset across a target CAN 2.0A bit c
 | `+12%` | `67.199` | `CRC15_FAIL` | `CRC15_FAIL` |
 | `+14%` | `68.398` | `CRC15_FAIL` | `CRC15_FAIL` |
 | `+15%` | `69.000` | `CRC15_FAIL` | `CRC15_FAIL` |
+
+---
+
+## Experiment E: Multi-Protocol Generalization — Low-Speed USB 1.5 Mbps & 10BASE-T Ethernet 10 Mbps
+
+To demonstrate that the inline hardware fault injector (`mtr_pinfab`) and 60 MHz `TAPE` analyzer generalize beyond CAN 2.0A without RTL changes, `python3 tools/run_multiprotocol_fi.py` (`test/tb_fi_multiprotocol.sv`, [`docs/fi_sweep_multiprotocol.json`](fi_sweep_multiprotocol.json)) runs single-bit full-frame and 2/3/4-bit burst sweeps across two additional wire encodings:
+
+| Protocol | Bitrate | Checks Exercised | Single-Bit Sweep Detected | 2/3/4-Bit Burst Sweep Detected | Upstream `sigrok-cli` Cross-Check |
+|---|---|---|---|---|---|
+| **CAN 2.0A** *(Exp A/C)* | 1.00 Mbps (`60` cyc/bit) | CRC-15 (`0x4599`), 5-bit identical stuffing (`btu_rxerr`) | **52 / 52 (100.0%)** protected bits | **147 / 147 (100.0%)** | `can` |
+| **Low-Speed USB** (`DATA0`) | 1.50 Mbps (`40` cyc/bit) | CRC-16/USB (`0xB001`, PID excluded per USB 2.0 §8.3.5), 6-ones stuffing, NRZI/SYNC/EOP | **58 / 58 (100.0%)** (`35` CRC-16, `4` stuff+CRC-16, `15` EOP/framing, `3` SYNC, `1` PID) | **144 / 144 (100.0%)** (`111` EOP/framing, `15` stuff+CRC-16, `18` CRC-16) | `usb_signalling,usb_packet` (clean baseline: `DATA0 [ FF FF 3C ] CRC16: 0xEEFF`) |
+| **10BASE-T Ethernet** | 10.00 Mbps (`6` cyc/bit) | IEEE 802.3 CRC-32 (`0xDEBB20E3`), Manchester mid-bit DPLL | **63 / 64 (98.4%)** (`63` CRC-32; bit `0` slipped 1 bit without SFD and retained residue `0xDEBB20E3`) | **186 / 186 (100.0%)** (`186` CRC-32) | None *(upstream `libsigrokdecode` has no 10BASE-T/Manchester decoder)* |
+
+*Protocol Framing Finding (10BASE-T Bit 0):* Because the 64-bit Manchester frame (`0x534AD555` + IEEE FCS `0xAE217096`) omits an Ethernet Preamble/SFD (`0x55..0xD5`), inverting the first half-symbol of bit `0` induced a 1-bit DPLL slip (`0xA695AAAB` + `0x5C42E12C`) whose shifted bit stream still evaluated to residue `0xDEBB20E3`—experimentally demonstrating why Ethernet relies on SFD framing ahead of CRC-32.

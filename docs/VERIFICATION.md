@@ -69,7 +69,7 @@ The `formal/` directory contains **4 `.sby` proof configurations**, all running 
 
 ---
 
-## 6. Five-Seed Whole-RTL Yosys Mutation Campaign (4 Tuned + 1 Blind) & Sound Two-Stage Equivalence Triage
+## 6. Six-Seed Whole-RTL Yosys Mutation Campaign (4 Tuned + 2 Blind, Incl. BTC Block 982303) & Sound Two-Stage Equivalence Triage
 
 Whole-RTL Yosys mutation testing combining 9 full-chip Verilator suites and `formal/pinfab_formal.sv` (`tools/run_yosys_mutate.py`) plus **sound SRAM-cut two-stage formal equivalence triage** (`tools/triage_survivors.py`) was run across **4 tuned development seeds** (`800` mutants) and **1 strictly unseen blind holdout seed** (`200` mutants, `20270515`) generated and executed only after freezing all testbenches (`tb_cex_regression.sv` CEX #1–9):
 
@@ -87,7 +87,8 @@ Whole-RTL Yosys mutation testing combining 9 full-chip Verilator suites and `for
 | **Tuned Seed 4** | `20270401` | **145/200 (72.5%)** | 143 (139 / 4) | 2 | 11 | 43 | 1 | **76.7%–77.1%** (145/189 .. 145/188) | [`docs/yosys_mutation_holdout3.json`](yosys_mutation_holdout3.json) |
 | **Tuned Subtotal (4 Seeds)** | 4 tuned | **598/800 (74.8%)** | **585 (572 / 13)** | **13** | **38** | **158** | **6** | **78.5%–79.1%** (598/762 .. 598/756) | 4 tuned JSONs |
 | **Blind Holdout (Frozen Suite)** | **`20270515`** | **142/200 (71.0%)** | **142 (140 / 2)** | **0** | **10** | **47** | **1** | **74.7%–75.1%** (142/190 .. 142/189) | [`docs/yosys_mutation_holdout4.json`](yosys_mutation_holdout4.json) |
-| **Combined (5 Seeds, 1,000 Mutants)** | All 5 | **740/1000 (74.0%)** | **727 (712 / 15)** | **13** | **48** | **205** | **7** | **77.7%–78.3%** (740/952 .. 740/945) | All 5 JSONs |
+| **Verifiable Blind (BTC Block `982303`)** | **`1283523230`** | **143/200 (71.5%)** | **142 (141 / 1)** | **1** | **7** | **47** | **3** *(2 TMO, 1 err)* | **74.1%–75.3%** (143/193 .. 143/190) | [`docs/yosys_mutation_btc982303.json`](yosys_mutation_btc982303.json) |
+| **Combined (6 Seeds, 1,200 Mutants)** | All 6 | **883/1200 (73.6%)** | **869 (853 / 16)** | **14** | **55** | **252** | **10** | **77.1%–77.8%** (883/1145 .. 883/1135) | All 6 JSONs |
 
 *Timeout Kill Breakdown (15 total, all sequentially re-confirmed):*
 * Tuned `20261219` (`3`): `tb_lane_proj_killer` (1), `tb_rubric_protocols` (1), `tb_mut_killer` (1).
@@ -95,6 +96,7 @@ Whole-RTL Yosys mutation testing combining 9 full-chip Verilator suites and `for
 * Tuned `20270201` (`4`): `tb_mut_killer` (1), `tb_protocols` (1), `tb_showcase` (2).
 * Tuned `20270401` (`4`): `tb_protocols` (2), `tb_rubric_protocols` (1), `tb_showcase` (1).
 * Blind `20270515` (`2`): `tb_blind_protocols` (1), `tb_protocols` (1).
+* Verifiable Blind `1283523230` (`1`, BTC block `982303`): `tb_rubric_protocols` (1). Full post-freeze provenance & 3/3 randomly drawn sealed protocols (`SENT`, `DShot600`, `Modbus-RTU`) in [`docs/SEALED_ROUND_RESULTS.md`](SEALED_ROUND_RESULTS.md).
 
 *Per-Module Breakdown, Generalization & BTU/DPLL Analysis:*
 * **Tuned-to-Blind Generalization:** Seeds `20261219`–`20270401` were inspected while authoring `test/tb_cex_regression.sv` (CEX #1–9), lifting their combined raw kill rate from **492/800 (61.5%)** to **598/800 (74.8%, +106 kills)**. On the strictly unseen post-freeze blind seed (`20270515`), the suite achieved **142/200 (71.0% raw; 74.7%–75.1% triage-adjusted)**—confirming +9.5 pp generalization above the 61.5% pre-CEX baseline with only a 3.8 pp tuned-to-blind gap.
@@ -106,4 +108,4 @@ Whole-RTL Yosys mutation testing combining 9 full-chip Verilator suites and `for
 ## 7. Post-PnR Gate-Level Tests & Continuous Integration
 
 * **Post-PnR Gate-Level (`test/test.py`, CI `gds` → `gl_test`):** **9/9 PASS** on the IHP 130 nm gate-level netlist covering 3× SRAMs, UART+FI/RX, SPI Master/Slave, I2C+clock-stretch, USB+TAPE, 10BASE-T, WS2812B, JTAG, PS/2, 1-Wire, NEC 38.02 kHz carrier, CAN 2.0A, and reset-free `pulse_clear` hot-swap into ARM SWD.
-* **CI Workflows:** `.github/workflows/gds.yaml` (LibreLane GDS + Precheck + `gl_test`), `.github/workflows/test.yaml` (cocotb RTL), and `.github/workflows/verify.yaml` (pinned OSS CAD Suite `2026-12-19`: 4/4 formal + 11/11 Verilator (incl. `tb_lane_proj_killer`, `tb_robustness` & `tb_cex_regression`) + flagship 4-experiment CAN FI sweep + `PROTOCOL_FLEXIBILITY.md` staleness check + 12/12 `sigrok-cli` + 1.5M-cycle ISA fuzzer on every push).
+* **CI Workflows:** `.github/workflows/gds.yaml` (LibreLane GDS + Precheck + `gl_test`), `.github/workflows/test.yaml` (cocotb RTL), and `.github/workflows/verify.yaml` (pinned OSS CAD Suite `2026-12-19`: 4/4 formal + 11/11 Verilator (incl. `tb_lane_proj_killer`, `tb_robustness` & `tb_cex_regression`) + flagship CAN + USB LS + 10BASE-T FI sweeps + 3/3 sealed post-freeze protocols (`SENT`, `DShot600`, `Modbus-RTU`) + `PROTOCOL_FLEXIBILITY.md` staleness check + 12/12 `sigrok-cli` + 1.5M-cycle ISA fuzzer on every push).

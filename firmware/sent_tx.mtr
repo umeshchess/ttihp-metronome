@@ -1,0 +1,48 @@
+; METRONOME-FI Sealed Protocol #1 (Randomly Drawn): SAE J2716 SENT TX
+; 3.000 us/tick = 180 cyc/tick @ 60 MHz (0.00% error via BTU tick generator)
+; Frame: Sync(56 ticks) + Status + 6 Data nibbles + J2716 CRC-4 + closing pulse
+    SET PINS, 1                 ; Pre-load P0 HIGH before enabling output
+    SET PINDIRS, 1              ; Glitch-free P0 output enable
+    SYS BTU_CTL, 0              ; Reset BTU tick divider (period=180)
+    SYS TRACE_MARK, 1           ; Trigger 60 MHz TAPE capture
+    SET Y, 1                    ; 2 idle ticks HIGH before Sync
+idle_lp:
+    WAIT 1, BTU_TICK, 0
+    JMP Y_DEC_NZ, idle_lp
+    ; Sync / Calibration pulse: 5 LOW + 51 HIGH = 56 ticks (168.0 us)
+    SET X, 50
+    CALL send_pulse
+    ; Pull 8 nibbles packed MSB-first: {Status, D0, D1, D2, D3, D4, D5, CRC4}
+    FIFO PULL_BLK
+nib_lp:
+    OUT X, 4                    ; Extract next 4-bit nibble (0..15)
+    ALU ADD X, 6                ; HIGH ticks - 1 = (7 + nibble) - 1 = 6 + nibble
+    CALL send_pulse             ; Total = 5 LOW + (7 + nibble) HIGH = 12 + nibble ticks
+    JMP OSR_E, end_mark
+    JMP nib_lp
+end_mark:
+    ; Closing falling-edge delimiter for CRC-4 nibble (5 ticks LOW then idle HIGH)
+    SET PINS, 0
+    SET Y, 4
+end_low:
+    WAIT 1, BTU_TICK, 0
+    JMP Y_DEC_NZ, end_low
+    SET PINS, 1
+    SET Y, 2
+end_hi:
+    WAIT 1, BTU_TICK, 0
+    JMP Y_DEC_NZ, end_hi
+    SYS HALT
+
+; Subroutine: drive 5 ticks LOW, then (X+1) ticks HIGH, locked to BTU_TICK grid
+send_pulse:
+    SET PINS, 0
+    SET Y, 4
+sp_low:
+    WAIT 1, BTU_TICK, 0
+    JMP Y_DEC_NZ, sp_low
+    SET PINS, 1
+sp_hi:
+    WAIT 1, BTU_TICK, 0
+    JMP X_DEC_NZ, sp_hi
+    RET

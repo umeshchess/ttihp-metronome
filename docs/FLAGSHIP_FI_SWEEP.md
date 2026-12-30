@@ -35,7 +35,7 @@ Running the closed-loop experiment inside one 60 MHz ASIC keeps initiator and re
 python3 tools/run_fi_sweep.py
 ```
 
-Runs the full 54-pass Verilator chip simulation (~2.4 s), exports 54 TAPE VCDs, invokes `sigrok-cli -P can` on every capture, asserts 100% protected-bit detection, and regenerates `docs/fi_sweep_can.json` and `docs/img/fi_sweep.svg` (also executed automatically on every push in `.github/workflows/verify.yaml`).
+Runs all 4 closed-loop Verilator experiments (~13 s, 413 total passes: 54 Exp A single-bit + 154 Exp B width×phase + 167 Exp C burst/2-bit + 38 Exp D bit-rate mismatch), exports 54 TAPE VCDs, invokes `sigrok-cli -P can` on every Exp A capture, asserts 100% protected-bit detection and 0 filtered 1-cycle hits, and regenerates `docs/fi_sweep_can.json` and `docs/img/fi_sweep.svg` (also executed automatically on every push in `.github/workflows/verify.yaml`).
 
 ---
 

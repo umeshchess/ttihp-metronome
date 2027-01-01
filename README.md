@@ -48,7 +48,7 @@
 
 ![METRONOME-FI GDS Layout](docs/img/gds_layout.png)
 
-Measured from CI signoff run **`50403208415`** (`74d87a4`, current frozen `src/` RTL; re-confirmed green on `18c235a` CI run **`52560073153`** with `gds`, `precheck`, `viewer`, and `gl_test` all passing):
+Measured from CI signoff run **`50403208415`** (`74d87a4`, current frozen `src/` RTL; re-confirmed green on `8e1ebe1` CI run **`52798711237`** with `gds`, `precheck`, `viewer`, and `gl_test` all passing):
 
 | Metric | Value | Notes |
 |---|---|---|
@@ -66,7 +66,7 @@ Measured from CI signoff run **`50403208415`** (`74d87a4`, current frozen `src/`
 
 ## 15 Verified Protocols (5/5 Pre-RTL Blind + 3/3 Post-Freeze Sealed Round)
 
-Five blind protocols were pre-committed in [`docs/blind_protocols.txt`](docs/blind_protocols.txt) on **Dec 15, 2026** (commit `13f4e31`, before RTL implementation) and implemented purely in `.mtr` assembly with zero protocol-specific ISA changes (only one subsequent 4-line `pulse_clear` bug fix in `src/project.v` for BTU hot-swapping, after which GDS/STA/precheck/GL were re-run). UART, SPI, and I2C are verified in both initiator/master and **target/slave roles** via concurrent 2-lane loopback, and 12 protocol captures are independently decoded from TAPE SRAM by upstream **`sigrok-cli`**.
+Five blind protocols were pre-committed in [`docs/blind_protocols.txt`](docs/blind_protocols.txt) on **Dec 15, 2026** (commit `13f4e31`, before RTL implementation) and implemented purely in `.mtr` assembly with zero protocol-specific ISA changes (only one subsequent 4-line `pulse_clear` bug fix in `src/project.v` for BTU hot-swapping, after which GDS/STA/precheck/GL were re-run). UART, SPI, and I2C are verified in both initiator/master and **target/slave roles** via concurrent 2-lane loopback, plus 3 additional post-freeze protocols (**SENT**, **DShot600**, **Modbus-RTU**) drawn via Bitcoin block `982303` and implemented on frozen `src/` ([`docs/SEALED_ROUND_RESULTS.md`](docs/SEALED_ROUND_RESULTS.md)). Core captures (`12/12` in `run_sigrok_verify.py`) plus USB `usb_packet` and Modbus-RTU are independently decoded from TAPE SRAM by upstream **`sigrok-cli`**.
 
 | # | Protocol | Firmware | Size | Independent Verification (Pin BFM + `sigrok-cli` / GL) |
 |---|---|---|---:|---|
@@ -122,7 +122,7 @@ Five blind protocols were pre-committed in [`docs/blind_protocols.txt`](docs/bli
 | Stage | What It Demonstrates | Status & Evidence |
 |---|---|---|
 | **RTL simulation** | Cycle-accurate protocol timing across 15 protocols (incl. 5 pre-RTL blind + 3 post-freeze BTC-982303 sealed protocols & target roles), 3-protocol HW FI sweeps (CAN/USB/10BASE-T), 6 electrical/robustness scenarios, 1.5M-cycle ISA differential fuzzing, 736-case coprocessor fuzzing, and 6-seed Yosys mutation testing (4 tuned + 2 blind incl. verifiable BTC block 982303) | **Done** — [`tools/run_verify.sh`](tools/run_verify.sh) (11/11 SV suites), [`test/test.py`](test/test.py) (9/9 cocotb), [`docs/VERIFICATION.md`](docs/VERIFICATION.md), CI `verify` & `test` |
-| **Formal** | Unbounded k-induction safety invariants (reset release, OD contention freedom `!(oe && out)`, TC1 determinism, FIFO bounds, TAPE write safety) plus formal `mtr_pinfab.v` mutation killing (`31/31` non-equiv across 5 seeds) and sound SRAM-cut 2-stage equivalence triage (`7` 45s PDR timeouts across 1,000 mutants) | **Done** — `formal/{pinfab_safety,lane_tc1,fifo_integrity,tape_safety}.sby` (4/4 PASS), `formal/pinfab_formal.sv`, [`docs/VERIFICATION.md`](docs/VERIFICATION.md) |
+| **Formal** | Unbounded k-induction safety invariants (reset release, OD contention freedom `!(oe && out)`, TC1 determinism, FIFO bounds, TAPE write safety) plus formal `mtr_pinfab.v` mutation killing (`34/34` non-equiv across 6 seeds) and sound SRAM-cut 2-stage equivalence triage (`10` unproven—9 PDR timeouts + 1 Yosys err—across 1,200 mutants) | **Done** — `formal/{pinfab_safety,lane_tc1,fifo_integrity,tape_safety}.sby` (4/4 PASS), `formal/pinfab_formal.sv`, [`docs/VERIFICATION.md`](docs/VERIFICATION.md) |
 | **Gate-level simulation** | Post-PnR IHP 130 nm standard-cell + SRAM macro netlist behavior across 3× SRAMs, all verified protocols, 38.02 kHz NEC carrier, CAN 2.0A, and `pulse_clear` hot-swap into ARM SWD | **Done** — CI `gds` → `gl_test` (`9/9 PASS` via [`test/test.py`](test/test.py)) |
 | **Timing analysis** | Post-PnR Static Timing Analysis (OpenSTA) across `ihp-sg13cmos5l` PVT corners at 60.0 MHz (`16.667 ns` period) with zero setup/hold violations | **Done** — CI `gds` LibreLane signoff ([`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)) |
 | **DRC/LVS** | Clean IHP 130 nm physical design rules, antenna checks, LVS netlist-vs-layout equivalence, and Tiny Tapeout precheck (`61.26%` utilization) | **Done** — CI `gds` → `precheck` (0 DRC, 0 LVS, 0 antenna) |
@@ -141,7 +141,9 @@ python3 tools/run_fi_sweep.py                                   # Flagship 53-bi
 python3 tools/run_sigrok_verify.py                              # 12/12 independent sigrok-cli TAPE decodes
 python3 tools/run_isa_fuzz.py 1000 20261219 --seeds 10          # 1.5M-cycle all-16-opcode differential fuzzer
 (cd test && make clean && make)                                 # 9/9 cocotb RTL/GL suite
-python3 tools/run_yosys_mutate.py --count 200 --seed 20270515   # Frozen blind holdout 200-mutant Yosys campaign
+python3 tools/run_multiprotocol_fi.py                           # USB LS 1.5 Mbps + 10BASE-T 10 Mbps HW FI sweeps
+python3 tools/run_sealed_protocols.py                           # 3/3 BTC-982303 sealed protocols (SENT, DShot600, Modbus-RTU)
+python3 tools/run_yosys_mutate.py --count 200 --seed 1283523230 # Verifiable BTC-982303 blind 200-mutant Yosys campaign
 ```
 
 ### 2. Assemble & Simulate Any Protocol Firmware

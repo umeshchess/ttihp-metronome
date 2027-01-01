@@ -98,6 +98,8 @@ Varying inline fault pulse width and phase offset across a target CAN 2.0A bit c
 
 ## Experiment E: Multi-Protocol Generalization — Low-Speed USB 1.5 Mbps & 10BASE-T Ethernet 10 Mbps
 
+![METRONOME-FI Multi-Protocol Inline Hardware Fault-Injection Sweep](img/fi_multiprotocol.svg)
+
 To demonstrate that the inline hardware fault injector (`mtr_pinfab`) and 60 MHz `TAPE` analyzer generalize beyond CAN 2.0A without RTL changes, `python3 tools/run_multiprotocol_fi.py` (`test/tb_fi_multiprotocol.sv`, [`docs/fi_sweep_multiprotocol.json`](fi_sweep_multiprotocol.json)) runs single-bit full-frame and 2/3/4-bit burst sweeps across two additional wire encodings:
 
 | Protocol | Bitrate | Checks Exercised | Single-Bit Sweep Detected | 2/3/4-Bit Burst Sweep Detected | Upstream `sigrok-cli` Cross-Check |

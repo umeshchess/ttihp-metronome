@@ -28,7 +28,18 @@ Executed against the frozen 9-suite Verilator + `pinfab_formal` harness (`docs/y
 | **Triage-Adjusted Kill Band** | **74.1% – 75.3%** | `143/193` (lower) to `143/190` (upper if timeouts equivalent) |
 | **Per-Block Highlights** | `mtr_host_spi.v`: `7/7` (100%), `mtr_pinfab.v`: `3/3` (100%), `mtr_crc.v`: `8/9` (88.9%) | Consistent with earlier blind seed `20270515` (`74.7% – 75.1%`) |
 
+
+### Real-SRAM Witness Replay Audit (`tools/replay_sram_cex.py`)
+
+Replaying all **47 / 47** Stage-2 `abc pdr` SRAM-cut witnesses from `docs/yosys_mutation_btc982303.json` against real behavioral `RM_IHPSG13_1P_512x32_c2_bm_bist` macros in Verilator (`docs/sram_cex_replay_btc982303.json`, `191.7 s`):
+
+- **Confirmed pin-observable on real SRAMs:** **1 / 47** (`MUT=97`, `src/project.v:100.45-100.62`, consistent host-preloadable image, `pin_preload_cyc=117`).
+- **Did not reproduce on real SRAMs (`sram_cut_artifact`):** **46 / 47** (**19** explicitly relied on physically impossible multi-value reads of the same unwritten SRAM address; **27** triggered only on cut-boundary ports or unconstrained initial state).
+- *Caveat:* Empirical replay of the specific Stage-2 witness confirms that `cex_divergent` is a conservative SRAM-cut upper bound, not a formal proof that no other real-SRAM distinguishing trace exists.
+
 ## Part 2 — Sealed Protocol Implementations on Frozen RTL (`3/3 PASS`)
+
+![Real 60 MHz TAPE Waveforms — SENT, DShot600, Modbus-RTU](img/sealed_protocols_tape.svg)
 
 All three drawn protocols were implemented strictly as `.mtr` firmware + host CSR configuration (`test/tb_sealed_protocols.sv`, `tools/run_sealed_protocols.py`, `docs/sealed_round_results.json`):
 

@@ -1,14 +1,15 @@
-// For format details, see https://aka.ms/devcontainer.json. For config options, see the README at:
-// https://github.com/microsoft/vscode-dev-containers/tree/v0.183.0/containers/ubuntu
+// For format details, see https://aka.ms/devcontainer.json.
 {
-  "name": "Tiny Tapeout Dev Container",
+  "name": "METRONOME-FI (Tiny Tapeout + Pinned OSS CAD Suite)",
   "build": {
     "dockerfile": "Dockerfile",
     "context": ".."
   },
-  "runArgs": [
-    "--memory=10GB"
-  ],
+  "hostRequirements": {
+    "cpus": 2,
+    "memory": "4gb",
+    "storage": "32gb"
+  },
   "customizations": {
     "vscode": {
       "settings": {
@@ -25,6 +26,6 @@
       "dockerDashComposeVersion": "none"
     }
   },
-  "postCreateCommand": "echo 'source /ttsetup/venv/bin/activate' >> ~/.bashrc",
+  "postCreateCommand": "grep -Fq '/ttsetup/venv/bin/activate' ~/.bashrc || echo 'source /ttsetup/venv/bin/activate' >> ~/.bashrc; bash tools/bootstrap_tools.sh",
   "postStartCommand": "/ttsetup/copy_tt_support_tools.sh"
 }

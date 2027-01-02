@@ -8,7 +8,7 @@
 |---|---|
 | **Freeze Tag & Commit** | `sealed-freeze-v1` @ `bc93f77` (`2026-12-30T11:57:39Z`) |
 | **Public Randomness Source** | Bitcoin mainnet block `982303` (`2026-12-30T12:15:21Z`, strictly post-tag) |
-| **Block Hash** | `000000000000000000003a85c2684522ff93ce27d881729290830108a29818e5` |
+| **Block Hash** | `000000000000000000003a85c2684522ff93ce27d881729290830108a29818e5` ([verify on mempool.space](https://mempool.space/block/000000000000000000003a85c2684522ff93ce27d881729290830108a29818e5)) |
 | **Deterministic Draw Command** | `python3 tools/sealed_draw.py <block_hash> --height 982303 --block-time 2026-12-30T12:15:21Z` |
 | **Derived Blind Mutation Seed** | `1283523230` |
 | **Drawn Sealed Protocols (3 of 10)** | **SENT**, **DShot**, **Modbus-RTU** |

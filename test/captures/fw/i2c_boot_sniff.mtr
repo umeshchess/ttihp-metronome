@@ -1,0 +1,17 @@
+; METRONOME-FI Real-Device Replay: Passive I2C Multi-Transfer Sniffer (START + 2x Repeated START)
+; Pin map: in_base=0 (P0=SDA, P1=SCL). Captures 3 transfers x (Addr+ACK + Data+ACK/NACK = 18 bits).
+    SET PINDIRS, 0              ; Strictly passive input
+    SET Y, 2                    ; 3 transfers (START, Sr #1, Sr #2)
+xf_lp:
+    WAIT 1, PIN_LVL, 1          ; Ensure SCL is HIGH
+    WAIT 0, PIN_FALL, 0         ; SDA falling edge while SCL HIGH (START / Repeated START)
+    WAIT 0, PIN_FALL, 1         ; Wait for SCL falling edge to begin bit 7
+    SET X, 17                   ; 18 bits: 8-bit Addr + ACK + 8-bit Data + ACK/NACK
+bit_lp:
+    WAIT 1, PIN_RISE, 1         ; Sample SDA on SCL rising edge
+    IN PINS, 1
+    WAIT 0, PIN_FALL, 1         ; Wait for SCL falling edge
+    JMP X_DEC_NZ, bit_lp
+    FIFO PUSH_BLK               ; Push 18-bit transfer into RX FIFO
+    JMP Y_DEC_NZ, xf_lp
+    SYS HALT

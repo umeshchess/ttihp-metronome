@@ -1,0 +1,19 @@
+; METRONOME-FI Real-Device Replay: Passive SPI Mode 3 (CPOL=1, CPHA=1) 7-Byte Sniffer
+; Pin map: in_base+0 = DATA (MOSI on L0 / MISO on L1), in_base+1 = SCLK, in_base+2 = CS#
+    SET PINDIRS, 0              ; Strictly passive input
+    WAIT 0, PIN_LVL, 2          ; Wait for CS# LOW
+    SET X, 31                   ; Bytes 0..3 (32 bits MSB-first)
+b0_lp:
+    WAIT 0, PIN_FALL, 1         ; SCLK falling edge (data shifts out)
+    WAIT 1, PIN_RISE, 1         ; SCLK rising edge (CPHA=1 sample point)
+    IN PINS, 1                  ; Sample DATA bit
+    JMP X_DEC_NZ, b0_lp
+    FIFO PUSH_BLK               ; FIFO[0]: Bytes 0..3
+    SET X, 23                   ; Bytes 4..6 (24 bits MSB-first)
+b1_lp:
+    WAIT 0, PIN_FALL, 1
+    WAIT 1, PIN_RISE, 1
+    IN PINS, 1
+    JMP X_DEC_NZ, b1_lp
+    FIFO PUSH_BLK               ; FIFO[1]: Bytes 4..6 in [23:0]
+    SYS HALT

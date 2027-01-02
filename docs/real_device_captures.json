@@ -1,0 +1,173 @@
+{
+  "timestamp_utc": "2027-01-02T08:36:46Z",
+  "base_commit": "c6653029bbb6ac296cac547f642156427c253f83",
+  "rtl_frozen_tag": "sealed-freeze-v1",
+  "source_repo": "https://github.com/sigrokproject/sigrok-dumps",
+  "passed": 4,
+  "total": 4,
+  "captures": [
+    {
+      "name": "Olimex STM32 UART 115,200 8N1",
+      "file": "test/captures/uart_stm32_115200.sr",
+      "sample_rate_hz": 1000000,
+      "sigrok_hex": [
+        "0x48",
+        "0x65",
+        "0x6C",
+        "0x6C",
+        "0x6F",
+        "0x20",
+        "0x57",
+        "0x6F",
+        "0x72",
+        "0x6C",
+        "0x64",
+        "0x21",
+        "0x0D",
+        "0x0A",
+        "0x48",
+        "0x65"
+      ],
+      "rtl_hex": [
+        "0x48",
+        "0x65",
+        "0x6C",
+        "0x6C",
+        "0x6F",
+        "0x20",
+        "0x57",
+        "0x6F",
+        "0x72",
+        "0x6C",
+        "0x64",
+        "0x21",
+        "0x0D",
+        "0x0A",
+        "0x48",
+        "0x65"
+      ],
+      "ascii": "Hello World!\r\nHe",
+      "match": true
+    },
+    {
+      "name": "Microchip MCP2515DM-BM CAN 2.0A 125 kbps",
+      "file": "test/captures/can_mcp2515_125k.sr",
+      "sample_rate_hz": 4000000,
+      "sigrok": {
+        "id": "0x222",
+        "dlc": 5,
+        "data": [
+          "0x00",
+          "0x11",
+          "0x22",
+          "0x33",
+          "0x44"
+        ],
+        "crc15": "0x66DA"
+      },
+      "rtl": {
+        "id": "0x222",
+        "dlc": 5,
+        "data": [
+          "0x00",
+          "0x11",
+          "0x22",
+          "0x33",
+          "0x44"
+        ],
+        "crc15": "0x66DA",
+        "hw_crc_ok": true,
+        "hw_btu_rxerr": false
+      },
+      "match": true
+    },
+    {
+      "name": "Analog Devices ADXL345 SPI Mode 3 (Dual-Lane MOSI+MISO)",
+      "file": "test/captures/spi_adxl345_m3.sr",
+      "sample_rate_hz": 2000000,
+      "sigrok_mosi": [
+        "0xF2",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x00"
+      ],
+      "rtl_mosi": [
+        "0xF2",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x00"
+      ],
+      "sigrok_miso": [
+        "0xE5",
+        "0xCF",
+        "0xFF",
+        "0xE9",
+        "0x00",
+        "0x91",
+        "0xFF"
+      ],
+      "rtl_miso": [
+        "0xE5",
+        "0xCF",
+        "0xFF",
+        "0xE9",
+        "0x00",
+        "0x91",
+        "0xFF"
+      ],
+      "match": true
+    },
+    {
+      "name": "Cypress FX2LP + Atmel AT24C128 I2C Boot (START + 2x Repeated START)",
+      "file": "test/captures/i2c_fx2lp_at24c128.sr",
+      "sample_rate_hz": 8000000,
+      "sigrok_transfers": [
+        {
+          "addr8": "0xA1",
+          "ack1": 0,
+          "data8": "0xFF",
+          "ack2": 1
+        },
+        {
+          "addr8": "0xA0",
+          "ack1": 0,
+          "data8": "0x00",
+          "ack2": 0
+        },
+        {
+          "addr8": "0xA1",
+          "ack1": 0,
+          "data8": "0xFF",
+          "ack2": 1
+        }
+      ],
+      "rtl_transfers": [
+        {
+          "addr8": "0xA1",
+          "ack1": 0,
+          "data8": "0xFF",
+          "ack2": 1
+        },
+        {
+          "addr8": "0xA0",
+          "ack1": 0,
+          "data8": "0x00",
+          "ack2": 0
+        },
+        {
+          "addr8": "0xA1",
+          "ack1": 0,
+          "data8": "0xFF",
+          "ack2": 1
+        }
+      ],
+      "match": true
+    }
+  ]
+}

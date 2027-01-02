@@ -17,18 +17,9 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Install sigrok-cli and Python YAML
+      - name: Install pinned OSS CAD Suite + sigrok-cli (via tools/bootstrap_tools.sh)
         run: |
-          sudo apt-get update
-          sudo apt-get install -y sigrok-cli python3-yaml curl xz-utils
-
-      - name: Install OSS CAD Suite (yosys, sby, z3, verilator)
-        run: |
-          TAG="2026-12-19"
-          VER="20261219"
-          curl -fsSL "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/${TAG}/oss-cad-suite-linux-x64-${VER}.tgz" -o /tmp/oss-cad-suite.tgz
-          tar -xzf /tmp/oss-cad-suite.tgz -C /tmp
-          echo "/tmp/oss-cad-suite/bin" >> "$GITHUB_PATH"
+          OSS_CAD_DIR=/tmp/oss-cad-suite bash tools/bootstrap_tools.sh
 
       - name: Check docs/PROTOCOL_FLEXIBILITY.md is up-to-date
         run: |
@@ -50,6 +41,10 @@ jobs:
         run: |
           python3 tools/run_sealed_protocols.py
 
+      - name: Run 4/4 Real-Device Third-Party Captures (sigrok-dumps) on Frozen RTL
+        run: |
+          python3 tools/run_real_captures.py
+
       - name: Run 12/12 Independent sigrok-cli TAPE Protocol Decodes
         run: |
           python3 tools/run_sigrok_verify.py
@@ -70,15 +65,9 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
 
-      - name: Install Python YAML and OSS CAD Suite
+      - name: Install pinned OSS CAD Suite + sigrok-cli (via tools/bootstrap_tools.sh)
         run: |
-          sudo apt-get update
-          sudo apt-get install -y python3-yaml curl xz-utils
-          TAG="2026-12-19"
-          VER="20261219"
-          curl -fsSL "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/${TAG}/oss-cad-suite-linux-x64-${VER}.tgz" -o /tmp/oss-cad-suite.tgz
-          tar -xzf /tmp/oss-cad-suite.tgz -C /tmp
-          echo "/tmp/oss-cad-suite/bin" >> "$GITHUB_PATH"
+          OSS_CAD_DIR=/tmp/oss-cad-suite bash tools/bootstrap_tools.sh
 
       - name: Run 200-Mutant Whole-RTL Yosys Mutation Campaign
         run: |

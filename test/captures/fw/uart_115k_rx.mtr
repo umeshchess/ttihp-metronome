@@ -1,0 +1,48 @@
+; METRONOME-FI Real-Device Replay: 115,200 8N1 UART RX via Fractional BTU (520 + 213/256 @ 60 MHz)
+; Receives 16 bytes ("Hello World!\r\nHe") packed 4 bytes/word (LSB-first, iright=1) into 4 FIFO words.
+    NOP                 rep 7   ; Let 2-FF pin sync settle at idle HIGH
+    SET Y, 3                    ; Byte 0..3 -> FIFO[0]
+w0_lp:
+    SYS BTU_CTL, 3              ; Arm NRZ RX DPLL for start-bit falling edge
+    RXB NULL, 0                 ; Start bit
+    SET X, 7
+w0_b:
+    RXB ISR, 0                  ; 8 data bits LSB-first
+    JMP X_DEC_NZ, w0_b
+    RXB NULL, 0                 ; Stop bit
+    JMP Y_DEC_NZ, w0_lp
+    FIFO PUSH_BLK
+    SET Y, 3                    ; Byte 4..7 -> FIFO[1]
+w1_lp:
+    SYS BTU_CTL, 3
+    RXB NULL, 0
+    SET X, 7
+w1_b:
+    RXB ISR, 0
+    JMP X_DEC_NZ, w1_b
+    RXB NULL, 0
+    JMP Y_DEC_NZ, w1_lp
+    FIFO PUSH_BLK
+    SET Y, 3                    ; Byte 8..11 -> FIFO[2]
+w2_lp:
+    SYS BTU_CTL, 3
+    RXB NULL, 0
+    SET X, 7
+w2_b:
+    RXB ISR, 0
+    JMP X_DEC_NZ, w2_b
+    RXB NULL, 0
+    JMP Y_DEC_NZ, w2_lp
+    FIFO PUSH_BLK
+    SET Y, 3                    ; Byte 12..15 -> FIFO[3]
+w3_lp:
+    SYS BTU_CTL, 3
+    RXB NULL, 0
+    SET X, 7
+w3_b:
+    RXB ISR, 0
+    JMP X_DEC_NZ, w3_b
+    RXB NULL, 0
+    JMP Y_DEC_NZ, w3_lp
+    FIFO PUSH_BLK
+    SYS HALT

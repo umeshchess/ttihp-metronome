@@ -1,15 +1,29 @@
-![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/verify/badge.svg)
+![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/verify/badge.svg) [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/umeshchess/ttihp-metronome?quickstart=1)
 
 # METRONOME-FI
 
 **Deterministic 2-Lane Microcoded Protocol Emulator, Inline Hardware Fault Injector & 60 MHz Logic Analyzer ASIC**  
 *Target: Tiny Tapeout IHP 130 nm CMOS5L (`ihp-sg13cmos5l`, 8×4 tiles) · Top Module: `tt_um_umeshchess_metronome`*
 
+### Reviewer Quick-Check (Competition Criteria -> Evidence)
+- **Flexibility:** **15 protocols** across 5 line codes (NRZ, NRZI, Manchester, PWM-duty, open-drain) on frozen `src/` — including **5/5** pre-committed blind (`docs/blind_protocols.txt`) and **3/3** post-freeze sealed protocols drawn via Bitcoin block `982303` (`docs/SEALED_ROUND_RESULTS.md`).
+- **Protocols:** UART+FI, SPI Modes 0–3 (M/S), I2C (M/S+stretch), **1.5 Mbps USB LS**, **10 Mbps 10BASE-T**, **1 Mbps CAN 2.0A**, ARM SWD, PS/2, 1-Wire, WS2812B, NEC IR, JTAG TAP, SENT, DShot600, Modbus-RTU (`docs/PROTOCOL_FLEXIBILITY.md`).
+- **Uniqueness:** **60.0 MHz** closed silicon (`+1.543 ns` slow slack) with **3× hardened 512×32 SRAMs** (2 autonomous lanes + 60 MHz TAPE logic analyzer) and an **inline cycle-exact hardware fault injector** swept across CAN, USB LS, and 10BASE-T (`docs/FLAGSHIP_FI_SWEEP.md`).
+- **Design & Verification:** 0 DRC/0 LVS + post-PnR `gl_test`, 4/4 SymbiYosys k-induction proofs, 1.5M-cycle all-16-opcode ISA fuzzer, upstream `sigrok-cli` decodes + **4/4 real-device `sigrok-dumps` captures** (`docs/REAL_DEVICE_CAPTURES.md`), and 6-seed Yosys mutation + real-SRAM CEX replay (`docs/VERIFICATION.md`).
+
+```bash
+# Reproduce in GitHub Codespaces (or locally after `bash tools/bootstrap_tools.sh`):
+bash tools/run_verify.sh                      # 4/4 Formal + 11/11 Verilator + 5/5 Mutations + ISA Fuzz
+python3 tools/run_multiprotocol_fi.py         # USB LS + 10BASE-T inline HW FI sweeps (+ sigrok-cli)
+python3 tools/run_sealed_protocols.py         # 3/3 BTC-982303 sealed protocols on frozen src/
+```
+
 - [**Flagship Demo: 53-Bit CAN 2.0A Hardware Fault-Injection Sweep (`docs/FLAGSHIP_FI_SWEEP.md`)**](docs/FLAGSHIP_FI_SWEEP.md)
 - [**Complete 16-Opcode ISA & CSR Reference (`docs/ISA_REFERENCE.md`)**](docs/ISA_REFERENCE.md) *(auto-generated from [`spec/isa.yaml`](spec/isa.yaml))*
 - [Architecture, PIO/PRU Comparison & ISA Limits (`docs/ARCHITECTURE.md`)](docs/ARCHITECTURE.md)
 - [**Protocol Flexibility Matrix (`docs/PROTOCOL_FLEXIBILITY.md`)**](docs/PROTOCOL_FLEXIBILITY.md) *(auto-generated from `spec/isa.yaml` + `firmware/*.mtr`, checked in CI)*
-- [Verification, Formal Proofs, 1.5M-Cycle Fuzz & Five-Seed Mutation Audit (`docs/VERIFICATION.md`)](docs/VERIFICATION.md)
+- [Verification, Formal Proofs, 1.5M-Cycle Fuzz & Six-Seed Mutation Audit (`docs/VERIFICATION.md`)](docs/VERIFICATION.md)
+- [**Real-Device Third-Party Captures: STM32 UART, MCP2515 CAN, ADXL345 SPI, FX2LP I2C (`docs/REAL_DEVICE_CAPTURES.md`)**](docs/REAL_DEVICE_CAPTURES.md)
 - [Programming Guide: New Protocol in 15 Lines (`docs/PROGRAMMING_GUIDE.md`)](docs/PROGRAMMING_GUIDE.md) · [AI Disclosure (`docs/AI_USE.md`)](docs/AI_USE.md) · [Datasheet (`docs/info.md`)](docs/info.md)
 
 ---
@@ -99,6 +113,7 @@ Five blind protocols were pre-committed in [`docs/blind_protocols.txt`](docs/bli
 | **Differential ISA Fuzzing** | `python3 tools/run_isa_fuzz.py 1000 20261219 --seeds 10` (CI `verify`) | **1,500,000 cycles PASS (0 mismatches)** | 10,000 programs (10 seeds); bins hit/total: `16/16` opcodes, `20/20` `JMP` taken, `19/19` `JMP` not-taken, `8/8` `WAIT` matched, `7/7` `WAIT` TMO, `8/8` `ALU`, `5/5` `CRC`, `8/8` `TXB`, `2/2` `RXB`, `4/4` `XLANE`, `5/5` `SYS`, `4/4` stack depth (`docs/isa_fuzz_report.json`) |
 | **Coprocessor CSR Fuzzing** | `python3 tools/run_coproc_fuzz.py` | **736/736 PASS (0 mismatches)** | Randomized CRC (`500` cases: `32/32` widths, `2/2` reflect), Pinfab (`200` cases: `8/8` fault×OD), BTU (`36` cases: `3/3` line codes, `3/3` stuffing, `2/2` pol/diff/frac) (`docs/coproc_fuzz_report.json`) |
 | **Third-Party Protocol Decoders** | `python3 tools/run_sigrok_verify.py` (CI `verify`) | **12/12 PASS** | On-chip TAPE SRAM dumps exported to VCD and decoded cleanly by upstream `sigrok-cli` |
+| **Real-Device Third-Party Captures** | `python3 tools/run_real_captures.py` (CI `verify`) | **4/4 PASS** | Unmodified `sigrok-dumps` captures from real STM32 (UART 115.2k), MCP2515 (CAN 125k + HW unstuff/CRC-15), ADXL345 (dual-lane SPI M3), and FX2LP/AT24C128 (I2C boot) replayed into frozen `src/` and cross-checked against `sigrok-cli` ([`docs/REAL_DEVICE_CAPTURES.md`](docs/REAL_DEVICE_CAPTURES.md)) |
 | **Targeted Formal+SV Mutation** | `python3 tools/run_mutation.py` (CI `verify`) | **5/5 KILLED (100%)** | Hand-crafted safety/timing bugs in `mtr_pinfab`, `mtr_lane`, `mtr_fifo`, `mtr_tape`, `mtr_crc` |
 | **Whole-RTL Yosys Mutation (4 Tuned + 2 Blind Seeds, Incl. BTC Block `982303`)** | `tools/run_yosys_mutate.py` + `tools/triage_survivors.py` | **598/800 tuned (74.8%) · 142/200 blind1 (71.0%) · 143/200 BTC-982303 (71.5%) · 883/1200 all (73.6%)** | Sound SRAM-cut 2-stage triage: tuned **78.5%–79.1%**, blind `20270515` **74.7%–75.1%**, verifiable post-tag BTC-982303 seed `1283523230` **74.1%–75.3%** (`7` equiv, `47` CEX, `3` unproven), combined **77.1%–77.8%**; `mtr_pinfab.v` **34/34 non-equiv (100%)** ([`docs/SEALED_ROUND_RESULTS.md`](docs/SEALED_ROUND_RESULTS.md)) |
 | **Post-Freeze Sealed Protocol Round** *(self-implemented, randomly drawn)* | `python3 tools/run_sealed_protocols.py` (CI `verify`) | **3/3 PASS** (`SENT`, `DShot600`, `Modbus-RTU`) | Drawn from pre-committed 10-protocol pool via Bitcoin mainnet block `982303` strictly after `sealed-freeze-v1` (`git diff sealed-freeze-v1 -- src/` empty); L0↔L1 + TAPE VCD + `sigrok-cli -P uart,modbus` ([`docs/SEALED_ROUND_RESULTS.md`](docs/SEALED_ROUND_RESULTS.md)) |

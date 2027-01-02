@@ -1,0 +1,27 @@
+; METRONOME-FI Real-Device Replay: CAN 2.0A 125 kbps 5-Byte RX (HW Unstuffing + HW CRC-15)
+; Period=480 cyc/bit @ 60 MHz, sample phase=300 cyc (62.5%).
+    NOP                 rep 7   ; Let 2-FF sync settle at recessive HIGH
+    SYS BTU_CTL, 0              ; Reset & arm CAN RX DPLL on P0
+    CRC INIT                    ; Init CAN CRC-15 (residue = 0x0000)
+    SET X, 18                   ; 19 header bits (SOF+ID[10:0]+RTR+IDE+r0+DLC[3:0])
+hdr_lp:
+    RXB ISR, 3                  ; Unstuff + CRC-15
+    JMP X_DEC_NZ, hdr_lp
+    FIFO PUSH_BLK               ; FIFO[0]: header[18:0]
+    SET X, 31                   ; 32 data bits (bytes 0..3)
+d0_lp:
+    RXB ISR, 3
+    JMP X_DEC_NZ, d0_lp
+    FIFO PUSH_BLK               ; FIFO[1]: DATA[0..3]
+    SET X, 7                    ; 8 data bits (byte 4)
+d4_lp:
+    RXB ISR, 3
+    JMP X_DEC_NZ, d4_lp
+    FIFO PUSH_BLK               ; FIFO[2]: DATA[4] in [7:0]
+    SET X, 14                   ; 15-bit CRC-15
+crc_lp:
+    RXB ISR, 3                  ; Unstuff + CRC-15 residue check
+    JMP X_DEC_NZ, crc_lp
+    FIFO PUSH_BLK               ; FIFO[3]: CRC-15 in [14:0]
+    RXB ISR, 0                  ; Consume unstuffed CRC delimiter
+    SYS HALT

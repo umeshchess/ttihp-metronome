@@ -29,3 +29,10 @@
 ```bash
 python3 tools/sealed_draw.py <64-hex-char-bitcoin-block-hash> --height <block-height> --block-time <utc-iso>
 ```
+
+## Recorded Public Draw (Bitcoin Mainnet Block `982303`)
+
+- **Block Explorer:** [`mempool.space/block/982303`](https://mempool.space/block/000000000000000000003a85c2684522ff93ce27d881729290830108a29818e5)
+- **Block Hash:** `000000000000000000003a85c2684522ff93ce27d881729290830108a29818e5`
+- **Block Time (UTC):** `2026-12-30T12:15:21Z` (strictly after `sealed-freeze-v1` tag creation `2026-12-30T11:57:37Z`)
+- **Drawn Output:** See [`docs/sealed_draw.json`](sealed_draw.json) and [`docs/SEALED_ROUND_RESULTS.md`](SEALED_ROUND_RESULTS.md).
